@@ -6,7 +6,7 @@
     "commitsUsed": 4862,
     "filesScored": 20,
     "configVersion": "weights-v0.1",
-    "generatedAt": "2026-10-26T23:34:43Z"
+    "generatedAt": "2026-10-26T23:43:21Z"
   },
   "files": [
     {
@@ -223,7 +223,7 @@
       "churn": 83,
       "partners": 8,
       "topOwner": {
-        "name": "Ian Cordasco",
+        "name": "daftshady",
         "share": 0.096
       },
       "signals": {

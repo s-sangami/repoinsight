@@ -16,7 +16,7 @@ config/weights.json (shared with the Spring Boot API). They are PROVISIONAL and 
 against real bug data in Weeks 2 and 5-7.
 
 Only source files are scored: tests, docs, changelogs, configs and vendored libraries are
-left out.
+left out, using the "excluded" rules in config/weights.json.
 
 --repo PATH   REQUIRED for sensible results. Git's rename records are used to join a file's
               history across moves (flask/app.py -> src/flask/app.py are ONE file), and
@@ -39,7 +39,6 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
 
-from cochange import CODE_EXT
 from ownership import is_bot, person_id
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "weights.json")
@@ -56,18 +55,22 @@ REASON_THRESHOLD = CONFIG["reasonThreshold"]
 OWNERSHIP_FADE_IN = CONFIG["ownershipFadeInCommits"]
 MAX_FILES_PER_COMMIT = CONFIG["maxFilesPerCommit"]
 MIN_COCHANGE_SUPPORT = CONFIG["minCoChangeSupport"]
-SKIP_DIRS = {"test", "tests", "testsuite", "testing_utils", "docs", "doc", "examples",
-             "example", "packages", "vendor", "vendored", "third_party", "build", "dist"}
+_EXCL = CONFIG["excluded"]
+SOURCE_EXT = set(_EXCL["sourceExtensions"])
+SKIP_DIRS = set(_EXCL["dirs"])
+SKIP_PREFIXES = tuple(_EXCL["filePrefixes"])
+SKIP_SUFFIXES = tuple(_EXCL["fileSuffixes"])
+SKIP_NAMES = set(_EXCL["fileNames"])
 
 
 def in_scope(path: str) -> bool:
     parts = path.lower().split("/")
     base = parts[-1]
-    if os.path.splitext(base)[1] not in CODE_EXT:
+    if os.path.splitext(base)[1] not in SOURCE_EXT:
         return False
     if any(p in SKIP_DIRS for p in parts[:-1]):
         return False
-    if base.startswith("test_") or base.endswith(("_test.py", "_tests.py")) or base == "conftest.py":
+    if base.startswith(SKIP_PREFIXES) or base.endswith(SKIP_SUFFIXES) or base in SKIP_NAMES:
         return False
     return True
 

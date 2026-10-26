@@ -53,7 +53,15 @@ Both Python and Spring Boot read the same file: `config/weights.json`. Neither s
   "maxFilesPerCommit": 30,
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
-  "excluded": ["tests", "docs", "changelogs", "configs", "vendored libraries"]
+  "excluded": {
+    "sourceExtensions": [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".go", ".rb", ".rs",
+                         ".c", ".cc", ".cpp", ".h", ".hpp", ".cs", ".php", ".swift", ".scala"],
+    "dirs": ["test", "tests", "testsuite", "testing_utils", "docs", "doc", "examples", "example",
+             "packages", "vendor", "vendored", "third_party", "build", "dist"],
+    "filePrefixes": ["test_"],
+    "fileSuffixes": ["_test.py", "_tests.py"],
+    "fileNames": ["conftest.py"]
+  }
 }
 ```
 
@@ -69,6 +77,13 @@ Settings:
 | `maxFilesPerCommit` | Commits touching more files than this are ignored for co-change (bulk renames, format sweeps). |
 | `minCoChangeSupport` | Two files count as coupled only after changing together in at least this many commits. |
 | `reasonThreshold` | A normalized signal at or above this value adds a human-readable reason. |
+| `excluded.sourceExtensions` | Only files with one of these extensions are scored (docs, changelogs, configs, lockfiles drop out here). |
+| `excluded.dirs` | A file is skipped if any directory in its path has one of these names (tests, docs, examples, vendored code, build output). |
+| `excluded.filePrefixes` | Files whose name starts with one of these are skipped (test files). |
+| `excluded.fileSuffixes` | Files whose name ends with one of these are skipped (test files). |
+| `excluded.fileNames` | Files with exactly one of these names are skipped. |
+
+All exclusion matching is case-insensitive on the repo-relative path. Files that no longer exist at HEAD are also dropped.
 
 Formula: `risk = 100 × (w.churn × churn + w.ownership × ownership + w.coupling × coupling)`, where each signal is normalized to 0–1 and capped at the 95th-percentile file.
 

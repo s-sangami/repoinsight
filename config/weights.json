@@ -15,11 +15,53 @@
   "maxFilesPerCommit": 30,
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
-  "excluded": [
-    "tests",
-    "docs",
-    "changelogs",
-    "configs",
-    "vendored libraries"
-  ]
+  "excluded": {
+    "sourceExtensions": [
+      ".py",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".java",
+      ".kt",
+      ".go",
+      ".rb",
+      ".rs",
+      ".c",
+      ".cc",
+      ".cpp",
+      ".h",
+      ".hpp",
+      ".cs",
+      ".php",
+      ".swift",
+      ".scala"
+    ],
+    "dirs": [
+      "test",
+      "tests",
+      "testsuite",
+      "testing_utils",
+      "docs",
+      "doc",
+      "examples",
+      "example",
+      "packages",
+      "vendor",
+      "vendored",
+      "third_party",
+      "build",
+      "dist"
+    ],
+    "filePrefixes": [
+      "test_"
+    ],
+    "fileSuffixes": [
+      "_test.py",
+      "_tests.py"
+    ],
+    "fileNames": [
+      "conftest.py"
+    ]
+  }
 }
