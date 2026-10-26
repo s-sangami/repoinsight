@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "repo": "pallets/flask",
+    "historyUntil": null,
+    "lastCommitUsed": "2026-10-07T14:02:54Z",
+    "commitsUsed": 3828,
+    "filesScored": 24,
+    "configVersion": "weights-v0.1",
+    "generatedAt": "2026-10-26T23:34:42Z"
+  },
+  "files": [
+    {
+      "path": "src/flask/sansio/app.py",
+      "risk": 79.1,
+      "level": "HIGH",
+      "churn": 477,
+      "partners": 20,
+      "topOwner": {
+        "name": "Armin Ronacher",
+        "share": 0.304
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.304,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn",
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/helpers.py",
+      "risk": 78.1,
+      "level": "HIGH",
+      "churn": 291,
+      "partners": 19,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.27
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.27,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn",
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/cli.py",
+      "risk": 69.5,
+      "level": "HIGH",
+      "churn": 182,
+      "partners": 10,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.396
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.396,
+        "coupling": 0.588
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn"
+      ]
+    },
+    {
+      "path": "src/flask/ctx.py",
+      "risk": 65.5,
+      "level": "HIGH",
+      "churn": 113,
+      "partners": 17,
+      "topOwner": {
+        "name": "Armin Ronacher",
+        "share": 0.354
+      },
+      "signals": {
+        "churn": 0.621,
+        "ownership": 0.354,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/__init__.py",
+      "risk": 62.9,
+      "level": "MEDIUM",
+      "churn": 152,
+      "partners": 8,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.513
+      },
+      "signals": {
+        "churn": 0.835,
+        "ownership": 0.513,
+        "coupling": 0.471
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn"
+      ]
+    },
+    {
+      "path": "src/flask/sessions.py",
+      "risk": 61.2,
+      "level": "MEDIUM",
+      "churn": 92,
+      "partners": 16,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.424
+      },
+      "signals": {
+        "churn": 0.505,
+        "ownership": 0.424,
+        "coupling": 0.941
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/sansio/blueprints.py",
+      "risk": 59.5,
+      "level": "MEDIUM",
+      "churn": 112,
+      "partners": 14,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.339
+      },
+      "signals": {
+        "churn": 0.615,
+        "ownership": 0.339,
+        "coupling": 0.824
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/testing.py",
+      "risk": 58.3,
+      "level": "MEDIUM",
+      "churn": 86,
+      "partners": 14,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.488
+      },
+      "signals": {
+        "churn": 0.473,
+        "ownership": 0.488,
+        "coupling": 0.824
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/wrappers.py",
+      "risk": 54.6,
+      "level": "MEDIUM",
+      "churn": 101,
+      "partners": 14,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.257
+      },
+      "signals": {
+        "churn": 0.555,
+        "ownership": 0.257,
+        "coupling": 0.824
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/sansio/scaffold.py",
+      "risk": 52.5,
+      "level": "MEDIUM",
+      "churn": 56,
+      "partners": 14,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.518
+      },
+      "signals": {
+        "churn": 0.308,
+        "ownership": 0.518,
+        "coupling": 0.824
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/templating.py",
+      "risk": 50.7,
+      "level": "MEDIUM",
+      "churn": 60,
+      "partners": 15,
+      "topOwner": {
+        "name": "Armin Ronacher",
+        "share": 0.367
+      },
+      "signals": {
+        "churn": 0.33,
+        "ownership": 0.367,
+        "coupling": 0.882
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/flask/json/__init__.py",
+      "risk": 44.6,
+      "level": "MEDIUM",
+      "churn": 76,
+      "partners": 10,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.342
+      },
+      "signals": {
+        "churn": 0.418,
+        "ownership": 0.342,
+        "coupling": 0.588
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/config.py",
+      "risk": 42.3,
+      "level": "MEDIUM",
+      "churn": 68,
+      "partners": 11,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.265
+      },
+      "signals": {
+        "churn": 0.374,
+        "ownership": 0.265,
+        "coupling": 0.647
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/debughelpers.py",
+      "risk": 37.9,
+      "level": "LOW",
+      "churn": 37,
+      "partners": 10,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.405
+      },
+      "signals": {
+        "churn": 0.203,
+        "ownership": 0.405,
+        "coupling": 0.588
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/app.py",
+      "risk": 36.6,
+      "level": "LOW",
+      "churn": 32,
+      "partners": 4,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.75
+      },
+      "signals": {
+        "churn": 0.176,
+        "ownership": 0.75,
+        "coupling": 0.235
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/logging.py",
+      "risk": 35.8,
+      "level": "LOW",
+      "churn": 27,
+      "partners": 10,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.407
+      },
+      "signals": {
+        "churn": 0.148,
+        "ownership": 0.407,
+        "coupling": 0.588
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/globals.py",
+      "risk": 33.9,
+      "level": "LOW",
+      "churn": 29,
+      "partners": 8,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.448
+      },
+      "signals": {
+        "churn": 0.159,
+        "ownership": 0.448,
+        "coupling": 0.471
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/views.py",
+      "risk": 33.5,
+      "level": "LOW",
+      "churn": 46,
+      "partners": 7,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.37
+      },
+      "signals": {
+        "churn": 0.253,
+        "ownership": 0.37,
+        "coupling": 0.412
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/json/tag.py",
+      "risk": 31.9,
+      "level": "LOW",
+      "churn": 20,
+      "partners": 2,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.8
+      },
+      "signals": {
+        "churn": 0.11,
+        "ownership": 0.8,
+        "coupling": 0.118
+      },
+      "reliable": true,
+      "reasons": [
+        "Concentrated ownership"
+      ]
+    },
+    {
+      "path": "src/flask/json/provider.py",
+      "risk": 26.2,
+      "level": "LOW",
+      "churn": 12,
+      "partners": 4,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.917
+      },
+      "signals": {
+        "churn": 0.066,
+        "ownership": 0.55,
+        "coupling": 0.235
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/typing.py",
+      "risk": 24.3,
+      "level": "LOW",
+      "churn": 26,
+      "partners": 4,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.385
+      },
+      "signals": {
+        "churn": 0.143,
+        "ownership": 0.385,
+        "coupling": 0.235
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/signals.py",
+      "risk": 21.8,
+      "level": "LOW",
+      "churn": 28,
+      "partners": 4,
+      "topOwner": {
+        "name": "Armin Ronacher",
+        "share": 0.286
+      },
+      "signals": {
+        "churn": 0.154,
+        "ownership": 0.286,
+        "coupling": 0.235
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/__main__.py",
+      "risk": 9.7,
+      "level": "LOW",
+      "churn": 10,
+      "partners": 0,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.5
+      },
+      "signals": {
+        "churn": 0.055,
+        "ownership": 0.25,
+        "coupling": 0.0
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/flask/blueprints.py",
+      "risk": 5.9,
+      "level": "LOW",
+      "churn": 5,
+      "partners": 1,
+      "topOwner": {
+        "name": "David Lord",
+        "share": 0.4
+      },
+      "signals": {
+        "churn": 0.027,
+        "ownership": 0.1,
+        "coupling": 0.059
+      },
+      "reliable": false,
+      "reasons": [
+        "Limited history"
+      ]
+    }
+  ]
+}

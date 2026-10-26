@@ -1,0 +1,25 @@
+{
+  "version": "weights-v0.1",
+  "weights": {
+    "churn": 0.4,
+    "ownership": 0.3,
+    "coupling": 0.3
+  },
+  "capPercentile": 95,
+  "riskLevels": {
+    "high": 65.0,
+    "medium": 40.0
+  },
+  "minCommitsForReliableScore": 10,
+  "ownershipFadeInCommits": 20,
+  "maxFilesPerCommit": 30,
+  "minCoChangeSupport": 5,
+  "reasonThreshold": 0.8,
+  "excluded": [
+    "tests",
+    "docs",
+    "changelogs",
+    "configs",
+    "vendored libraries"
+  ]
+}

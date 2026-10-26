@@ -1,0 +1,384 @@
+{
+  "meta": {
+    "repo": "psf/requests",
+    "historyUntil": null,
+    "lastCommitUsed": "2026-09-21T20:22:33Z",
+    "commitsUsed": 4862,
+    "filesScored": 20,
+    "configVersion": "weights-v0.1",
+    "generatedAt": "2026-10-26T23:34:43Z"
+  },
+  "files": [
+    {
+      "path": "src/requests/models.py",
+      "risk": 80.9,
+      "level": "HIGH",
+      "churn": 735,
+      "partners": 13,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.362
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.362,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn",
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/requests/sessions.py",
+      "risk": 76.1,
+      "level": "HIGH",
+      "churn": 347,
+      "partners": 12,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.28
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.28,
+        "coupling": 0.923
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn",
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/requests/utils.py",
+      "risk": 69.7,
+      "level": "HIGH",
+      "churn": 290,
+      "partners": 15,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.21
+      },
+      "signals": {
+        "churn": 0.836,
+        "ownership": 0.21,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn",
+        "Changes with many other files"
+      ]
+    },
+    {
+      "path": "src/requests/__init__.py",
+      "risk": 60.3,
+      "level": "MEDIUM",
+      "churn": 188,
+      "partners": 9,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.596
+      },
+      "signals": {
+        "churn": 0.542,
+        "ownership": 0.596,
+        "coupling": 0.692
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/api.py",
+      "risk": 53.2,
+      "level": "MEDIUM",
+      "churn": 143,
+      "partners": 10,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.455
+      },
+      "signals": {
+        "churn": 0.412,
+        "ownership": 0.455,
+        "coupling": 0.769
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/adapters.py",
+      "risk": 40.7,
+      "level": "MEDIUM",
+      "churn": 170,
+      "partners": 7,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.165
+      },
+      "signals": {
+        "churn": 0.49,
+        "ownership": 0.165,
+        "coupling": 0.538
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/auth.py",
+      "risk": 40.0,
+      "level": "MEDIUM",
+      "churn": 123,
+      "partners": 8,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.244
+      },
+      "signals": {
+        "churn": 0.354,
+        "ownership": 0.244,
+        "coupling": 0.615
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "setup.py",
+      "risk": 37.3,
+      "level": "LOW",
+      "churn": 172,
+      "partners": 2,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.43
+      },
+      "signals": {
+        "churn": 0.496,
+        "ownership": 0.43,
+        "coupling": 0.154
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/structures.py",
+      "risk": 36.4,
+      "level": "LOW",
+      "churn": 43,
+      "partners": 10,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.279
+      },
+      "signals": {
+        "churn": 0.124,
+        "ownership": 0.279,
+        "coupling": 0.769
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/exceptions.py",
+      "risk": 36.0,
+      "level": "LOW",
+      "churn": 55,
+      "partners": 10,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.218
+      },
+      "signals": {
+        "churn": 0.159,
+        "ownership": 0.218,
+        "coupling": 0.769
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/compat.py",
+      "risk": 34.9,
+      "level": "LOW",
+      "churn": 48,
+      "partners": 10,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.208
+      },
+      "signals": {
+        "churn": 0.138,
+        "ownership": 0.208,
+        "coupling": 0.769
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/cookies.py",
+      "risk": 30.9,
+      "level": "LOW",
+      "churn": 83,
+      "partners": 8,
+      "topOwner": {
+        "name": "Ian Cordasco",
+        "share": 0.096
+      },
+      "signals": {
+        "churn": 0.239,
+        "ownership": 0.096,
+        "coupling": 0.615
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/hooks.py",
+      "risk": 30.7,
+      "level": "LOW",
+      "churn": 26,
+      "partners": 9,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.231
+      },
+      "signals": {
+        "churn": 0.075,
+        "ownership": 0.231,
+        "coupling": 0.692
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/__version__.py",
+      "risk": 28.7,
+      "level": "LOW",
+      "churn": 56,
+      "partners": 2,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.589
+      },
+      "signals": {
+        "churn": 0.161,
+        "ownership": 0.589,
+        "coupling": 0.154
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/help.py",
+      "risk": 24.2,
+      "level": "LOW",
+      "churn": 19,
+      "partners": 5,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.368
+      },
+      "signals": {
+        "churn": 0.055,
+        "ownership": 0.35,
+        "coupling": 0.385
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/status_codes.py",
+      "risk": 23.8,
+      "level": "LOW",
+      "churn": 36,
+      "partners": 6,
+      "topOwner": {
+        "name": "Kenneth Reitz",
+        "share": 0.194
+      },
+      "signals": {
+        "churn": 0.104,
+        "ownership": 0.194,
+        "coupling": 0.462
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/_internal_utils.py",
+      "risk": 15.6,
+      "level": "LOW",
+      "churn": 11,
+      "partners": 1,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.727
+      },
+      "signals": {
+        "churn": 0.032,
+        "ownership": 0.4,
+        "coupling": 0.077
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/_types.py",
+      "risk": 9.8,
+      "level": "LOW",
+      "churn": 7,
+      "partners": 0,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.857
+      },
+      "signals": {
+        "churn": 0.02,
+        "ownership": 0.3,
+        "coupling": 0.0
+      },
+      "reliable": false,
+      "reasons": [
+        "Limited history"
+      ]
+    },
+    {
+      "path": "src/requests/certs.py",
+      "risk": 9.6,
+      "level": "LOW",
+      "churn": 11,
+      "partners": 1,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.364
+      },
+      "signals": {
+        "churn": 0.032,
+        "ownership": 0.2,
+        "coupling": 0.077
+      },
+      "reliable": true,
+      "reasons": []
+    },
+    {
+      "path": "src/requests/packages.py",
+      "risk": 5.9,
+      "level": "LOW",
+      "churn": 12,
+      "partners": 0,
+      "topOwner": {
+        "name": "Nate Prewitt",
+        "share": 0.25
+      },
+      "signals": {
+        "churn": 0.035,
+        "ownership": 0.15,
+        "coupling": 0.0
+      },
+      "reliable": true,
+      "reasons": []
+    }
+  ]
+}

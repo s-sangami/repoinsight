@@ -11,7 +11,9 @@ First weighted risk score per file, from three signals:
 Each signal is first scaled to 0..1 by dividing by the 95th-percentile value of the
 files being scored (capped at 1), so one extreme file cannot flatten everything.
 
-The weights below are PROVISIONAL. They are tuned against real bug data in Weeks 2 and 5-7.
+The weights, cap percentile, risk-level thresholds and reliability cutoff live in
+config/weights.json (shared with the Spring Boot API). They are PROVISIONAL and are tuned
+against real bug data in Weeks 2 and 5-7.
 
 Only source files are scored: tests, docs, changelogs, configs and vendored libraries are
 left out.
@@ -22,23 +24,38 @@ left out.
 
 --until DATE  scores using only commits BEFORE that date (needed for the validation split).
 
+--json PATH   also writes the API-contract shape (meta + files, section 3.2 of api-contract.md).
+
 Usage:
     python risk.py <commits.csv> [<risk_out.csv>] [--repo repos/flask] [--until 2024-01-01]
+                          [--json files.json]
 """
 import argparse
 import csv
+import json
 import os
 import subprocess
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from itertools import combinations
 
 from cochange import CODE_EXT
 from ownership import is_bot, person_id
 
-W_CHURN, W_OWNERSHIP, W_COUPLING = 0.4, 0.3, 0.3
-MIN_COMMITS = 20      # ownership signal fades in for files with fewer commits than this
-MAX_FILES = 30        # skip bulk commits
-MIN_SUPPORT = 5       # co-changes needed to count two files as coupled
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "weights.json")
+with open(CONFIG_PATH, encoding="utf-8") as _f:
+    CONFIG = json.load(_f)
+W_CHURN = CONFIG["weights"]["churn"]
+W_OWNERSHIP = CONFIG["weights"]["ownership"]
+W_COUPLING = CONFIG["weights"]["coupling"]
+CAP_PERCENTILE = CONFIG["capPercentile"]
+HIGH_RISK = CONFIG["riskLevels"]["high"]
+MEDIUM_RISK = CONFIG["riskLevels"]["medium"]
+MIN_RELIABLE_COMMITS = CONFIG["minCommitsForReliableScore"]
+REASON_THRESHOLD = CONFIG["reasonThreshold"]
+OWNERSHIP_FADE_IN = CONFIG["ownershipFadeInCommits"]
+MAX_FILES_PER_COMMIT = CONFIG["maxFilesPerCommit"]
+MIN_COCHANGE_SUPPORT = CONFIG["minCoChangeSupport"]
 SKIP_DIRS = {"test", "tests", "testsuite", "testing_utils", "docs", "doc", "examples",
              "example", "packages", "vendor", "vendored", "third_party", "build", "dist"}
 
@@ -62,8 +79,9 @@ def head_files(repo: str) -> set:
 
 
 def p95(values) -> float:
+    """Value at the configured cap percentile (95 by default)."""
     v = sorted(values)
-    return v[int(0.95 * (len(v) - 1))] if v else 1.0
+    return v[int(CAP_PERCENTILE / 100 * (len(v) - 1))] if v else 1.0
 
 
 def renames_by_commit(repo: str):
@@ -107,6 +125,66 @@ def lineage_labels(repo: str, commit_files):
                     label[lid] = p
             mapping[(c, p)] = lid
     return {k: label[v] for k, v in mapping.items()}
+
+
+def level(risk: float) -> str:
+    return "HIGH" if risk >= HIGH_RISK else "MEDIUM" if risk >= MEDIUM_RISK else "LOW"
+
+
+def reasons(r) -> list:
+    out = []
+    if r["churn_score"] >= REASON_THRESHOLD:
+        out.append("High churn")
+    if r["ownership_score"] >= REASON_THRESHOLD:
+        out.append("Concentrated ownership")
+    if r["coupling_score"] >= REASON_THRESHOLD:
+        out.append("Changes with many other files")
+    if r["churn"] < MIN_RELIABLE_COMMITS:
+        out.append("Limited history")
+    return out
+
+
+def repo_name(repo):
+    """owner/name from the origin URL, or None."""
+    try:
+        url = subprocess.run(["git", "-C", repo, "remote", "get-url", "origin"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (subprocess.CalledProcessError, OSError, TypeError):
+        return None
+    tail = url.removesuffix(".git").replace(":", "/").split("/")[-2:]
+    return "/".join(tail) if len(tail) == 2 else None
+
+
+def to_utc(ts: str) -> str:
+    return datetime.fromisoformat(ts).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def build_json(result, meta_rows, repo, until):
+    """API-contract section 3.2 payload."""
+    last = max((r["timestamp_utc"] for r in meta_rows), key=to_utc, default=None)
+    meta = {
+        "repo": repo_name(repo) if repo else None,
+        "historyUntil": until,
+        "lastCommitUsed": to_utc(last) if last else None,
+        "commitsUsed": len({r["commit"] for r in meta_rows}),
+        "filesScored": len(result),
+        "configVersion": CONFIG["version"],
+        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    files = [{
+        "path": r["file"],
+        "risk": r["risk"],
+        "level": level(r["risk"]),
+        "churn": r["churn"],
+        "partners": r["partners"],
+        "topOwner": None if r["top_owner"] == "(bots only)"
+                    else {"name": r["top_owner"], "share": r["top_share"]},
+        "signals": {"churn": r["churn_score"], "ownership": r["ownership_score"],
+                    "coupling": r["coupling_score"]},
+        "reliable": r["churn"] >= MIN_RELIABLE_COMMITS,
+        "reasons": reasons(r),
+    } for r in result]
+    return {"meta": meta, "files": files}
 
 
 def score(commits_csv, repo=None, until=None):
@@ -163,14 +241,14 @@ def score(commits_csv, repo=None, until=None):
     # --- coupling: partners per file, among scored files only
     pair = Counter()
     for c, files in commit_files.items():
-        if raw_size[c] > MAX_FILES:
+        if raw_size[c] > MAX_FILES_PER_COMMIT:
             continue
         kept = sorted(f for f in files if f in scope)
         for a, b in combinations(kept, 2):
             pair[(a, b)] += 1
     partners = Counter()
     for (a, b), n in pair.items():
-        if n >= MIN_SUPPORT:
+        if n >= MIN_COCHANGE_SUPPORT:
             partners[a] += 1
             partners[b] += 1
 
@@ -188,7 +266,7 @@ def score(commits_csv, repo=None, until=None):
         else:
             top_share, top_name = 0.0, "(bots only)"
         s_churn = min(1.0, churn[f] / churn_cap)
-        s_own = top_share * min(1.0, n_owned / MIN_COMMITS)
+        s_own = top_share * min(1.0, n_owned / OWNERSHIP_FADE_IN)
         s_coup = min(1.0, partners[f] / partner_cap)
         out.append({
             "file": f,
@@ -202,7 +280,7 @@ def score(commits_csv, repo=None, until=None):
             "coupling_score": round(s_coup, 3),
         })
     out.sort(key=lambda r: (-r["risk"], r["file"]))
-    return out, len(rows), len(scope)
+    return out, len(rows), len(scope), rows
 
 
 if __name__ == "__main__":
@@ -211,9 +289,10 @@ if __name__ == "__main__":
     ap.add_argument("out_csv", nargs="?")
     ap.add_argument("--repo")
     ap.add_argument("--until")
+    ap.add_argument("--json")
     a = ap.parse_args()
 
-    result, n_rows, n_scope = score(a.commits_csv, a.repo, a.until)
+    result, n_rows, n_scope, used_rows = score(a.commits_csv, a.repo, a.until)
     print(f"weights: churn {W_CHURN}, ownership {W_OWNERSHIP}, coupling {W_COUPLING} (provisional)")
     print(f"history used: {'before ' + a.until if a.until else 'all'}  |  rows: {n_rows}  |  files scored: {n_scope}")
     print("\nTop 15 riskiest source files:")
@@ -228,3 +307,9 @@ if __name__ == "__main__":
             w.writeheader()
             w.writerows(result)
         print(f"\nsaved {a.out_csv}")
+
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as f:
+            json.dump(build_json(result, used_rows, a.repo, a.until), f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        print(f"saved {a.json}")
