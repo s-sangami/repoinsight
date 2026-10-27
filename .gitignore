@@ -2,3 +2,4 @@ repos/
 *.csv
 .env
 __pycache__/
+.gh_cache/
