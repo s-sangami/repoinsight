@@ -1,6 +1,6 @@
 {
   "repo": "psf/black",
-  "analyzedAt": "2026-10-27T15:12:35Z",
+  "analyzedAt": "2026-10-27T18:02:19Z",
   "files": [
     {
       "path": "src/black/__init__.py",
@@ -204,7 +204,7 @@
       "riskLevel": "high",
       "reliable": true,
       "reasons": [
-        "High churn: 175 commits",
+        "High churn: 176 commits",
         "Changes with 17 other files"
       ],
       "churnHistory": [
@@ -254,13 +254,13 @@
         },
         {
           "month": "2026-10",
-          "commits": 29
+          "commits": 30
         }
       ],
       "ownership": [
         {
           "author": "Jelle Zijlstra",
-          "percent": 8.6
+          "percent": 8.5
         },
         {
           "author": "cobalt",
@@ -272,7 +272,7 @@
         },
         {
           "author": "Yilei \"Dolee\" Yang",
-          "percent": 6.3
+          "percent": 6.2
         },
         {
           "author": "Shantanu",
@@ -280,7 +280,7 @@
         },
         {
           "author": "Others",
-          "percent": 64.6
+          "percent": 64.8
         }
       ],
       "coChanged": [
@@ -2016,7 +2016,7 @@
     },
     {
       "path": "src/black/handle_ipynb_magics.py",
-      "riskScore": 25.1,
+      "riskScore": 25.3,
       "riskLevel": "low",
       "reliable": true,
       "reasons": [],
@@ -2067,33 +2067,33 @@
         },
         {
           "month": "2026-10",
-          "commits": 1
+          "commits": 2
         }
       ],
       "ownership": [
         {
           "author": "Marco Edward Gorelli",
-          "percent": 24.0
+          "percent": 23.1
         },
         {
           "author": "Jelle Zijlstra",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Richard Si",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Shantanu",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Matej Aleksandrov",
-          "percent": 8.0
+          "percent": 7.7
         },
         {
           "author": "Others",
-          "percent": 32.0
+          "percent": 34.6
         }
       ],
       "coChanged": [
