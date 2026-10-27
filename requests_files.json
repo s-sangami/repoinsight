@@ -6,7 +6,7 @@
     "commitsUsed": 4862,
     "filesScored": 20,
     "configVersion": "weights-v0.1",
-    "generatedAt": "2026-10-26T23:43:21Z"
+    "generatedAt": "2026-10-27T07:55:52Z"
   },
   "files": [
     {
@@ -205,7 +205,7 @@
       "churn": 48,
       "partners": 10,
       "topOwner": {
-        "name": "Nate Prewitt",
+        "name": "Kenneth Reitz",
         "share": 0.208
       },
       "signals": {
@@ -223,7 +223,7 @@
       "churn": 83,
       "partners": 8,
       "topOwner": {
-        "name": "daftshady",
+        "name": "Ian Cordasco",
         "share": 0.096
       },
       "signals": {

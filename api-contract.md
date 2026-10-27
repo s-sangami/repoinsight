@@ -152,6 +152,7 @@ Field notes:
 - `strength` (co-change, used in 3.3 and 3.5): the Jaccard index, `together / (commitsA + commitsB − together)`, where `together` is the number of commits that changed both files and `commitsA`, `commitsB` are the commits (within the co-change rules) that changed each file. Range 0–1, rounded to 3 decimals.
 - `churn`: commits touching the file, joined across renames.
 - `partners`: number of other source files it regularly changes with.
+- `topOwner`: the person with the highest share of the file's non-bot commits. Ties are broken by most commits, then by name alphabetically, so the result is deterministic. A person's name is their most-used author name (ties alphabetical). `null` when only bots touched the file.
 - `signals`: the normalized, capped 0–1 inputs to the formula, so the UI can explain the score.
 - `reliable`: `false` when the file has fewer than `minCommitsForReliableScore` commits. The UI should show the score with a "limited history" note.
 - `reasons`: short, human-readable strings. For each signal with a normalized value ≥ `reasonThreshold` one reason is added: churn gives "High churn", ownership gives "Concentrated ownership", coupling gives "Changes with many other files". A file with fewer than `minCommitsForReliableScore` commits also gets "Limited history". Optional for the UI to show.

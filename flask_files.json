@@ -6,7 +6,7 @@
     "commitsUsed": 3828,
     "filesScored": 24,
     "configVersion": "weights-v0.1",
-    "generatedAt": "2026-10-26T23:43:19Z"
+    "generatedAt": "2026-10-27T07:55:49Z"
   },
   "files": [
     {
@@ -420,7 +420,7 @@
       "churn": 28,
       "partners": 4,
       "topOwner": {
-        "name": "David Lord",
+        "name": "Armin Ronacher",
         "share": 0.286
       },
       "signals": {
@@ -456,7 +456,7 @@
       "churn": 5,
       "partners": 1,
       "topOwner": {
-        "name": "pgjones",
+        "name": "David Lord",
         "share": 0.4
       },
       "signals": {

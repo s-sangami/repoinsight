@@ -130,6 +130,11 @@ def lineage_labels(repo: str, commit_files):
     return {k: label[v] for k, v in mapping.items()}
 
 
+def display_name(counts: Counter) -> str:
+    """A person's most-used author name; ties go to the alphabetically first."""
+    return min(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+
+
 def level(risk: float) -> str:
     return "HIGH" if risk >= HIGH_RISK else "MEDIUM" if risk >= MEDIUM_RISK else "LOW"
 
@@ -264,8 +269,11 @@ def score(commits_csv, repo=None, until=None):
         owners = Counter(commit_person[c] for c in cs if c in commit_person)
         n_owned = sum(owners.values())
         if n_owned:
-            top, top_n = owners.most_common(1)[0]
-            top_share, top_name = top_n / n_owned, names[top].most_common(1)[0][0]
+            # tie-breaker: highest share, then most commits, then name alphabetically
+            # (share and commits rank the same within one file; the name makes it deterministic)
+            ranked = sorted(owners.items(), key=lambda kv: (-kv[1] / n_owned, -kv[1], display_name(names[kv[0]])))
+            top, top_n = ranked[0]
+            top_share, top_name = top_n / n_owned, display_name(names[top])
         else:
             top_share, top_name = 0.0, "(bots only)"
         s_churn = min(1.0, churn[f] / churn_cap)
