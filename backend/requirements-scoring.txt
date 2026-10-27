@@ -1,0 +1,10 @@
+# Python packages for the scoring scripts (extract_commits.py, risk.py, cochange.py,
+# ownership.py, churn.py). Exact versions as installed when the reference numbers were made.
+# Python 3.11.9
+#
+# Only extract_commits.py needs a third-party package (GitPython, plus its dependencies).
+# risk.py, cochange.py, ownership.py and churn.py use the standard library only.
+# The backend machine also needs the `git` command on its PATH.
+GitPython==3.2.1
+gitdb==4.0.12
+smmap==5.0.3

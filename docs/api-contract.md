@@ -10,7 +10,7 @@ Status: draft, to be agreed at Week 3 Day 5. Any change after that is announced 
 | Rule | Value |
 |---|---|
 | Format | JSON, UTF-8 |
-| Base path | `/api/v1` |
+| Base path | `/api` |
 | File paths | Repo-relative, forward slashes, e.g. `src/flask/helpers.py` |
 | Dates | ISO 8601 in UTC, e.g. `2023-12-14T09:30:00Z` |
 | Scores | 0 to 100, rounded to 1 decimal |
@@ -102,7 +102,7 @@ Risk levels (provisional, tuned in Weeks 5–7):
 
 ## 3. Endpoints
 
-### 3.1 `GET /api/v1/repos`
+### 3.1 `GET /api/repos`
 Repos available to the UI.
 
 ```json
@@ -114,7 +114,7 @@ Repos available to the UI.
 }
 ```
 
-### 3.2 `GET /api/v1/repos/{repoId}/files`
+### 3.2 `GET /api/repos/{repoId}/files`
 Ranked list of scored source files, highest risk first.
 
 Query parameters: `until` (date, optional), `level` (`HIGH|MEDIUM|LOW`, optional), `limit` (default 50).
@@ -192,7 +192,7 @@ Field notes:
 - `owners`: up to 5 people by commits (same tie-breaker as `topOwner`), plus an `{"name": "Others", ...}` entry summing everyone else when there are more than 5. `percent` is 0–100 of the file's non-bot commits; bots are not listed. `[]` when only bots touched the file.
 - `churnHistory`: commits per calendar month (UTC), oldest first, joined across renames like `churn`. It runs from the file's first commit month to the last month of history used, and months with no commits are included with `commits: 0`, so the values always sum to `churn`.
 
-### 3.3 `GET /api/v1/repos/{repoId}/files/detail?path={path}`
+### 3.3 `GET /api/repos/{repoId}/files/detail?path={path}`
 One file in detail. The path is passed as a query parameter because it contains slashes.
 
 ```json
@@ -221,7 +221,7 @@ One file in detail. The path is passed as a query parameter because it contains 
 
 Values are real (Flask, `--until 2024-01-01`). `strength` is the Jaccard index from `cochange.py`: together / (commits of A + commits of B − together).
 
-### 3.4 `GET /api/v1/repos/{repoId}/files/owners`
+### 3.4 `GET /api/repos/{repoId}/files/owners`
 Owners per file, or files per owner when `?owner={name}` is given.
 
 ```json
@@ -236,7 +236,7 @@ Owners per file, or files per owner when `?owner={name}` is given.
 }
 ```
 
-### 3.5 `GET /api/v1/repos/{repoId}/co-change`
+### 3.5 `GET /api/repos/{repoId}/co-change`
 File pairs that change together. Query parameter: `minTogether` (default from config).
 
 ```json
@@ -250,7 +250,7 @@ File pairs that change together. Query parameter: `minTogether` (default from co
 
 Pairs are unordered; `a` is always the alphabetically smaller path, so each pair appears once.
 
-### 3.6 `GET /api/v1/config`
+### 3.6 `GET /api/config`
 Returns `config/weights.json` as-is, so the UI can show the formula and thresholds.
 
 ---
@@ -357,34 +357,46 @@ The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pa
 { "status": "running" }
 { "status": "done", "result": { "repo": "pallets/flask", "analyzedAt": "...", "files": [ "..." ] } }
 { "status": "failed", "error": { "code": "ANALYSIS_TIMEOUT", "message": "Analysis did not finish within the time limit." } }
+{ "status": "failed", "error": { "code": "RATE_LIMITED", "message": "GitHub rate limit reached.", "retryAfterSeconds": 600 } }
 ```
 
 | Field | Present when |
 |---|---|
 | `status` | Always: `queued`, `running`, `done` or `failed` |
 | `result` | Only when `status` is `done`; the frontend response above |
-| `error` | Only when `status` is `failed`; `{ "code", "message" }` with a code from section 5 |
+| `error` | Only when `status` is `failed`; the same flat shape as an error body (section 5): `code`, `message` and, when known, `retryAfterSeconds`, with a code from section 5 |
 
 ---
 
 ## 5. Errors
 
+Every error response has the same flat body. There is no `error` wrapper:
+
 ```json
 {
-  "error": {
-    "code": "REPO_NOT_FOUND",
-    "message": "No analysis found for repo 'pallets/flaskk'."
-  }
+  "code": "REPO_NOT_FOUND",
+  "message": "No analysis found for repo 'pallets/flaskk'.",
+  "retryAfterSeconds": 600
 }
 ```
+
+| Field | Rule |
+|---|---|
+| `code` | One of the codes below |
+| `message` | Human-readable, safe to show |
+| `retryAfterSeconds` | A number, only when waiting and retrying can help (currently `RATE_LIMITED`). **Omitted** otherwise, never `null` (this is the one exception to "missing value is `null`") |
+
+A failed job (4.1) carries the same object as its `error` field.
 
 | HTTP | `code` | When |
 |---|---|---|
 | 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit` or path |
-| 404 | `REPO_NOT_FOUND` | Repo not analyzed |
+| 400 | `INVALID_REPO_URL` | The `repoUrl` of `POST /api/analyze` is not a valid GitHub repository URL |
+| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
-| 404 | `JOB_NOT_FOUND` | Unknown `jobId` |
+| 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
+| 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
@@ -407,3 +419,12 @@ The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pa
 ## 8. Known limitation
 
 File splits are not captured by rename tracking. Example: `src/requests/models.py` shows 735 commits versus `git log --follow`'s 832, because 97 early commits belong to `core.py`, which `models.py` was split from. `src/flask/app.py` shows only post-split commits; its earlier history is credited to `sansio/app.py`.
+
+---
+
+## 9. Operational notes
+
+- **Jobs live in memory.** The backend keeps analysis jobs in memory, so a restart loses them. `GET /api/analyze/{jobId}` then returns `JOB_NOT_FOUND`, which is expected. The frontend should treat it as "start the analysis again" (call `POST /api/analyze` anew), not as a fatal error.
+- **Finished jobs expire.** A `done` or `failed` job is kept for about an hour, then removed; after that its `jobId` also returns `JOB_NOT_FOUND`. The frontend should keep the result it has fetched rather than polling an old `jobId`.
+- **The backend machine needs** Python (3.11 was used for the reference numbers), `git` on the PATH, and the packages in `backend/requirements-scoring.txt` (`pip install -r backend/requirements-scoring.txt`). `risk.py` itself uses only the standard library; `extract_commits.py` needs GitPython.
+- **Set `PYTHONIOENCODING=utf-8`** for the Python processes the backend starts. Author names contain non-ASCII characters (for example "Łukasz"), and on Windows the default console encoding cannot print them. The scripts also reconfigure their own stdout, but the variable also covers the pipes the backend reads.
