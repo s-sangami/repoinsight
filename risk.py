@@ -24,7 +24,7 @@ left out, using the "excluded" rules in config/weights.json.
 
 --until DATE  scores using only commits BEFORE that date (needed for the validation split).
 
---json PATH   also writes the API-contract shape (meta + files, section 3.2 of api-contract.md).
+--json PATH   also writes the API-contract shape (meta + files, section 3.2 of docs/api-contract.md).
 
 Usage:
     python risk.py <commits.csv> [<risk_out.csv>] [--repo repos/flask] [--until 2024-01-01]
