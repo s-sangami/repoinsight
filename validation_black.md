@@ -260,6 +260,30 @@ Partial tests use df = 40. Paired bootstrap, Spearman(risk) − Spearman(size): 
 
 Partial tests use df = 40. Paired bootstrap, Spearman(risk) − Spearman(size): **-0.02** (95% interval [-0.20, +0.11]; includes 0).
 
+#### Mirror check: does size add anything once the signals are known?
+
+Spearman of size with bug fixes, controlling for the named predictor(s) (`profiling/` files removed), and AUC for "file has ≥ 1 bug fix".
+
+**`black_bugs.csv`**
+
+| Size (LOC) vs bug fixes, controlling for | partial ρ | p | df |
+|---|---|---|---|
+| risk | 0.57 | 7.7e-05 | 40 |
+| churn + coupling | 0.55 | 2.0e-04 | 39 |
+
+AUC without `profiling/`: risk 0.89, size 0.97.
+
+**`black_bugs_wide.csv`**
+
+| Size (LOC) vs bug fixes, controlling for | partial ρ | p | df |
+|---|---|---|---|
+| risk | 0.57 | 7.7e-05 | 40 |
+| churn + coupling | 0.55 | 2.0e-04 | 39 |
+
+AUC without `profiling/`: risk 0.89, size 0.97.
+
+Mirror takeaway (`T: bug`): size controlling for risk ρ = 0.57 (p = 7.7e-05); controlling for churn + coupling ρ = 0.55 (p = 2.0e-04).
+
 Takeaway (`T: bug`): with size held fixed, risk ρ = 0.49, churn 0.49, coupling 0.52; risk − size = -0.02 [-0.20, +0.11].
 
 ## Method notes

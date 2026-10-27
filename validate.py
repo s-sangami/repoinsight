@@ -170,6 +170,20 @@ def partial_spearman(x, y, z):
     return r, 2 * stats.t.sf(abs(t), df)
 
 
+def partial_spearman_multi(x, y, controls):
+    """Spearman of x and y controlling for several variables: correlate the rank residuals
+    after regressing both on the controls' ranks; t-test with n - 2 - k df."""
+    Z = np.column_stack([np.ones(len(x))] + [stats.rankdata(c) for c in controls])
+    res = []
+    for v in (x, y):
+        rv = stats.rankdata(v)
+        res.append(rv - Z @ np.linalg.lstsq(Z, rv, rcond=None)[0])
+    r = stats.pearsonr(*res).statistic
+    df = len(x) - 2 - len(controls)
+    t = r * np.sqrt(df / (1 - r ** 2))
+    return r, 2 * stats.t.sf(abs(t), df), df
+
+
 def fmt_p(p):
     return f"{p:.3f}" if p >= 0.001 else f"{p:.1e}"
 
@@ -295,6 +309,11 @@ def main():
             "plain": {nm: stats.spearmanr(k_of[nm], yk) for nm in ("risk", "churn", "coupling", "size (LOC)")},
             "partial": {nm: partial_spearman(k_of[nm], yk, loc_k) for nm in ("risk", "churn", "coupling")},
             "diff": paired_diff(k_of["risk"], k_of["size (LOC)"], yk, np.random.default_rng(SEED + 2)),
+            "mirror": {
+                "risk": partial_spearman_multi(loc_k, yk, [k_of["risk"]]),
+                "churn + coupling": partial_spearman_multi(loc_k, yk, [k_of["churn"], k_of["coupling"]]),
+            },
+            "auc": {nm: auc(k_of[nm], yk) for nm in ("risk", "size (LOC)")},
         }
         res["cutoffs"] = {}
         for c, (crow, ccommit, _) in extra.items():
@@ -472,7 +491,22 @@ def main():
         md += ["", f"Partial tests use df = {df}. Paired bootstrap, Spearman(risk) − Spearman(size): "
                f"**{d:+.2f}** (95% interval [{lo:+.2f}, {hi:+.2f}]; "
                f"{'excludes' if lo > 0 or hi < 0 else 'includes'} 0).", ""]
+    md += ["#### Mirror check: does size add anything once the signals are known?", "",
+           "Spearman of size with bug fixes, controlling for the named predictor(s) "
+           f"(`{a.exclude_prefix}` files removed), and AUC for \"file has ≥ 1 bug fix\".", ""]
+    for res in R:
+        sc = res["size_cmp"]
+        md += [f"**`{res['csv']}`**", "", "| Size (LOC) vs bug fixes, controlling for | partial ρ | p | df |",
+               "|---|---|---|---|"]
+        for nm, (pr, pp, df) in sc["mirror"].items():
+            md.append(f"| {nm} | {pr:.2f} | {fmt_p(pp)} | {df} |")
+        md += ["", f"AUC without `{a.exclude_prefix}`: risk {sc['auc']['risk']:.2f}, "
+               f"size {sc['auc']['size (LOC)']:.2f}.", ""]
     sc = m["size_cmp"]
+    mir = sc["mirror"]
+    md += [f"Mirror takeaway (`T: bug`): size controlling for risk ρ = {mir['risk'][0]:.2f} "
+           f"(p = {fmt_p(mir['risk'][1])}); controlling for churn + coupling ρ = "
+           f"{mir['churn + coupling'][0]:.2f} (p = {fmt_p(mir['churn + coupling'][1])}).", ""]
     md += [f"Takeaway (`T: bug`): with size held fixed, risk ρ = {sc['partial']['risk'][0]:.2f}, "
            f"churn {sc['partial']['churn'][0]:.2f}, coupling {sc['partial']['coupling'][0]:.2f}; "
            f"risk − size = {sc['diff'][0]:+.2f} [{sc['diff'][1]:+.2f}, {sc['diff'][2]:+.2f}].", ""]
