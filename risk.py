@@ -38,11 +38,14 @@ import csv
 import json
 import os
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
 
 from ownership import is_bot, person_id
+
+sys.stdout.reconfigure(encoding="utf-8")   # non-ASCII names print on Windows consoles
 
 CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "weights.json")
 with open(CONFIG_PATH, encoding="utf-8") as _f:

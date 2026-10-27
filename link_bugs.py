@@ -28,10 +28,13 @@ import json
 import os
 import re
 import subprocess
+import sys
 from collections import Counter, defaultdict
 from datetime import date
 
 from risk import head_files, in_scope, lineage_labels, renames_by_commit
+
+sys.stdout.reconfigure(encoding="utf-8")   # non-ASCII names print on Windows consoles
 
 PR_SCAN_FROM = "2023-01-01"   # merged PRs from this date on are scanned for links
 CLOSING = re.compile(
@@ -191,23 +194,31 @@ def link(repo, repo_path, issues, cache_dir):
                 found.add(c["number"])
             elif c.get("oid") in oid_pr:
                 found.add(oid_pr[c["oid"]])
-        if found:
+        merged = confirm_merged(repo, found, prs, cache_dir)
+        if merged:
             how["github"] += 1
         else:
-            found = by_text.get(num, set()) | commit_issue_prs.get(num, set())
+            # no link, or GitHub's closing PR was not merged: try "Fixes #N" text
             if found:
+                how["github_unmerged"] += 1
+            text = by_text.get(num, set()) | commit_issue_prs.get(num, set())
+            merged = confirm_merged(repo, text - found, prs, cache_dir)
+            if merged:
                 how["text"] += 1
-        merged = {pr for pr in found if pr in prs}   # only PRs confirmed merged
-        missing = found - merged
-        if missing:   # linked PR merged before the scan window: fetch it on its own
-            for pr in missing:
-                p = fetch_pr(repo, pr, cache_dir)
-                if p and p["mergedAt"]:
-                    prs[pr] = p
-                    merged.add(pr)
         if merged:
             links[num] = sorted(merged)
     return links, prs, how
+
+
+def confirm_merged(repo, found, prs, cache_dir):
+    """The PRs in found that were merged; ones merged before the scan window are fetched."""
+    merged = {pr for pr in found if pr in prs}
+    for pr in found - merged:
+        p = fetch_pr(repo, pr, cache_dir)
+        if p and p["mergedAt"]:
+            prs[pr] = p
+            merged.add(pr)
+    return merged
 
 
 PR_QUERY = """
@@ -296,7 +307,8 @@ def main():
     print(f"closed {a.since} .. {a.until}")
     print(f"bug issues found: {len(issues)}")
     print(f"linked to a merged PR: {linked}  ({100 * linked / max(len(issues), 1):.1f}%)"
-          f"  [github links: {how['github']}, text fallback: {how['text']}]")
+          f"  [github links: {how['github']}, text fallback: {how['text']}"
+          f", GitHub PR unmerged: {how['github_unmerged']}]")
     print(f"issues whose PR touched a scored file: {len({r['issue'] for r in rows})}")
     print(f"distinct scored files with >= 1 bug fix: {len(per_file)}")
     if fallback:
