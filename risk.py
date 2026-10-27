@@ -24,6 +24,9 @@ left out, using the "excluded" rules in config/weights.json.
 
 --until DATE  scores using only commits BEFORE that date (needed for the validation split).
 
+--exclude-dirs A,B   for this run only, also leave out files under these top-level folders
+                     (e.g. testing,bench,scripts,extra). config/weights.json is not changed.
+
 --json PATH   also writes the API-contract shape (meta + files, section 3.2 of docs/api-contract.md).
 
 --frontend-json PATH   writes the frontend response shape (docs/api-contract.md, section 4);
@@ -31,7 +34,7 @@ left out, using the "excluded" rules in config/weights.json.
 
 Usage:
     python risk.py <commits.csv> [<risk_out.csv>] [--repo repos/flask] [--until 2024-01-01]
-                          [--json files.json] [--frontend-json f.json] [--months 12]
+                          [--exclude-dirs testing,bench] [--json files.json] [--frontend-json f.json] [--months 12]
 """
 import argparse
 import csv
@@ -72,9 +75,17 @@ SKIP_SUFFIXES = tuple(_EXCL["fileSuffixes"])
 SKIP_NAMES = set(_EXCL["fileNames"])
 
 
-def in_scope(path: str) -> bool:
+def parse_dirs(value) -> frozenset:
+    """'testing, bench/' -> {'testing', 'bench'}: top-level folder names, lower-cased."""
+    return frozenset(d.strip().strip("/").lower() for d in (value or "").split(",") if d.strip().strip("/"))
+
+
+def in_scope(path: str, exclude_dirs=frozenset()) -> bool:
+    """exclude_dirs: extra top-level folders to leave out for this run only."""
     parts = path.lower().split("/")
     base = parts[-1]
+    if exclude_dirs and len(parts) > 1 and parts[0] in exclude_dirs:
+        return False
     if os.path.splitext(base)[1] not in SOURCE_EXT:
         return False
     if any(p in SKIP_DIRS for p in parts[:-1]):
@@ -246,7 +257,7 @@ def build_frontend_json(result, repo, details, months):
     }
 
 
-def score(commits_csv, repo=None, until=None):
+def score(commits_csv, repo=None, until=None, exclude_dirs=frozenset()):
     with open(commits_csv, newline="", encoding="utf-8") as f:
         all_rows = list(csv.DictReader(f))
 
@@ -264,7 +275,7 @@ def score(commits_csv, repo=None, until=None):
 
     rows = [r for r in all_rows if not until or r["timestamp_utc"][:10] < until]
     scope = {r["file"] for r in rows
-             if in_scope(r["file"]) and (existing is None or r["file"] in existing)}
+             if in_scope(r["file"], exclude_dirs) and (existing is None or r["file"] in existing)}
 
     # --- people: merge identities that share an email OR a name; bots excluded
     parent = {}
@@ -376,12 +387,14 @@ if __name__ == "__main__":
     ap.add_argument("out_csv", nargs="?")
     ap.add_argument("--repo")
     ap.add_argument("--until")
+    ap.add_argument("--exclude-dirs", default="",
+                    help="comma-separated top-level folders to leave out for this run only")
     ap.add_argument("--json")
     ap.add_argument("--frontend-json")
     ap.add_argument("--months", type=int, default=12)
     a = ap.parse_args()
 
-    result, n_rows, n_scope, used_rows, details = score(a.commits_csv, a.repo, a.until)
+    result, n_rows, n_scope, used_rows, details = score(a.commits_csv, a.repo, a.until, parse_dirs(a.exclude_dirs))
     print(f"weights: churn {W_CHURN}, ownership {W_OWNERSHIP}, coupling {W_COUPLING} (provisional)")
     print(f"history used: {'before ' + a.until if a.until else 'all'}  |  rows: {n_rows}  |  files scored: {n_scope}")
     print("\nTop 15 riskiest source files:")

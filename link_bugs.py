@@ -20,6 +20,7 @@ Usage:
     python link_bugs.py <owner/name> <repo_path> <out.csv>
                         [--labels "T: bug,C: crash"] [--exclude-labels "R: not a bug"]
                         [--since 2024-01-01] [--until YYYY-MM-DD] [--cache .gh_cache]
+                        [--exclude-dirs testing,bench]   (same per-run option as risk.py)
 """
 import argparse
 import csv
@@ -30,9 +31,9 @@ import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 
-from risk import head_files, in_scope, lineage_labels, renames_by_commit
+from risk import head_files, in_scope, lineage_labels, parse_dirs, renames_by_commit
 
 sys.stdout.reconfigure(encoding="utf-8")   # non-ASCII names print on Windows consoles
 
@@ -65,7 +66,7 @@ def gh_graphql(query, variables, cache_dir):
     return data
 
 
-def search_all(q, node_fields, cache_dir):
+def search_all(q, node_fields, cache_dir, quiet=False):
     query = """
     query($q: String!, $after: String) {
       search(query: $q, type: ISSUE, first: 50, after: $after) {
@@ -81,7 +82,7 @@ def search_all(q, node_fields, cache_dir):
         if not s["pageInfo"]["hasNextPage"]:
             break
         after = s["pageInfo"]["endCursor"]
-    if len(nodes) >= 1000:
+    if len(nodes) >= 1000 and not quiet:
         print(f"warning: search hit GitHub's 1000-result cap: {q}")
     return nodes
 
@@ -171,9 +172,37 @@ def local_commit_links(repo_path, repo):
     return issue_prs, oid_pr
 
 
+def month_windows(start, end):
+    """[(first day, last day)] of each calendar month from start's month through end's."""
+    y, m = int(start[:4]), int(start[5:7])
+    out = []
+    while f"{y:04d}-{m:02d}" <= end[:7]:
+        ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+        last = (date(ny, nm, 1) - timedelta(days=1)).isoformat()
+        out.append((f"{y:04d}-{m:02d}-01", last))
+        y, m = ny, nm
+    return out
+
+
+def scan_merged_prs(repo, cache_dir):
+    """Merged PRs from PR_SCAN_FROM on. GitHub search returns at most 1000 results, so when
+    the single query hits that cap the scan is redone one calendar month at a time (a repo
+    under the cap, like black, keeps its original single query and cache)."""
+    base = f"repo:{repo} is:pr is:merged"
+    nodes = search_all(f"{base} merged:>={PR_SCAN_FROM}", PR_FIELDS, cache_dir, quiet=True)
+    if len(nodes) < 1000:
+        return nodes
+    print("PR scan hit GitHub's 1000-result cap; repeating it month by month")
+    seen = {}
+    for lo, hi in month_windows(PR_SCAN_FROM, date.today().isoformat()):
+        part = search_all(f"{base} merged:{lo}..{hi}", PR_FIELDS, cache_dir)
+        for p in part:
+            seen[p["number"]] = p
+    return list(seen.values())
+
+
 def link(repo, repo_path, issues, cache_dir):
-    q = f"repo:{repo} is:pr is:merged merged:>={PR_SCAN_FROM}"
-    prs = {p["number"]: p for p in search_all(q, PR_FIELDS, cache_dir)}
+    prs = {p["number"]: p for p in scan_merged_prs(repo, cache_dir)}
     closing = re.compile(CLOSING.pattern.format(repo=re.escape(repo)), re.I)
 
     by_github, by_text = defaultdict(set), defaultdict(set)
@@ -265,6 +294,8 @@ def main():
     ap.add_argument("--since", default="2024-01-01")
     ap.add_argument("--until", default=date.today().isoformat())
     ap.add_argument("--cache", default=".gh_cache")
+    ap.add_argument("--exclude-dirs", default="",
+                    help="top-level folders risk.py leaves out for this run (e.g. testing,bench)")
     a = ap.parse_args()
 
     labels = [l.strip() for l in a.labels.split(",") if l.strip()]
@@ -277,6 +308,7 @@ def main():
               if prs[pr]["mergeCommit"]}
     labels_map, order, ren, pos = current_paths(a.repo_path, by_oid)
     existing = head_files(a.repo_path)
+    skip_dirs = parse_dirs(a.exclude_dirs)
 
     rows, fallback = [], 0
     for issue in sorted(links):
@@ -289,7 +321,7 @@ def main():
                 else:
                     fallback += 1
                     cur = follow_from(f, pos.get(oid, 0), order, ren)
-                if cur in seen or cur not in existing or not in_scope(cur):
+                if cur in seen or cur not in existing or not in_scope(cur, skip_dirs):
                     continue
                 seen.add(cur)
                 rows.append({"issue": issue, "pr": pr, "mergedAt": prs[pr]["mergedAt"], "file": cur})
