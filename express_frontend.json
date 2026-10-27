@@ -1,0 +1,630 @@
+{
+  "repo": "expressjs/express",
+  "analyzedAt": "2026-10-27T09:57:29Z",
+  "files": [
+    {
+      "path": "lib/request.js",
+      "riskScore": 88.1,
+      "riskLevel": "high",
+      "reasons": [
+        "High churn: 178 commits",
+        "Top owner has 65% of commits",
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 64.6
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 15.2
+        },
+        {
+          "author": "Jonathan Ong",
+          "percent": 2.8
+        },
+        {
+          "author": "Greg Methvin",
+          "percent": 1.7
+        },
+        {
+          "author": "Roman Shtylman",
+          "percent": 1.7
+        },
+        {
+          "author": "Others",
+          "percent": 14.0
+        }
+      ],
+      "coChanged": [
+        "lib/utils.js",
+        "lib/response.js",
+        "lib/express.js",
+        "lib/application.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "path": "lib/express.js",
+      "riskScore": 86.8,
+      "riskLevel": "high",
+      "reasons": [
+        "High churn: 153 commits",
+        "Top owner has 78% of commits",
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 78.4
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 6.5
+        },
+        {
+          "author": "Jonathan Ong",
+          "percent": 3.3
+        },
+        {
+          "author": "Roman Shtylman",
+          "percent": 2.6
+        },
+        {
+          "author": "csausdev",
+          "percent": 1.3
+        },
+        {
+          "author": "Others",
+          "percent": 7.8
+        }
+      ],
+      "coChanged": [
+        "lib/application.js",
+        "lib/utils.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "path": "lib/response.js",
+      "riskScore": 85.9,
+      "riskLevel": "high",
+      "reasons": [
+        "High churn: 397 commits",
+        "Top owner has 53% of commits",
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 53.1
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 15.9
+        },
+        {
+          "author": "Jonathan Ong",
+          "percent": 2.3
+        },
+        {
+          "author": "Roman Shtylman",
+          "percent": 1.5
+        },
+        {
+          "author": "Mike Tunnicliffe",
+          "percent": 1.3
+        },
+        {
+          "author": "Others",
+          "percent": 25.9
+        }
+      ],
+      "coChanged": [
+        "lib/utils.js",
+        "lib/application.js",
+        "lib/request.js",
+        "lib/express.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "path": "lib/application.js",
+      "riskScore": 84.8,
+      "riskLevel": "high",
+      "reasons": [
+        "High churn: 184 commits",
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 49.5
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 17.4
+        },
+        {
+          "author": "Roman Shtylman",
+          "percent": 8.7
+        },
+        {
+          "author": "Evan Hahn",
+          "percent": 1.6
+        },
+        {
+          "author": "Oliver Salzburg",
+          "percent": 1.6
+        },
+        {
+          "author": "Others",
+          "percent": 21.2
+        }
+      ],
+      "coChanged": [
+        "lib/utils.js",
+        "lib/express.js",
+        "lib/response.js",
+        "lib/request.js",
+        "lib/view.js"
+      ]
+    },
+    {
+      "path": "lib/view.js",
+      "riskScore": 77.7,
+      "riskLevel": "high",
+      "reasons": [
+        "Top owner has 84% of commits",
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 83.7
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 7.7
+        },
+        {
+          "author": "Eric Ferraiuolo",
+          "percent": 1.0
+        },
+        {
+          "author": "Forbes Lindesay",
+          "percent": 1.0
+        },
+        {
+          "author": "Nicholas Kinsey",
+          "percent": 1.0
+        },
+        {
+          "author": "Others",
+          "percent": 5.8
+        }
+      ],
+      "coChanged": [
+        "lib/utils.js",
+        "lib/application.js",
+        "lib/request.js",
+        "lib/express.js",
+        "lib/response.js"
+      ]
+    },
+    {
+      "path": "lib/utils.js",
+      "riskScore": 63.9,
+      "riskLevel": "medium",
+      "reasons": [
+        "Changes with 5 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 2
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 35.5
+        },
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 23.4
+        },
+        {
+          "author": "Roman Shtylman",
+          "percent": 5.6
+        },
+        {
+          "author": "Jonathan Ong",
+          "percent": 4.7
+        },
+        {
+          "author": "Rakesh Bisht",
+          "percent": 1.9
+        },
+        {
+          "author": "Others",
+          "percent": 29.0
+        }
+      ],
+      "coChanged": [
+        "lib/application.js",
+        "lib/request.js",
+        "lib/response.js",
+        "lib/view.js",
+        "lib/express.js"
+      ]
+    },
+    {
+      "path": "index.js",
+      "riskScore": 5.6,
+      "riskLevel": "low",
+      "reasons": [
+        "Top owner has 60% of commits",
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Douglas Christopher Wilson",
+          "percent": 60.0
+        },
+        {
+          "author": "Tj Holowaychuk",
+          "percent": 40.0
+        }
+      ],
+      "coChanged": []
+    }
+  ]
+}

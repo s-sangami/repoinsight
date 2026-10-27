@@ -6,7 +6,7 @@
     "commitsUsed": 3828,
     "filesScored": 24,
     "configVersion": "weights-v0.1",
-    "generatedAt": "2026-10-27T09:33:19Z"
+    "generatedAt": "2026-10-27T09:57:21Z"
   },
   "files": [
     {
@@ -3200,7 +3200,8 @@
       },
       "reliable": true,
       "reasons": [
-        "High churn: 152 commits"
+        "High churn: 152 commits",
+        "Top owner has 51% of commits"
       ],
       "owners": [
         {
@@ -7302,6 +7303,7 @@
       },
       "reliable": true,
       "reasons": [
+        "Top owner has 52% of commits",
         "Changes with 14 other files"
       ],
       "owners": [
@@ -10845,7 +10847,9 @@
         "coupling": 0.235
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 75% of commits"
+      ],
       "owners": [
         {
           "name": "David Lord",
@@ -14011,7 +14015,9 @@
         "coupling": 0.235
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 92% of commits"
+      ],
       "owners": [
         {
           "name": "David Lord",
@@ -15407,7 +15413,9 @@
         "coupling": 0.0
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 50% of commits"
+      ],
       "owners": [
         {
           "name": "David Lord",

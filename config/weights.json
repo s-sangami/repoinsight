@@ -15,6 +15,7 @@
   "maxFilesPerCommit": 30,
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
+  "ownershipReasonShare": 0.5,
   "excluded": {
     "sourceExtensions": [
       ".py",

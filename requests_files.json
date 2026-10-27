@@ -6,7 +6,7 @@
     "commitsUsed": 4862,
     "filesScored": 20,
     "configVersion": "weights-v0.1",
-    "generatedAt": "2026-10-27T09:33:25Z"
+    "generatedAt": "2026-10-27T09:57:24Z"
   },
   "files": [
     {
@@ -2386,7 +2386,9 @@
         "coupling": 0.692
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 60% of commits"
+      ],
       "owners": [
         {
           "name": "Kenneth Reitz",
@@ -10146,7 +10148,9 @@
         "coupling": 0.154
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 59% of commits"
+      ],
       "owners": [
         {
           "name": "Nate Prewitt",
@@ -11942,7 +11946,9 @@
         "coupling": 0.077
       },
       "reliable": true,
-      "reasons": [],
+      "reasons": [
+        "Top owner has 73% of commits"
+      ],
       "owners": [
         {
           "name": "Nate Prewitt",
@@ -12464,6 +12470,7 @@
       },
       "reliable": false,
       "reasons": [
+        "Top owner has 86% of commits",
         "Limited history: 7 commits"
       ],
       "owners": [

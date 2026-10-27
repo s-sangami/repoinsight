@@ -1,0 +1,5728 @@
+{
+  "meta": {
+    "repo": "expressjs/express",
+    "historyUntil": null,
+    "lastCommitUsed": "2026-10-23T21:21:08Z",
+    "commitsUsed": 5698,
+    "filesScored": 7,
+    "configVersion": "weights-v0.1",
+    "generatedAt": "2026-10-27T09:57:29Z"
+  },
+  "files": [
+    {
+      "path": "lib/request.js",
+      "risk": 88.1,
+      "level": "HIGH",
+      "churn": 178,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.646
+      },
+      "signals": {
+        "churn": 0.967,
+        "ownership": 0.646,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn: 178 commits",
+        "Top owner has 65% of commits",
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 115,
+          "percent": 64.6
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 27,
+          "percent": 15.2
+        },
+        {
+          "name": "Jonathan Ong",
+          "commits": 5,
+          "percent": 2.8
+        },
+        {
+          "name": "Greg Methvin",
+          "commits": 3,
+          "percent": 1.7
+        },
+        {
+          "name": "Roman Shtylman",
+          "commits": 3,
+          "percent": 1.7
+        },
+        {
+          "name": "Others",
+          "commits": 25,
+          "percent": 14.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2011-02",
+          "commits": 5
+        },
+        {
+          "month": "2011-03",
+          "commits": 7
+        },
+        {
+          "month": "2011-04",
+          "commits": 1
+        },
+        {
+          "month": "2011-05",
+          "commits": 1
+        },
+        {
+          "month": "2011-06",
+          "commits": 4
+        },
+        {
+          "month": "2011-07",
+          "commits": 10
+        },
+        {
+          "month": "2011-08",
+          "commits": 2
+        },
+        {
+          "month": "2011-09",
+          "commits": 2
+        },
+        {
+          "month": "2011-10",
+          "commits": 4
+        },
+        {
+          "month": "2011-11",
+          "commits": 12
+        },
+        {
+          "month": "2011-12",
+          "commits": 5
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 10
+        },
+        {
+          "month": "2012-03",
+          "commits": 10
+        },
+        {
+          "month": "2012-04",
+          "commits": 9
+        },
+        {
+          "month": "2012-05",
+          "commits": 5
+        },
+        {
+          "month": "2012-06",
+          "commits": 18
+        },
+        {
+          "month": "2012-07",
+          "commits": 0
+        },
+        {
+          "month": "2012-08",
+          "commits": 0
+        },
+        {
+          "month": "2012-09",
+          "commits": 0
+        },
+        {
+          "month": "2012-10",
+          "commits": 2
+        },
+        {
+          "month": "2012-11",
+          "commits": 0
+        },
+        {
+          "month": "2012-12",
+          "commits": 0
+        },
+        {
+          "month": "2013-01",
+          "commits": 4
+        },
+        {
+          "month": "2013-02",
+          "commits": 0
+        },
+        {
+          "month": "2013-03",
+          "commits": 1
+        },
+        {
+          "month": "2013-04",
+          "commits": 5
+        },
+        {
+          "month": "2013-05",
+          "commits": 2
+        },
+        {
+          "month": "2013-06",
+          "commits": 2
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 1
+        },
+        {
+          "month": "2013-09",
+          "commits": 0
+        },
+        {
+          "month": "2013-10",
+          "commits": 0
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 0
+        },
+        {
+          "month": "2014-01",
+          "commits": 1
+        },
+        {
+          "month": "2014-02",
+          "commits": 2
+        },
+        {
+          "month": "2014-03",
+          "commits": 5
+        },
+        {
+          "month": "2014-04",
+          "commits": 0
+        },
+        {
+          "month": "2014-05",
+          "commits": 3
+        },
+        {
+          "month": "2014-06",
+          "commits": 2
+        },
+        {
+          "month": "2014-07",
+          "commits": 7
+        },
+        {
+          "month": "2014-08",
+          "commits": 0
+        },
+        {
+          "month": "2014-09",
+          "commits": 3
+        },
+        {
+          "month": "2014-10",
+          "commits": 0
+        },
+        {
+          "month": "2014-11",
+          "commits": 3
+        },
+        {
+          "month": "2014-12",
+          "commits": 1
+        },
+        {
+          "month": "2015-01",
+          "commits": 1
+        },
+        {
+          "month": "2015-02",
+          "commits": 2
+        },
+        {
+          "month": "2015-03",
+          "commits": 1
+        },
+        {
+          "month": "2015-04",
+          "commits": 0
+        },
+        {
+          "month": "2015-05",
+          "commits": 1
+        },
+        {
+          "month": "2015-06",
+          "commits": 3
+        },
+        {
+          "month": "2015-07",
+          "commits": 1
+        },
+        {
+          "month": "2015-08",
+          "commits": 2
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 3
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 3
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 0
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 0
+        },
+        {
+          "month": "2017-09",
+          "commits": 0
+        },
+        {
+          "month": "2017-10",
+          "commits": 1
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 1
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 1
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 0
+        },
+        {
+          "month": "2021-05",
+          "commits": 0
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 0
+        },
+        {
+          "month": "2022-03",
+          "commits": 0
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 0
+        },
+        {
+          "month": "2024-09",
+          "commits": 1
+        },
+        {
+          "month": "2024-10",
+          "commits": 0
+        },
+        {
+          "month": "2024-11",
+          "commits": 0
+        },
+        {
+          "month": "2024-12",
+          "commits": 1
+        },
+        {
+          "month": "2025-01",
+          "commits": 0
+        },
+        {
+          "month": "2025-02",
+          "commits": 0
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 1
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 0
+        },
+        {
+          "month": "2025-07",
+          "commits": 0
+        },
+        {
+          "month": "2025-08",
+          "commits": 1
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ]
+    },
+    {
+      "path": "lib/express.js",
+      "risk": 86.8,
+      "level": "HIGH",
+      "churn": 153,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.784
+      },
+      "signals": {
+        "churn": 0.832,
+        "ownership": 0.784,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn: 153 commits",
+        "Top owner has 78% of commits",
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 120,
+          "percent": 78.4
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 10,
+          "percent": 6.5
+        },
+        {
+          "name": "Jonathan Ong",
+          "commits": 5,
+          "percent": 3.3
+        },
+        {
+          "name": "Roman Shtylman",
+          "commits": 4,
+          "percent": 2.6
+        },
+        {
+          "name": "csausdev",
+          "commits": 2,
+          "percent": 1.3
+        },
+        {
+          "name": "Others",
+          "commits": 12,
+          "percent": 7.8
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2009-11",
+          "commits": 4
+        },
+        {
+          "month": "2009-12",
+          "commits": 5
+        },
+        {
+          "month": "2010-01",
+          "commits": 2
+        },
+        {
+          "month": "2010-02",
+          "commits": 3
+        },
+        {
+          "month": "2010-03",
+          "commits": 6
+        },
+        {
+          "month": "2010-04",
+          "commits": 7
+        },
+        {
+          "month": "2010-05",
+          "commits": 0
+        },
+        {
+          "month": "2010-06",
+          "commits": 4
+        },
+        {
+          "month": "2010-07",
+          "commits": 0
+        },
+        {
+          "month": "2010-08",
+          "commits": 0
+        },
+        {
+          "month": "2010-09",
+          "commits": 0
+        },
+        {
+          "month": "2010-10",
+          "commits": 0
+        },
+        {
+          "month": "2010-11",
+          "commits": 0
+        },
+        {
+          "month": "2010-12",
+          "commits": 0
+        },
+        {
+          "month": "2011-01",
+          "commits": 0
+        },
+        {
+          "month": "2011-02",
+          "commits": 1
+        },
+        {
+          "month": "2011-03",
+          "commits": 15
+        },
+        {
+          "month": "2011-04",
+          "commits": 6
+        },
+        {
+          "month": "2011-05",
+          "commits": 10
+        },
+        {
+          "month": "2011-06",
+          "commits": 3
+        },
+        {
+          "month": "2011-07",
+          "commits": 5
+        },
+        {
+          "month": "2011-08",
+          "commits": 2
+        },
+        {
+          "month": "2011-09",
+          "commits": 0
+        },
+        {
+          "month": "2011-10",
+          "commits": 7
+        },
+        {
+          "month": "2011-11",
+          "commits": 5
+        },
+        {
+          "month": "2011-12",
+          "commits": 1
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 0
+        },
+        {
+          "month": "2012-03",
+          "commits": 0
+        },
+        {
+          "month": "2012-04",
+          "commits": 4
+        },
+        {
+          "month": "2012-05",
+          "commits": 4
+        },
+        {
+          "month": "2012-06",
+          "commits": 6
+        },
+        {
+          "month": "2012-07",
+          "commits": 5
+        },
+        {
+          "month": "2012-08",
+          "commits": 4
+        },
+        {
+          "month": "2012-09",
+          "commits": 1
+        },
+        {
+          "month": "2012-10",
+          "commits": 2
+        },
+        {
+          "month": "2012-11",
+          "commits": 3
+        },
+        {
+          "month": "2012-12",
+          "commits": 1
+        },
+        {
+          "month": "2013-01",
+          "commits": 1
+        },
+        {
+          "month": "2013-02",
+          "commits": 0
+        },
+        {
+          "month": "2013-03",
+          "commits": 0
+        },
+        {
+          "month": "2013-04",
+          "commits": 3
+        },
+        {
+          "month": "2013-05",
+          "commits": 4
+        },
+        {
+          "month": "2013-06",
+          "commits": 2
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 0
+        },
+        {
+          "month": "2013-09",
+          "commits": 0
+        },
+        {
+          "month": "2013-10",
+          "commits": 0
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 1
+        },
+        {
+          "month": "2014-01",
+          "commits": 3
+        },
+        {
+          "month": "2014-02",
+          "commits": 1
+        },
+        {
+          "month": "2014-03",
+          "commits": 6
+        },
+        {
+          "month": "2014-04",
+          "commits": 1
+        },
+        {
+          "month": "2014-05",
+          "commits": 1
+        },
+        {
+          "month": "2014-06",
+          "commits": 1
+        },
+        {
+          "month": "2014-07",
+          "commits": 1
+        },
+        {
+          "month": "2014-08",
+          "commits": 0
+        },
+        {
+          "month": "2014-09",
+          "commits": 0
+        },
+        {
+          "month": "2014-10",
+          "commits": 1
+        },
+        {
+          "month": "2014-11",
+          "commits": 0
+        },
+        {
+          "month": "2014-12",
+          "commits": 0
+        },
+        {
+          "month": "2015-01",
+          "commits": 0
+        },
+        {
+          "month": "2015-02",
+          "commits": 0
+        },
+        {
+          "month": "2015-03",
+          "commits": 1
+        },
+        {
+          "month": "2015-04",
+          "commits": 0
+        },
+        {
+          "month": "2015-05",
+          "commits": 0
+        },
+        {
+          "month": "2015-06",
+          "commits": 2
+        },
+        {
+          "month": "2015-07",
+          "commits": 1
+        },
+        {
+          "month": "2015-08",
+          "commits": 0
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 0
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 2
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 0
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 0
+        },
+        {
+          "month": "2017-09",
+          "commits": 1
+        },
+        {
+          "month": "2017-10",
+          "commits": 1
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 1
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 1
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 0
+        },
+        {
+          "month": "2021-05",
+          "commits": 0
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 0
+        },
+        {
+          "month": "2022-03",
+          "commits": 0
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 0
+        },
+        {
+          "month": "2024-09",
+          "commits": 0
+        },
+        {
+          "month": "2024-10",
+          "commits": 0
+        },
+        {
+          "month": "2024-11",
+          "commits": 0
+        },
+        {
+          "month": "2024-12",
+          "commits": 1
+        },
+        {
+          "month": "2025-01",
+          "commits": 0
+        },
+        {
+          "month": "2025-02",
+          "commits": 0
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 0
+        },
+        {
+          "month": "2025-07",
+          "commits": 0
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ]
+    },
+    {
+      "path": "lib/response.js",
+      "risk": 85.9,
+      "level": "HIGH",
+      "churn": 397,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.531
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.531,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn: 397 commits",
+        "Top owner has 53% of commits",
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 211,
+          "percent": 53.1
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 63,
+          "percent": 15.9
+        },
+        {
+          "name": "Jonathan Ong",
+          "commits": 9,
+          "percent": 2.3
+        },
+        {
+          "name": "Roman Shtylman",
+          "commits": 6,
+          "percent": 1.5
+        },
+        {
+          "name": "Mike Tunnicliffe",
+          "commits": 5,
+          "percent": 1.3
+        },
+        {
+          "name": "Others",
+          "commits": 103,
+          "percent": 25.9
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2011-02",
+          "commits": 8
+        },
+        {
+          "month": "2011-03",
+          "commits": 18
+        },
+        {
+          "month": "2011-04",
+          "commits": 8
+        },
+        {
+          "month": "2011-05",
+          "commits": 3
+        },
+        {
+          "month": "2011-06",
+          "commits": 6
+        },
+        {
+          "month": "2011-07",
+          "commits": 24
+        },
+        {
+          "month": "2011-08",
+          "commits": 11
+        },
+        {
+          "month": "2011-09",
+          "commits": 3
+        },
+        {
+          "month": "2011-10",
+          "commits": 11
+        },
+        {
+          "month": "2011-11",
+          "commits": 25
+        },
+        {
+          "month": "2011-12",
+          "commits": 11
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 12
+        },
+        {
+          "month": "2012-03",
+          "commits": 2
+        },
+        {
+          "month": "2012-04",
+          "commits": 17
+        },
+        {
+          "month": "2012-05",
+          "commits": 6
+        },
+        {
+          "month": "2012-06",
+          "commits": 17
+        },
+        {
+          "month": "2012-07",
+          "commits": 9
+        },
+        {
+          "month": "2012-08",
+          "commits": 6
+        },
+        {
+          "month": "2012-09",
+          "commits": 5
+        },
+        {
+          "month": "2012-10",
+          "commits": 3
+        },
+        {
+          "month": "2012-11",
+          "commits": 5
+        },
+        {
+          "month": "2012-12",
+          "commits": 4
+        },
+        {
+          "month": "2013-01",
+          "commits": 6
+        },
+        {
+          "month": "2013-02",
+          "commits": 3
+        },
+        {
+          "month": "2013-03",
+          "commits": 0
+        },
+        {
+          "month": "2013-04",
+          "commits": 2
+        },
+        {
+          "month": "2013-05",
+          "commits": 4
+        },
+        {
+          "month": "2013-06",
+          "commits": 1
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 4
+        },
+        {
+          "month": "2013-09",
+          "commits": 6
+        },
+        {
+          "month": "2013-10",
+          "commits": 4
+        },
+        {
+          "month": "2013-11",
+          "commits": 4
+        },
+        {
+          "month": "2013-12",
+          "commits": 0
+        },
+        {
+          "month": "2014-01",
+          "commits": 2
+        },
+        {
+          "month": "2014-02",
+          "commits": 4
+        },
+        {
+          "month": "2014-03",
+          "commits": 5
+        },
+        {
+          "month": "2014-04",
+          "commits": 5
+        },
+        {
+          "month": "2014-05",
+          "commits": 8
+        },
+        {
+          "month": "2014-06",
+          "commits": 5
+        },
+        {
+          "month": "2014-07",
+          "commits": 15
+        },
+        {
+          "month": "2014-08",
+          "commits": 6
+        },
+        {
+          "month": "2014-09",
+          "commits": 1
+        },
+        {
+          "month": "2014-10",
+          "commits": 6
+        },
+        {
+          "month": "2014-11",
+          "commits": 4
+        },
+        {
+          "month": "2014-12",
+          "commits": 1
+        },
+        {
+          "month": "2015-01",
+          "commits": 4
+        },
+        {
+          "month": "2015-02",
+          "commits": 1
+        },
+        {
+          "month": "2015-03",
+          "commits": 5
+        },
+        {
+          "month": "2015-04",
+          "commits": 1
+        },
+        {
+          "month": "2015-05",
+          "commits": 1
+        },
+        {
+          "month": "2015-06",
+          "commits": 4
+        },
+        {
+          "month": "2015-07",
+          "commits": 0
+        },
+        {
+          "month": "2015-08",
+          "commits": 1
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 1
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 2
+        },
+        {
+          "month": "2016-03",
+          "commits": 5
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 1
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 2
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 1
+        },
+        {
+          "month": "2017-05",
+          "commits": 2
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 1
+        },
+        {
+          "month": "2017-08",
+          "commits": 0
+        },
+        {
+          "month": "2017-09",
+          "commits": 3
+        },
+        {
+          "month": "2017-10",
+          "commits": 1
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 2
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 1
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 1
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 1
+        },
+        {
+          "month": "2019-05",
+          "commits": 2
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 1
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 1
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 1
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 1
+        },
+        {
+          "month": "2021-05",
+          "commits": 1
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 1
+        },
+        {
+          "month": "2021-09",
+          "commits": 1
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 2
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 3
+        },
+        {
+          "month": "2022-03",
+          "commits": 3
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 4
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 1
+        },
+        {
+          "month": "2024-06",
+          "commits": 1
+        },
+        {
+          "month": "2024-07",
+          "commits": 1
+        },
+        {
+          "month": "2024-08",
+          "commits": 2
+        },
+        {
+          "month": "2024-09",
+          "commits": 2
+        },
+        {
+          "month": "2024-10",
+          "commits": 1
+        },
+        {
+          "month": "2024-11",
+          "commits": 1
+        },
+        {
+          "month": "2024-12",
+          "commits": 1
+        },
+        {
+          "month": "2025-01",
+          "commits": 2
+        },
+        {
+          "month": "2025-02",
+          "commits": 2
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 1
+        },
+        {
+          "month": "2025-07",
+          "commits": 1
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ]
+    },
+    {
+      "path": "lib/application.js",
+      "risk": 84.8,
+      "level": "HIGH",
+      "churn": 184,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.495
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.495,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "High churn: 184 commits",
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 91,
+          "percent": 49.5
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 32,
+          "percent": 17.4
+        },
+        {
+          "name": "Roman Shtylman",
+          "commits": 16,
+          "percent": 8.7
+        },
+        {
+          "name": "Evan Hahn",
+          "commits": 3,
+          "percent": 1.6
+        },
+        {
+          "name": "Oliver Salzburg",
+          "commits": 3,
+          "percent": 1.6
+        },
+        {
+          "name": "Others",
+          "commits": 39,
+          "percent": 21.2
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2011-10",
+          "commits": 29
+        },
+        {
+          "month": "2011-11",
+          "commits": 19
+        },
+        {
+          "month": "2011-12",
+          "commits": 8
+        },
+        {
+          "month": "2012-01",
+          "commits": 1
+        },
+        {
+          "month": "2012-02",
+          "commits": 6
+        },
+        {
+          "month": "2012-03",
+          "commits": 0
+        },
+        {
+          "month": "2012-04",
+          "commits": 12
+        },
+        {
+          "month": "2012-05",
+          "commits": 3
+        },
+        {
+          "month": "2012-06",
+          "commits": 2
+        },
+        {
+          "month": "2012-07",
+          "commits": 4
+        },
+        {
+          "month": "2012-08",
+          "commits": 2
+        },
+        {
+          "month": "2012-09",
+          "commits": 2
+        },
+        {
+          "month": "2012-10",
+          "commits": 2
+        },
+        {
+          "month": "2012-11",
+          "commits": 3
+        },
+        {
+          "month": "2012-12",
+          "commits": 3
+        },
+        {
+          "month": "2013-01",
+          "commits": 2
+        },
+        {
+          "month": "2013-02",
+          "commits": 3
+        },
+        {
+          "month": "2013-03",
+          "commits": 1
+        },
+        {
+          "month": "2013-04",
+          "commits": 2
+        },
+        {
+          "month": "2013-05",
+          "commits": 0
+        },
+        {
+          "month": "2013-06",
+          "commits": 1
+        },
+        {
+          "month": "2013-07",
+          "commits": 1
+        },
+        {
+          "month": "2013-08",
+          "commits": 0
+        },
+        {
+          "month": "2013-09",
+          "commits": 1
+        },
+        {
+          "month": "2013-10",
+          "commits": 1
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 1
+        },
+        {
+          "month": "2014-01",
+          "commits": 11
+        },
+        {
+          "month": "2014-02",
+          "commits": 4
+        },
+        {
+          "month": "2014-03",
+          "commits": 4
+        },
+        {
+          "month": "2014-04",
+          "commits": 0
+        },
+        {
+          "month": "2014-05",
+          "commits": 6
+        },
+        {
+          "month": "2014-06",
+          "commits": 4
+        },
+        {
+          "month": "2014-07",
+          "commits": 9
+        },
+        {
+          "month": "2014-08",
+          "commits": 1
+        },
+        {
+          "month": "2014-09",
+          "commits": 3
+        },
+        {
+          "month": "2014-10",
+          "commits": 3
+        },
+        {
+          "month": "2014-11",
+          "commits": 1
+        },
+        {
+          "month": "2014-12",
+          "commits": 0
+        },
+        {
+          "month": "2015-01",
+          "commits": 0
+        },
+        {
+          "month": "2015-02",
+          "commits": 2
+        },
+        {
+          "month": "2015-03",
+          "commits": 0
+        },
+        {
+          "month": "2015-04",
+          "commits": 1
+        },
+        {
+          "month": "2015-05",
+          "commits": 0
+        },
+        {
+          "month": "2015-06",
+          "commits": 4
+        },
+        {
+          "month": "2015-07",
+          "commits": 1
+        },
+        {
+          "month": "2015-08",
+          "commits": 1
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 0
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 3
+        },
+        {
+          "month": "2017-03",
+          "commits": 1
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 0
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 0
+        },
+        {
+          "month": "2017-09",
+          "commits": 2
+        },
+        {
+          "month": "2017-10",
+          "commits": 0
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 1
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 1
+        },
+        {
+          "month": "2021-05",
+          "commits": 0
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 3
+        },
+        {
+          "month": "2022-03",
+          "commits": 1
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 1
+        },
+        {
+          "month": "2024-09",
+          "commits": 0
+        },
+        {
+          "month": "2024-10",
+          "commits": 1
+        },
+        {
+          "month": "2024-11",
+          "commits": 0
+        },
+        {
+          "month": "2024-12",
+          "commits": 1
+        },
+        {
+          "month": "2025-01",
+          "commits": 2
+        },
+        {
+          "month": "2025-02",
+          "commits": 0
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 0
+        },
+        {
+          "month": "2025-07",
+          "commits": 0
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ]
+    },
+    {
+      "path": "lib/view.js",
+      "risk": 77.7,
+      "level": "HIGH",
+      "churn": 104,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.837
+      },
+      "signals": {
+        "churn": 0.565,
+        "ownership": 0.837,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "Top owner has 84% of commits",
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 87,
+          "percent": 83.7
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 8,
+          "percent": 7.7
+        },
+        {
+          "name": "Eric Ferraiuolo",
+          "commits": 1,
+          "percent": 1.0
+        },
+        {
+          "name": "Forbes Lindesay",
+          "commits": 1,
+          "percent": 1.0
+        },
+        {
+          "name": "Nicholas Kinsey",
+          "commits": 1,
+          "percent": 1.0
+        },
+        {
+          "name": "Others",
+          "commits": 6,
+          "percent": 5.8
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2011-02",
+          "commits": 2
+        },
+        {
+          "month": "2011-03",
+          "commits": 37
+        },
+        {
+          "month": "2011-04",
+          "commits": 11
+        },
+        {
+          "month": "2011-05",
+          "commits": 8
+        },
+        {
+          "month": "2011-06",
+          "commits": 2
+        },
+        {
+          "month": "2011-07",
+          "commits": 11
+        },
+        {
+          "month": "2011-08",
+          "commits": 2
+        },
+        {
+          "month": "2011-09",
+          "commits": 0
+        },
+        {
+          "month": "2011-10",
+          "commits": 10
+        },
+        {
+          "month": "2011-11",
+          "commits": 2
+        },
+        {
+          "month": "2011-12",
+          "commits": 0
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 0
+        },
+        {
+          "month": "2012-03",
+          "commits": 0
+        },
+        {
+          "month": "2012-04",
+          "commits": 2
+        },
+        {
+          "month": "2012-05",
+          "commits": 2
+        },
+        {
+          "month": "2012-06",
+          "commits": 0
+        },
+        {
+          "month": "2012-07",
+          "commits": 0
+        },
+        {
+          "month": "2012-08",
+          "commits": 0
+        },
+        {
+          "month": "2012-09",
+          "commits": 0
+        },
+        {
+          "month": "2012-10",
+          "commits": 0
+        },
+        {
+          "month": "2012-11",
+          "commits": 0
+        },
+        {
+          "month": "2012-12",
+          "commits": 0
+        },
+        {
+          "month": "2013-01",
+          "commits": 1
+        },
+        {
+          "month": "2013-02",
+          "commits": 0
+        },
+        {
+          "month": "2013-03",
+          "commits": 1
+        },
+        {
+          "month": "2013-04",
+          "commits": 0
+        },
+        {
+          "month": "2013-05",
+          "commits": 1
+        },
+        {
+          "month": "2013-06",
+          "commits": 0
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 0
+        },
+        {
+          "month": "2013-09",
+          "commits": 0
+        },
+        {
+          "month": "2013-10",
+          "commits": 0
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 0
+        },
+        {
+          "month": "2014-01",
+          "commits": 0
+        },
+        {
+          "month": "2014-02",
+          "commits": 0
+        },
+        {
+          "month": "2014-03",
+          "commits": 1
+        },
+        {
+          "month": "2014-04",
+          "commits": 0
+        },
+        {
+          "month": "2014-05",
+          "commits": 0
+        },
+        {
+          "month": "2014-06",
+          "commits": 0
+        },
+        {
+          "month": "2014-07",
+          "commits": 0
+        },
+        {
+          "month": "2014-08",
+          "commits": 0
+        },
+        {
+          "month": "2014-09",
+          "commits": 0
+        },
+        {
+          "month": "2014-10",
+          "commits": 2
+        },
+        {
+          "month": "2014-11",
+          "commits": 0
+        },
+        {
+          "month": "2014-12",
+          "commits": 0
+        },
+        {
+          "month": "2015-01",
+          "commits": 0
+        },
+        {
+          "month": "2015-02",
+          "commits": 0
+        },
+        {
+          "month": "2015-03",
+          "commits": 0
+        },
+        {
+          "month": "2015-04",
+          "commits": 0
+        },
+        {
+          "month": "2015-05",
+          "commits": 0
+        },
+        {
+          "month": "2015-06",
+          "commits": 3
+        },
+        {
+          "month": "2015-07",
+          "commits": 1
+        },
+        {
+          "month": "2015-08",
+          "commits": 0
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 0
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 1
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 0
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 0
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 1
+        },
+        {
+          "month": "2017-09",
+          "commits": 1
+        },
+        {
+          "month": "2017-10",
+          "commits": 0
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 0
+        },
+        {
+          "month": "2021-05",
+          "commits": 0
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 0
+        },
+        {
+          "month": "2022-03",
+          "commits": 1
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 0
+        },
+        {
+          "month": "2024-09",
+          "commits": 0
+        },
+        {
+          "month": "2024-10",
+          "commits": 0
+        },
+        {
+          "month": "2024-11",
+          "commits": 0
+        },
+        {
+          "month": "2024-12",
+          "commits": 1
+        },
+        {
+          "month": "2025-01",
+          "commits": 0
+        },
+        {
+          "month": "2025-02",
+          "commits": 0
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 0
+        },
+        {
+          "month": "2025-07",
+          "commits": 0
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ]
+    },
+    {
+      "path": "lib/utils.js",
+      "risk": 63.9,
+      "level": "MEDIUM",
+      "churn": 107,
+      "partners": 5,
+      "topOwner": {
+        "name": "Tj Holowaychuk",
+        "share": 0.355
+      },
+      "signals": {
+        "churn": 0.582,
+        "ownership": 0.355,
+        "coupling": 1.0
+      },
+      "reliable": true,
+      "reasons": [
+        "Changes with 5 other files"
+      ],
+      "owners": [
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 38,
+          "percent": 35.5
+        },
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 25,
+          "percent": 23.4
+        },
+        {
+          "name": "Roman Shtylman",
+          "commits": 6,
+          "percent": 5.6
+        },
+        {
+          "name": "Jonathan Ong",
+          "commits": 5,
+          "percent": 4.7
+        },
+        {
+          "name": "Rakesh Bisht",
+          "commits": 2,
+          "percent": 1.9
+        },
+        {
+          "name": "Others",
+          "commits": 31,
+          "percent": 29.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2011-02",
+          "commits": 1
+        },
+        {
+          "month": "2011-03",
+          "commits": 2
+        },
+        {
+          "month": "2011-04",
+          "commits": 3
+        },
+        {
+          "month": "2011-05",
+          "commits": 1
+        },
+        {
+          "month": "2011-06",
+          "commits": 0
+        },
+        {
+          "month": "2011-07",
+          "commits": 0
+        },
+        {
+          "month": "2011-08",
+          "commits": 1
+        },
+        {
+          "month": "2011-09",
+          "commits": 0
+        },
+        {
+          "month": "2011-10",
+          "commits": 3
+        },
+        {
+          "month": "2011-11",
+          "commits": 8
+        },
+        {
+          "month": "2011-12",
+          "commits": 0
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 1
+        },
+        {
+          "month": "2012-03",
+          "commits": 4
+        },
+        {
+          "month": "2012-04",
+          "commits": 4
+        },
+        {
+          "month": "2012-05",
+          "commits": 2
+        },
+        {
+          "month": "2012-06",
+          "commits": 3
+        },
+        {
+          "month": "2012-07",
+          "commits": 3
+        },
+        {
+          "month": "2012-08",
+          "commits": 2
+        },
+        {
+          "month": "2012-09",
+          "commits": 0
+        },
+        {
+          "month": "2012-10",
+          "commits": 0
+        },
+        {
+          "month": "2012-11",
+          "commits": 1
+        },
+        {
+          "month": "2012-12",
+          "commits": 0
+        },
+        {
+          "month": "2013-01",
+          "commits": 0
+        },
+        {
+          "month": "2013-02",
+          "commits": 0
+        },
+        {
+          "month": "2013-03",
+          "commits": 2
+        },
+        {
+          "month": "2013-04",
+          "commits": 5
+        },
+        {
+          "month": "2013-05",
+          "commits": 0
+        },
+        {
+          "month": "2013-06",
+          "commits": 0
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 2
+        },
+        {
+          "month": "2013-09",
+          "commits": 0
+        },
+        {
+          "month": "2013-10",
+          "commits": 1
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 1
+        },
+        {
+          "month": "2014-01",
+          "commits": 3
+        },
+        {
+          "month": "2014-02",
+          "commits": 4
+        },
+        {
+          "month": "2014-03",
+          "commits": 4
+        },
+        {
+          "month": "2014-04",
+          "commits": 1
+        },
+        {
+          "month": "2014-05",
+          "commits": 6
+        },
+        {
+          "month": "2014-06",
+          "commits": 4
+        },
+        {
+          "month": "2014-07",
+          "commits": 2
+        },
+        {
+          "month": "2014-08",
+          "commits": 1
+        },
+        {
+          "month": "2014-09",
+          "commits": 1
+        },
+        {
+          "month": "2014-10",
+          "commits": 2
+        },
+        {
+          "month": "2014-11",
+          "commits": 1
+        },
+        {
+          "month": "2014-12",
+          "commits": 0
+        },
+        {
+          "month": "2015-01",
+          "commits": 1
+        },
+        {
+          "month": "2015-02",
+          "commits": 1
+        },
+        {
+          "month": "2015-03",
+          "commits": 0
+        },
+        {
+          "month": "2015-04",
+          "commits": 2
+        },
+        {
+          "month": "2015-05",
+          "commits": 0
+        },
+        {
+          "month": "2015-06",
+          "commits": 1
+        },
+        {
+          "month": "2015-07",
+          "commits": 2
+        },
+        {
+          "month": "2015-08",
+          "commits": 1
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 1
+        },
+        {
+          "month": "2016-06",
+          "commits": 1
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 0
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 1
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 1
+        },
+        {
+          "month": "2017-09",
+          "commits": 1
+        },
+        {
+          "month": "2017-10",
+          "commits": 0
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 0
+        },
+        {
+          "month": "2021-05",
+          "commits": 1
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 2
+        },
+        {
+          "month": "2022-03",
+          "commits": 1
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 2
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 0
+        },
+        {
+          "month": "2024-09",
+          "commits": 0
+        },
+        {
+          "month": "2024-10",
+          "commits": 1
+        },
+        {
+          "month": "2024-11",
+          "commits": 2
+        },
+        {
+          "month": "2024-12",
+          "commits": 0
+        },
+        {
+          "month": "2025-01",
+          "commits": 1
+        },
+        {
+          "month": "2025-02",
+          "commits": 1
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 1
+        },
+        {
+          "month": "2025-07",
+          "commits": 1
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 2
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ]
+    },
+    {
+      "path": "index.js",
+      "risk": 5.6,
+      "level": "LOW",
+      "churn": 5,
+      "partners": 0,
+      "topOwner": {
+        "name": "Douglas Christopher Wilson",
+        "share": 0.6
+      },
+      "signals": {
+        "churn": 0.027,
+        "ownership": 0.15,
+        "coupling": 0.0
+      },
+      "reliable": false,
+      "reasons": [
+        "Top owner has 60% of commits",
+        "Limited history: 5 commits"
+      ],
+      "owners": [
+        {
+          "name": "Douglas Christopher Wilson",
+          "commits": 3,
+          "percent": 60.0
+        },
+        {
+          "name": "Tj Holowaychuk",
+          "commits": 2,
+          "percent": 40.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2010-07",
+          "commits": 1
+        },
+        {
+          "month": "2010-08",
+          "commits": 0
+        },
+        {
+          "month": "2010-09",
+          "commits": 0
+        },
+        {
+          "month": "2010-10",
+          "commits": 0
+        },
+        {
+          "month": "2010-11",
+          "commits": 0
+        },
+        {
+          "month": "2010-12",
+          "commits": 0
+        },
+        {
+          "month": "2011-01",
+          "commits": 0
+        },
+        {
+          "month": "2011-02",
+          "commits": 0
+        },
+        {
+          "month": "2011-03",
+          "commits": 0
+        },
+        {
+          "month": "2011-04",
+          "commits": 0
+        },
+        {
+          "month": "2011-05",
+          "commits": 0
+        },
+        {
+          "month": "2011-06",
+          "commits": 0
+        },
+        {
+          "month": "2011-07",
+          "commits": 0
+        },
+        {
+          "month": "2011-08",
+          "commits": 0
+        },
+        {
+          "month": "2011-09",
+          "commits": 0
+        },
+        {
+          "month": "2011-10",
+          "commits": 0
+        },
+        {
+          "month": "2011-11",
+          "commits": 0
+        },
+        {
+          "month": "2011-12",
+          "commits": 0
+        },
+        {
+          "month": "2012-01",
+          "commits": 0
+        },
+        {
+          "month": "2012-02",
+          "commits": 1
+        },
+        {
+          "month": "2012-03",
+          "commits": 0
+        },
+        {
+          "month": "2012-04",
+          "commits": 0
+        },
+        {
+          "month": "2012-05",
+          "commits": 0
+        },
+        {
+          "month": "2012-06",
+          "commits": 0
+        },
+        {
+          "month": "2012-07",
+          "commits": 0
+        },
+        {
+          "month": "2012-08",
+          "commits": 0
+        },
+        {
+          "month": "2012-09",
+          "commits": 0
+        },
+        {
+          "month": "2012-10",
+          "commits": 0
+        },
+        {
+          "month": "2012-11",
+          "commits": 0
+        },
+        {
+          "month": "2012-12",
+          "commits": 0
+        },
+        {
+          "month": "2013-01",
+          "commits": 0
+        },
+        {
+          "month": "2013-02",
+          "commits": 0
+        },
+        {
+          "month": "2013-03",
+          "commits": 0
+        },
+        {
+          "month": "2013-04",
+          "commits": 0
+        },
+        {
+          "month": "2013-05",
+          "commits": 0
+        },
+        {
+          "month": "2013-06",
+          "commits": 0
+        },
+        {
+          "month": "2013-07",
+          "commits": 0
+        },
+        {
+          "month": "2013-08",
+          "commits": 0
+        },
+        {
+          "month": "2013-09",
+          "commits": 0
+        },
+        {
+          "month": "2013-10",
+          "commits": 0
+        },
+        {
+          "month": "2013-11",
+          "commits": 0
+        },
+        {
+          "month": "2013-12",
+          "commits": 0
+        },
+        {
+          "month": "2014-01",
+          "commits": 0
+        },
+        {
+          "month": "2014-02",
+          "commits": 0
+        },
+        {
+          "month": "2014-03",
+          "commits": 0
+        },
+        {
+          "month": "2014-04",
+          "commits": 0
+        },
+        {
+          "month": "2014-05",
+          "commits": 1
+        },
+        {
+          "month": "2014-06",
+          "commits": 0
+        },
+        {
+          "month": "2014-07",
+          "commits": 0
+        },
+        {
+          "month": "2014-08",
+          "commits": 0
+        },
+        {
+          "month": "2014-09",
+          "commits": 0
+        },
+        {
+          "month": "2014-10",
+          "commits": 0
+        },
+        {
+          "month": "2014-11",
+          "commits": 0
+        },
+        {
+          "month": "2014-12",
+          "commits": 0
+        },
+        {
+          "month": "2015-01",
+          "commits": 0
+        },
+        {
+          "month": "2015-02",
+          "commits": 0
+        },
+        {
+          "month": "2015-03",
+          "commits": 0
+        },
+        {
+          "month": "2015-04",
+          "commits": 0
+        },
+        {
+          "month": "2015-05",
+          "commits": 0
+        },
+        {
+          "month": "2015-06",
+          "commits": 2
+        },
+        {
+          "month": "2015-07",
+          "commits": 0
+        },
+        {
+          "month": "2015-08",
+          "commits": 0
+        },
+        {
+          "month": "2015-09",
+          "commits": 0
+        },
+        {
+          "month": "2015-10",
+          "commits": 0
+        },
+        {
+          "month": "2015-11",
+          "commits": 0
+        },
+        {
+          "month": "2015-12",
+          "commits": 0
+        },
+        {
+          "month": "2016-01",
+          "commits": 0
+        },
+        {
+          "month": "2016-02",
+          "commits": 0
+        },
+        {
+          "month": "2016-03",
+          "commits": 0
+        },
+        {
+          "month": "2016-04",
+          "commits": 0
+        },
+        {
+          "month": "2016-05",
+          "commits": 0
+        },
+        {
+          "month": "2016-06",
+          "commits": 0
+        },
+        {
+          "month": "2016-07",
+          "commits": 0
+        },
+        {
+          "month": "2016-08",
+          "commits": 0
+        },
+        {
+          "month": "2016-09",
+          "commits": 0
+        },
+        {
+          "month": "2016-10",
+          "commits": 0
+        },
+        {
+          "month": "2016-11",
+          "commits": 0
+        },
+        {
+          "month": "2016-12",
+          "commits": 0
+        },
+        {
+          "month": "2017-01",
+          "commits": 0
+        },
+        {
+          "month": "2017-02",
+          "commits": 0
+        },
+        {
+          "month": "2017-03",
+          "commits": 0
+        },
+        {
+          "month": "2017-04",
+          "commits": 0
+        },
+        {
+          "month": "2017-05",
+          "commits": 0
+        },
+        {
+          "month": "2017-06",
+          "commits": 0
+        },
+        {
+          "month": "2017-07",
+          "commits": 0
+        },
+        {
+          "month": "2017-08",
+          "commits": 0
+        },
+        {
+          "month": "2017-09",
+          "commits": 0
+        },
+        {
+          "month": "2017-10",
+          "commits": 0
+        },
+        {
+          "month": "2017-11",
+          "commits": 0
+        },
+        {
+          "month": "2017-12",
+          "commits": 0
+        },
+        {
+          "month": "2018-01",
+          "commits": 0
+        },
+        {
+          "month": "2018-02",
+          "commits": 0
+        },
+        {
+          "month": "2018-03",
+          "commits": 0
+        },
+        {
+          "month": "2018-04",
+          "commits": 0
+        },
+        {
+          "month": "2018-05",
+          "commits": 0
+        },
+        {
+          "month": "2018-06",
+          "commits": 0
+        },
+        {
+          "month": "2018-07",
+          "commits": 0
+        },
+        {
+          "month": "2018-08",
+          "commits": 0
+        },
+        {
+          "month": "2018-09",
+          "commits": 0
+        },
+        {
+          "month": "2018-10",
+          "commits": 0
+        },
+        {
+          "month": "2018-11",
+          "commits": 0
+        },
+        {
+          "month": "2018-12",
+          "commits": 0
+        },
+        {
+          "month": "2019-01",
+          "commits": 0
+        },
+        {
+          "month": "2019-02",
+          "commits": 0
+        },
+        {
+          "month": "2019-03",
+          "commits": 0
+        },
+        {
+          "month": "2019-04",
+          "commits": 0
+        },
+        {
+          "month": "2019-05",
+          "commits": 0
+        },
+        {
+          "month": "2019-06",
+          "commits": 0
+        },
+        {
+          "month": "2019-07",
+          "commits": 0
+        },
+        {
+          "month": "2019-08",
+          "commits": 0
+        },
+        {
+          "month": "2019-09",
+          "commits": 0
+        },
+        {
+          "month": "2019-10",
+          "commits": 0
+        },
+        {
+          "month": "2019-11",
+          "commits": 0
+        },
+        {
+          "month": "2019-12",
+          "commits": 0
+        },
+        {
+          "month": "2020-01",
+          "commits": 0
+        },
+        {
+          "month": "2020-02",
+          "commits": 0
+        },
+        {
+          "month": "2020-03",
+          "commits": 0
+        },
+        {
+          "month": "2020-04",
+          "commits": 0
+        },
+        {
+          "month": "2020-05",
+          "commits": 0
+        },
+        {
+          "month": "2020-06",
+          "commits": 0
+        },
+        {
+          "month": "2020-07",
+          "commits": 0
+        },
+        {
+          "month": "2020-08",
+          "commits": 0
+        },
+        {
+          "month": "2020-09",
+          "commits": 0
+        },
+        {
+          "month": "2020-10",
+          "commits": 0
+        },
+        {
+          "month": "2020-11",
+          "commits": 0
+        },
+        {
+          "month": "2020-12",
+          "commits": 0
+        },
+        {
+          "month": "2021-01",
+          "commits": 0
+        },
+        {
+          "month": "2021-02",
+          "commits": 0
+        },
+        {
+          "month": "2021-03",
+          "commits": 0
+        },
+        {
+          "month": "2021-04",
+          "commits": 0
+        },
+        {
+          "month": "2021-05",
+          "commits": 0
+        },
+        {
+          "month": "2021-06",
+          "commits": 0
+        },
+        {
+          "month": "2021-07",
+          "commits": 0
+        },
+        {
+          "month": "2021-08",
+          "commits": 0
+        },
+        {
+          "month": "2021-09",
+          "commits": 0
+        },
+        {
+          "month": "2021-10",
+          "commits": 0
+        },
+        {
+          "month": "2021-11",
+          "commits": 0
+        },
+        {
+          "month": "2021-12",
+          "commits": 0
+        },
+        {
+          "month": "2022-01",
+          "commits": 0
+        },
+        {
+          "month": "2022-02",
+          "commits": 0
+        },
+        {
+          "month": "2022-03",
+          "commits": 0
+        },
+        {
+          "month": "2022-04",
+          "commits": 0
+        },
+        {
+          "month": "2022-05",
+          "commits": 0
+        },
+        {
+          "month": "2022-06",
+          "commits": 0
+        },
+        {
+          "month": "2022-07",
+          "commits": 0
+        },
+        {
+          "month": "2022-08",
+          "commits": 0
+        },
+        {
+          "month": "2022-09",
+          "commits": 0
+        },
+        {
+          "month": "2022-10",
+          "commits": 0
+        },
+        {
+          "month": "2022-11",
+          "commits": 0
+        },
+        {
+          "month": "2022-12",
+          "commits": 0
+        },
+        {
+          "month": "2023-01",
+          "commits": 0
+        },
+        {
+          "month": "2023-02",
+          "commits": 0
+        },
+        {
+          "month": "2023-03",
+          "commits": 0
+        },
+        {
+          "month": "2023-04",
+          "commits": 0
+        },
+        {
+          "month": "2023-05",
+          "commits": 0
+        },
+        {
+          "month": "2023-06",
+          "commits": 0
+        },
+        {
+          "month": "2023-07",
+          "commits": 0
+        },
+        {
+          "month": "2023-08",
+          "commits": 0
+        },
+        {
+          "month": "2023-09",
+          "commits": 0
+        },
+        {
+          "month": "2023-10",
+          "commits": 0
+        },
+        {
+          "month": "2023-11",
+          "commits": 0
+        },
+        {
+          "month": "2023-12",
+          "commits": 0
+        },
+        {
+          "month": "2024-01",
+          "commits": 0
+        },
+        {
+          "month": "2024-02",
+          "commits": 0
+        },
+        {
+          "month": "2024-03",
+          "commits": 0
+        },
+        {
+          "month": "2024-04",
+          "commits": 0
+        },
+        {
+          "month": "2024-05",
+          "commits": 0
+        },
+        {
+          "month": "2024-06",
+          "commits": 0
+        },
+        {
+          "month": "2024-07",
+          "commits": 0
+        },
+        {
+          "month": "2024-08",
+          "commits": 0
+        },
+        {
+          "month": "2024-09",
+          "commits": 0
+        },
+        {
+          "month": "2024-10",
+          "commits": 0
+        },
+        {
+          "month": "2024-11",
+          "commits": 0
+        },
+        {
+          "month": "2024-12",
+          "commits": 0
+        },
+        {
+          "month": "2025-01",
+          "commits": 0
+        },
+        {
+          "month": "2025-02",
+          "commits": 0
+        },
+        {
+          "month": "2025-03",
+          "commits": 0
+        },
+        {
+          "month": "2025-04",
+          "commits": 0
+        },
+        {
+          "month": "2025-05",
+          "commits": 0
+        },
+        {
+          "month": "2025-06",
+          "commits": 0
+        },
+        {
+          "month": "2025-07",
+          "commits": 0
+        },
+        {
+          "month": "2025-08",
+          "commits": 0
+        },
+        {
+          "month": "2025-09",
+          "commits": 0
+        },
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ]
+    }
+  ]
+}

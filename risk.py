@@ -26,9 +26,12 @@ left out, using the "excluded" rules in config/weights.json.
 
 --json PATH   also writes the API-contract shape (meta + files, section 3.2 of docs/api-contract.md).
 
+--frontend-json PATH   writes the frontend response shape (docs/api-contract.md, section 4);
+                       --months N sets how many months of churnHistory it carries (default 12).
+
 Usage:
     python risk.py <commits.csv> [<risk_out.csv>] [--repo repos/flask] [--until 2024-01-01]
-                          [--json files.json]
+                          [--json files.json] [--frontend-json f.json] [--months 12]
 """
 import argparse
 import csv
@@ -52,7 +55,9 @@ HIGH_RISK = CONFIG["riskLevels"]["high"]
 MEDIUM_RISK = CONFIG["riskLevels"]["medium"]
 MIN_RELIABLE_COMMITS = CONFIG["minCommitsForReliableScore"]
 REASON_THRESHOLD = CONFIG["reasonThreshold"]
+OWNERSHIP_REASON_SHARE = CONFIG["ownershipReasonShare"]
 MAX_OWNERS = 5        # owners list: top N people, the rest folded into "Others"
+MAX_COCHANGED = 10    # frontend coChanged: strongest N partners
 OWNERSHIP_FADE_IN = CONFIG["ownershipFadeInCommits"]
 MAX_FILES_PER_COMMIT = CONFIG["maxFilesPerCommit"]
 MIN_COCHANGE_SUPPORT = CONFIG["minCoChangeSupport"]
@@ -144,7 +149,7 @@ def reasons(r) -> list:
     out = []
     if r["churn_score"] >= REASON_THRESHOLD:
         out.append(f"High churn: {r['churn']} commits")
-    if r["ownership_score"] >= REASON_THRESHOLD:
+    if r["top_share"] >= OWNERSHIP_REASON_SHARE:
         out.append(f"Top owner has {r['top_share'] * 100:.0f}% of commits")
     if r["coupling_score"] >= REASON_THRESHOLD:
         out.append(f"Changes with {r['partners']} other files")
@@ -207,6 +212,36 @@ def build_json(result, meta_rows, repo, until, details):
     return {"meta": meta, "files": files}
 
 
+def build_frontend_json(result, repo, details, months):
+    """Frontend response shape: lowercase levels, last N months of churn, top partners."""
+    window = []
+    if result:
+        last = max(details[r["file"]]["churnHistory"][-1]["month"] for r in result)
+        y, m = int(last[:4]), int(last[5:7])
+        for _ in range(months):
+            window.append(f"{y:04d}-{m:02d}")
+            y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+        window.reverse()
+    files = []
+    for r in result:
+        d = details[r["file"]]
+        per_month = {h["month"]: h["commits"] for h in d["churnHistory"]}
+        files.append({
+            "path": r["file"],
+            "riskScore": r["risk"],
+            "riskLevel": level(r["risk"]).lower(),
+            "reasons": reasons(r),
+            "churnHistory": [{"month": m, "commits": per_month.get(m, 0)} for m in window],
+            "ownership": [{"author": o["name"], "percent": o["percent"]} for o in d["owners"]],
+            "coChanged": d["coChanged"],
+        })
+    return {
+        "repo": repo_name(repo) if repo else None,
+        "analyzedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "files": files,
+    }
+
+
 def score(commits_csv, repo=None, until=None):
     with open(commits_csv, newline="", encoding="utf-8") as f:
         all_rows = list(csv.DictReader(f))
@@ -259,18 +294,23 @@ def score(commits_csv, repo=None, until=None):
             file_commits[r["file"]].add(r["commit"])
 
     # --- coupling: partners per file, among scored files only
-    pair = Counter()
+    pair, cc_commits = Counter(), Counter()
     for c, files in commit_files.items():
         if raw_size[c] > MAX_FILES_PER_COMMIT:
             continue
         kept = sorted(f for f in files if f in scope)
+        cc_commits.update(kept)
         for a, b in combinations(kept, 2):
             pair[(a, b)] += 1
     partners = Counter()
+    strongest = defaultdict(list)         # file -> [(jaccard, together, partner)]
     for (a, b), n in pair.items():
         if n >= MIN_COCHANGE_SUPPORT:
             partners[a] += 1
             partners[b] += 1
+            j = n / (cc_commits[a] + cc_commits[b] - n)
+            strongest[a].append((j, n, b))
+            strongest[b].append((j, n, a))
 
     churn = {f: len(c) for f, c in file_commits.items()}
     churn_cap = max(p95(churn.values()), 1)
@@ -304,6 +344,9 @@ def score(commits_csv, repo=None, until=None):
             "owners": owner_list,
             "churnHistory": [{"month": m, "commits": per_month[m]}
                              for m in months_between(min(per_month), last_month)],
+            # strongest first; ties by more commits together, then path
+            "coChanged": [p for _, _, p in sorted(strongest[f], key=lambda t: (-t[0], -t[1], t[2]))
+                          [:MAX_COCHANGED]],
         }
         s_churn = min(1.0, churn[f] / churn_cap)
         s_own = top_share * min(1.0, n_owned / OWNERSHIP_FADE_IN)
@@ -330,6 +373,8 @@ if __name__ == "__main__":
     ap.add_argument("--repo")
     ap.add_argument("--until")
     ap.add_argument("--json")
+    ap.add_argument("--frontend-json")
+    ap.add_argument("--months", type=int, default=12)
     a = ap.parse_args()
 
     result, n_rows, n_scope, used_rows, details = score(a.commits_csv, a.repo, a.until)
@@ -353,3 +398,10 @@ if __name__ == "__main__":
             json.dump(build_json(result, used_rows, a.repo, a.until, details), f, indent=2, ensure_ascii=False)
             f.write("\n")
         print(f"saved {a.json}")
+
+    if a.frontend_json:
+        with open(a.frontend_json, "w", encoding="utf-8") as f:
+            json.dump(build_frontend_json(result, a.repo, details, a.months), f, indent=2,
+                      ensure_ascii=False)
+            f.write("\n")
+        print(f"saved {a.frontend_json}")

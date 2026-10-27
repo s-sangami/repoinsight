@@ -54,6 +54,7 @@ Both Python and Spring Boot read the same file: `config/weights.json`. Neither s
   "maxFilesPerCommit": 30,
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
+  "ownershipReasonShare": 0.5,
   "excluded": {
     "sourceExtensions": [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".go", ".rb", ".rs",
                          ".c", ".cc", ".cpp", ".h", ".hpp", ".cs", ".php", ".swift", ".scala"],
@@ -77,7 +78,8 @@ Settings:
 | `ownershipFadeInCommits` | The ownership signal is scaled down linearly for files with fewer commits than this. |
 | `maxFilesPerCommit` | Commits touching more files than this are ignored for co-change (bulk renames, format sweeps). |
 | `minCoChangeSupport` | Two files count as coupled only after changing together in at least this many commits. |
-| `reasonThreshold` | A normalized signal at or above this value adds a human-readable reason. |
+| `reasonThreshold` | A normalized churn or coupling signal at or above this value adds a human-readable reason. |
+| `ownershipReasonShare` | When the top owner's share of commits is at least this value, the reason "Top owner has N% of commits" is added. |
 | `excluded.sourceExtensions` | Only files with one of these extensions are scored (docs, changelogs, configs, lockfiles drop out here). |
 | `excluded.dirs` | A file is skipped if any directory in its path has one of these names (tests, docs, examples, vendored code, build output). |
 | `excluded.filePrefixes` | Files whose name starts with one of these are skipped (test files). |
@@ -186,7 +188,7 @@ Field notes:
 - `topOwner`: the person with the highest share of the file's non-bot commits. Ties are broken by most commits, then by name alphabetically, so the result is deterministic. A person's name is their most-used author name (ties alphabetical). `null` when only bots touched the file.
 - `signals`: the normalized, capped 0–1 inputs to the formula, so the UI can explain the score.
 - `reliable`: `false` when the file has fewer than `minCommitsForReliableScore` commits. The UI should show the score with a "limited history" note.
-- `reasons`: short, human-readable strings with real numbers. For each signal with a normalized value ≥ `reasonThreshold` one reason is added: churn gives "High churn: N commits", ownership gives "Top owner has P% of commits" (P = `topOwner.share` × 100, rounded to a whole number), coupling gives "Changes with N other files" (N = `partners`). A file with fewer than `minCommitsForReliableScore` commits also gets "Limited history: N commits". `[]` when none apply. Optional for the UI to show.
+- `reasons`: short, human-readable strings with real numbers. A churn signal ≥ `reasonThreshold` gives "High churn: N commits"; a coupling signal ≥ `reasonThreshold` gives "Changes with N other files" (N = `partners`); a top-owner share ≥ `ownershipReasonShare` gives "Top owner has P% of commits" (P = `topOwner.share` × 100, rounded to a whole number). A file with fewer than `minCommitsForReliableScore` commits also gets "Limited history: N commits". `[]` when none apply. Optional for the UI to show.
 - `owners`: up to 5 people by commits (same tie-breaker as `topOwner`), plus an `{"name": "Others", ...}` entry summing everyone else when there are more than 5. `percent` is 0–100 of the file's non-bot commits; bots are not listed. `[]` when only bots touched the file.
 - `churnHistory`: commits per calendar month (UTC), oldest first, joined across renames like `churn`. It runs from the file's first commit month to the last month of history used, and months with no commits are included with `commits: 0`, so the values always sum to `churn`.
 
@@ -253,7 +255,92 @@ Returns `config/weights.json` as-is, so the UI can show the formula and threshol
 
 ---
 
-## 4. Errors
+## 4. Frontend response
+
+The single payload the UI renders for one analyzed repo. `risk.py --frontend-json <file> [--months N]` writes it; Spring Boot returns it as the `result` of a finished analysis job (4.1).
+
+```json
+{
+  "repo": "pallets/flask",
+  "analyzedAt": "2026-10-27T08:41:03Z",
+  "files": [
+    {
+      "path": "src/flask/sansio/app.py",
+      "riskScore": 79.1,
+      "riskLevel": "high",
+      "reasons": ["High churn: 477 commits", "Changes with 20 other files"],
+      "churnHistory": [
+        { "month": "2025-11", "commits": 0 },
+        { "month": "2025-12", "commits": 0 },
+        { "month": "2026-01", "commits": 2 },
+        "... 8 more months ...",
+        { "month": "2026-10", "commits": 1 }
+      ],
+      "ownership": [
+        { "author": "Armin Ronacher", "percent": 30.4 },
+        { "author": "David Lord", "percent": 23.5 },
+        { "author": "pgjones", "percent": 4.2 },
+        { "author": "Ron DuPlain", "percent": 3.1 },
+        { "author": "defuz", "percent": 2.1 },
+        { "author": "Others", "percent": 36.7 }
+      ],
+      "coChanged": [
+        "src/flask/helpers.py",
+        "src/flask/sansio/blueprints.py",
+        "src/flask/ctx.py",
+        "..."
+      ]
+    }
+  ]
+}
+```
+
+Real values from the full-history Flask run (`flask_frontend.json`), shortened where marked.
+
+| Field | Rule |
+|---|---|
+| `repo` | `owner/name` |
+| `analyzedAt` | When the analysis ran, ISO 8601 UTC |
+| `files` | Every scored file, highest risk first |
+| `riskScore` | Same value as `risk` in 3.2 (0–100, 1 decimal) |
+| `riskLevel` | `high`, `medium` or `low` (lowercase), from `riskLevels` in the config |
+| `reasons` | Same strings and rules as 3.2 |
+| `churnHistory` | The last N calendar months of the history used (N = `--months`, default 12), oldest first, `commits: 0` for quiet months. Every file has the same months |
+| `ownership` | The `owners` list from 3.2 (top 5 plus "Others"), with `name` renamed to `author`; `percent` 0–100 |
+| `coChanged` | Up to 10 partner paths, strongest Jaccard co-change first (ties: more commits together, then path) |
+
+Lists are always present and `[]` when empty, never `null`.
+
+### 4.1 Analysis jobs
+
+Cloning dominates the run time: about 2 minutes for Flask, Requests or Express, while history extraction and scoring together take 5 to 20 seconds. Analysis is therefore asynchronous.
+
+`POST /api/analyze` starts a job and returns **202 Accepted**:
+
+```json
+{ "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
+```
+
+The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pallets/flask" }`) is still to be agreed.
+
+`GET /api/analyze/{jobId}` returns the job state:
+
+```json
+{ "status": "queued" }
+{ "status": "running" }
+{ "status": "done", "result": { "repo": "pallets/flask", "analyzedAt": "...", "files": [ "..." ] } }
+{ "status": "failed", "error": { "code": "ANALYSIS_TIMEOUT", "message": "Analysis did not finish within the time limit." } }
+```
+
+| Field | Present when |
+|---|---|
+| `status` | Always: `queued`, `running`, `done` or `failed` |
+| `result` | Only when `status` is `done`; the frontend response above |
+| `error` | Only when `status` is `failed`; `{ "code", "message" }` with a code from section 5 |
+
+---
+
+## 5. Errors
 
 ```json
 {
@@ -269,17 +356,20 @@ Returns `config/weights.json` as-is, so the UI can show the formula and threshol
 | 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit` or path |
 | 404 | `REPO_NOT_FOUND` | Repo not analyzed |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
+| 404 | `JOB_NOT_FOUND` | Unknown `jobId` |
+| 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
+| 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
 ---
 
-## 5. Who checks what
+## 6. Who checks what
 
 - **Sangami:** Python outputs are the reference. Provides sample JSON for Flask and Requests in this shape so Yuva can build screens before the endpoints exist.
 - **Vasuki:** Endpoints return exactly this shape. Parity script compares his JSON to the Python outputs within the tolerances in section 1.
 - **Yuva:** UI reads only these fields, shows `level` labels from the config thresholds, and handles `reliable: false` and `null` values.
 
-## 6. Open questions
+## 7. Open questions
 
 1. Are the risk-level thresholds (65 / 40) acceptable as a starting point?
 2. Is `minCommitsForReliableScore = 10` sensible?
@@ -287,6 +377,6 @@ Returns `config/weights.json` as-is, so the UI can show the formula and threshol
 4. Does the chatbot need its own endpoint here, or is that a separate contract?
 5. Do validation results (correlation, hit rate) need an endpoint, or are they report-only?
 
-## 7. Known limitation
+## 8. Known limitation
 
 File splits are not captured by rename tracking. Example: `src/requests/models.py` shows 735 commits versus `git log --follow`'s 832, because 97 early commits belong to `core.py`, which `models.py` was split from. `src/flask/app.py` shows only post-split commits; its earlier history is credited to `sansio/app.py`.
