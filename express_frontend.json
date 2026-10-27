@@ -1,11 +1,12 @@
 {
   "repo": "expressjs/express",
-  "analyzedAt": "2026-10-27T09:57:29Z",
+  "analyzedAt": "2026-10-27T15:12:51Z",
   "files": [
     {
       "path": "lib/request.js",
       "riskScore": 88.1,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 178 commits",
         "Top owner has 65% of commits",
@@ -99,6 +100,7 @@
       "path": "lib/express.js",
       "riskScore": 86.8,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 153 commits",
         "Top owner has 78% of commits",
@@ -192,6 +194,7 @@
       "path": "lib/response.js",
       "riskScore": 85.9,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 397 commits",
         "Top owner has 53% of commits",
@@ -285,6 +288,7 @@
       "path": "lib/application.js",
       "riskScore": 84.8,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 184 commits",
         "Changes with 5 other files"
@@ -377,6 +381,7 @@
       "path": "lib/view.js",
       "riskScore": 77.7,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "Top owner has 84% of commits",
         "Changes with 5 other files"
@@ -469,6 +474,7 @@
       "path": "lib/utils.js",
       "riskScore": 63.9,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 5 other files"
       ],
@@ -560,6 +566,7 @@
       "path": "index.js",
       "riskScore": 5.6,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 60% of commits",
         "Limited history: 5 commits"

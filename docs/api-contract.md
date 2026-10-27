@@ -268,6 +268,7 @@ The single payload the UI renders for one analyzed repo. `risk.py --frontend-jso
       "path": "src/flask/sansio/app.py",
       "riskScore": 79.1,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": ["High churn: 477 commits", "Changes with 20 other files"],
       "churnHistory": [
         { "month": "2025-11", "commits": 0 },
@@ -297,6 +298,31 @@ The single payload the UI renders for one analyzed repo. `risk.py --frontend-jso
 
 Real values from the full-history Flask run (`flask_frontend.json`), shortened where marked.
 
+A file with limited history (real values from `requests_frontend.json`; `churnHistory` shortened). It has two owners, so there is no "Others", and no co-changing partners, so `coChanged` is `[]`:
+
+```json
+{
+  "path": "src/requests/_types.py",
+  "riskScore": 9.8,
+  "riskLevel": "low",
+  "reliable": false,
+  "reasons": ["Top owner has 86% of commits", "Limited history: 7 commits"],
+  "churnHistory": [
+    "... 9 more months ...",
+    { "month": "2026-07", "commits": 0 },
+    { "month": "2026-08", "commits": 0 },
+    { "month": "2026-09", "commits": 0 }
+  ],
+  "ownership": [
+    { "author": "Nate Prewitt", "percent": 85.7 },
+    { "author": "Sebastian Meyer", "percent": 14.3 }
+  ],
+  "coChanged": []
+}
+```
+
+A file only bots touched has an empty `ownership` (illustrative; none of the four sample repos has one): `"ownership": []`.
+
 | Field | Rule |
 |---|---|
 | `repo` | `owner/name` |
@@ -304,9 +330,10 @@ Real values from the full-history Flask run (`flask_frontend.json`), shortened w
 | `files` | Every scored file, highest risk first |
 | `riskScore` | Same value as `risk` in 3.2 (0–100, 1 decimal) |
 | `riskLevel` | `high`, `medium` or `low` (lowercase), from `riskLevels` in the config |
+| `reliable` | Boolean, always present. `true` when the file has at least `minCommitsForReliableScore` commits (same rule as 3.2 and as the "Limited history" reason); `false` exactly when `reasons` contains "Limited history: N commits". The UI shows the score with a "limited history" note when it is `false` |
 | `reasons` | Same strings and rules as 3.2 |
 | `churnHistory` | The last N calendar months of the history used (N = `--months`, default 12), oldest first, `commits: 0` for quiet months. Every file has the same months |
-| `ownership` | The `owners` list from 3.2 (top 5 plus "Others"), with `name` renamed to `author`; `percent` 0–100 |
+| `ownership` | The `owners` list from 3.2 (top 5 people, then "Others"), with `name` renamed to `author`; `percent` 0–100. **"Others" is not always present**: it appears only when more than 5 people touched the file, so show whatever entries are there. **`ownership` can be `[]`** when only bots touched the file |
 | `coChanged` | Up to 10 partner paths, strongest Jaccard co-change first (ties: more commits together, then path) |
 
 Lists are always present and `[]` when empty, never `null`.

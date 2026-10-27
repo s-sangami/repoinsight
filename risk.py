@@ -233,6 +233,7 @@ def build_frontend_json(result, repo, details, months):
             "path": r["file"],
             "riskScore": r["risk"],
             "riskLevel": level(r["risk"]).lower(),
+            "reliable": r["churn"] >= MIN_RELIABLE_COMMITS,
             "reasons": reasons(r),
             "churnHistory": [{"month": m, "commits": per_month.get(m, 0)} for m in window],
             "ownership": [{"author": o["name"], "percent": o["percent"]} for o in d["owners"]],
