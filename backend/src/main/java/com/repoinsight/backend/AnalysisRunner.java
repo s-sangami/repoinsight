@@ -1,0 +1,225 @@
+package com.repoinsight.backend;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Stream;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * One analysis: clone or refresh the cached clone, check the commit count,
+ * run extract_commits.py, then risk.py --frontend-json, and return that JSON.
+ */
+@Component
+public class AnalysisRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(AnalysisRunner.class);
+
+    private final AnalysisProperties props;
+    private final ProcessRunner processes;
+    private final JsonMapper json;
+    private final Map<String, ReentrantLock> repoLocks = new ConcurrentHashMap<>();
+
+    public AnalysisRunner(AnalysisProperties props, ProcessRunner processes, JsonMapper json) {
+        this.props = props;
+        this.processes = processes;
+        this.json = json;
+    }
+
+    public JsonNode run(AnalysisJob job) throws InterruptedException {
+        RepoUrl repo = job.repo();
+        Instant deadline = Instant.now().plus(props.jobTimeout());
+
+        Path reposDir = Path.of(props.reposDir()).toAbsolutePath().normalize();
+        Path jobDir = Path.of(props.workDir()).toAbsolutePath().normalize().resolve(job.id());
+        Path cloneDir = reposDir.resolve(repo.owner()).resolve(repo.name()).normalize();
+        if (!cloneDir.startsWith(reposDir)) {
+            throw new AnalysisException(ErrorCode.BAD_PARAMETER, "Invalid repository.");
+        }
+        Path riskScript = script(props.riskScript(), "analysis.risk-script");
+        Path extractScript = script(props.extractScript(), "analysis.extract-script");
+
+        ReentrantLock lock = repoLocks.computeIfAbsent(repo.lockKey(), k -> new ReentrantLock());
+        try {
+            Files.createDirectories(jobDir);
+            if (!lock.tryLock(remaining(deadline).toMillis(), TimeUnit.MILLISECONDS)) {
+                throw timeout();
+            }
+            try {
+                prepareClone(repo, cloneDir, jobDir, deadline);
+                checkCommitCount(repo, cloneDir, jobDir, deadline);
+                return analyze(repo, cloneDir, jobDir, extractScript, riskScript, deadline);
+            } finally {
+                lock.unlock();
+            }
+        } catch (IOException e) {
+            log.error("Analysis I/O error for {}: {}", repo.key(), e.toString());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Analysis failed unexpectedly.");
+        } finally {
+            deleteQuietly(jobDir);
+        }
+    }
+
+    private void prepareClone(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline)
+            throws IOException, InterruptedException {
+        if (Files.isDirectory(cloneDir.resolve(".git"))) {
+            ProcessRunner.Result fetch = exec(List.of(props.gitPath(), "fetch", "--prune", "origin"),
+                    cloneDir, jobDir, "fetch", deadline);
+            if (fetch.exitCode() != 0) {
+                log.warn("git fetch failed for {} (exit {}); using the cached clone as is: {}",
+                        repo.key(), fetch.exitCode(), fetch.stderrTail());
+                return;
+            }
+            // The cache is ours and never edited, so move the checked-out branch to what was fetched.
+            ProcessRunner.Result reset = exec(List.of(props.gitPath(), "reset", "--hard", "@{upstream}"),
+                    cloneDir, jobDir, "reset", deadline);
+            if (reset.exitCode() != 0) {
+                log.warn("git reset failed for {} (exit {}); using the cached clone as is: {}",
+                        repo.key(), reset.exitCode(), reset.stderrTail());
+            }
+            return;
+        }
+
+        Files.createDirectories(cloneDir.getParent());
+        deleteQuietly(cloneDir); // leftovers from an earlier failed clone
+        ProcessRunner.Result clone;
+        try {
+            clone = exec(List.of(props.gitPath(), "clone", "--quiet", "--", repo.cloneUrl(), cloneDir.toString()),
+                    cloneDir.getParent(), jobDir, "clone", deadline);
+        } catch (AnalysisException | InterruptedException e) {
+            deleteQuietly(cloneDir); // never leave a half clone that looks cached
+            throw e;
+        }
+        if (clone.exitCode() != 0) {
+            deleteQuietly(cloneDir);
+            String err = clone.stderrTail().toLowerCase();
+            log.warn("git clone failed for {} (exit {}): {}", repo.key(), clone.exitCode(), clone.stderrTail());
+            // With prompts disabled, a private or missing repo shows up as an auth failure
+            if (err.contains("not found") || err.contains("terminal prompts disabled")
+                    || err.contains("authentication failed")) {
+                throw new AnalysisException(ErrorCode.REPO_NOT_FOUND,
+                        "Repository '" + repo.fullName() + "' was not found or is not public.");
+            }
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Cloning the repository failed.");
+        }
+    }
+
+    private void checkCommitCount(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline)
+            throws InterruptedException {
+        ProcessRunner.Result count = exec(List.of(props.gitPath(), "rev-list", "--count", "HEAD"),
+                cloneDir, jobDir, "count", deadline);
+        long commits;
+        try {
+            commits = Long.parseLong(count.stdout().trim());
+        } catch (NumberFormatException e) {
+            log.warn("Could not count commits for {} (exit {}): {}", repo.key(), count.exitCode(), count.stderrTail());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Could not read the repository history.");
+        }
+        log.info("{} has {} commits", repo.key(), commits);
+        if (commits > props.maxCommits()) {
+            throw new AnalysisException(ErrorCode.REPO_TOO_LARGE,
+                    "Repository has " + commits + " commits; the limit is " + props.maxCommits() + ".");
+        }
+    }
+
+    private JsonNode analyze(RepoUrl repo, Path cloneDir, Path jobDir, Path extractScript, Path riskScript,
+                             Instant deadline) throws IOException, InterruptedException {
+        Path csv = jobDir.resolve("commits.csv");
+        Path out = jobDir.resolve("frontend.json");
+
+        ProcessRunner.Result extract = exec(
+                List.of(props.pythonPath(), extractScript.toString(), cloneDir.toString(), csv.toString()),
+                jobDir, jobDir, "extract", deadline);
+        if (extract.exitCode() != 0) {
+            log.warn("extract_commits.py failed for {} (exit {}): {}", repo.key(), extract.exitCode(), extract.stderrTail());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Extracting the commit history failed.");
+        }
+
+        ProcessRunner.Result risk = exec(
+                List.of(props.pythonPath(), riskScript.toString(), csv.toString(),
+                        "--repo", cloneDir.toString(),
+                        "--frontend-json", out.toString(),
+                        "--months", String.valueOf(props.months())),
+                jobDir, jobDir, "risk", deadline);
+        if (risk.exitCode() != 0 || !Files.isRegularFile(out)) {
+            log.warn("risk.py failed for {} (exit {}): {}", repo.key(), risk.exitCode(), risk.stderrTail());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Scoring the repository failed.");
+        }
+
+        if (Files.size(out) > props.maxResultBytes()) {
+            log.warn("Result for {} is {} bytes, over the limit of {}", repo.key(), Files.size(out), props.maxResultBytes());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "The analysis result is too large.");
+        }
+        try {
+            return json.readTree(Files.readAllBytes(out));
+        } catch (RuntimeException e) {
+            log.warn("risk.py wrote invalid JSON for {}: {}", repo.key(), e.getMessage());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "The analysis produced invalid output.");
+        }
+    }
+
+    private ProcessRunner.Result exec(List<String> command, Path cwd, Path jobDir, String label, Instant deadline)
+            throws InterruptedException {
+        Duration left = remaining(deadline);
+        try {
+            return processes.run(command, cwd, jobDir.resolve(label), left);
+        } catch (TimeoutException e) {
+            throw timeout();
+        } catch (IOException e) {
+            log.error("Could not run step '{}' with '{}': {}", label, command.get(0), e.getMessage());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Analysis tooling is not available on the server.");
+        }
+    }
+
+    private static Duration remaining(Instant deadline) {
+        Duration left = Duration.between(Instant.now(), deadline);
+        if (left.isNegative() || left.isZero()) {
+            throw timeout();
+        }
+        return left;
+    }
+
+    private static AnalysisException timeout() {
+        return new AnalysisException(ErrorCode.ANALYSIS_TIMEOUT, "Analysis did not finish within the time limit.");
+    }
+
+    private static Path script(String configured, String property) {
+        Path path = Path.of(configured).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(path)) {
+            log.error("{} points to a missing file: {}", property, path);
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Analysis tooling is not configured on the server.");
+        }
+        return path;
+    }
+
+    private static void deleteQuietly(Path dir) {
+        if (!Files.exists(dir)) return;
+        try (Stream<Path> walk = Files.walk(dir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    p.toFile().setWritable(true); // git marks pack files read-only on Windows
+                    Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                    // best effort
+                }
+            });
+        } catch (IOException ignored) {
+            // best effort
+        }
+    }
+}
