@@ -234,6 +234,34 @@ Cutoff 2025-01-01 (`fdabd424e2`): 53 files, 24 with a fix, 157 fixes; bug issues
 
 Takeaway (`T: bug`): risk ρ = 0.80 at 2024-01-01; 2024-07-01 ρ = 0.79; 2025-01-01 ρ = 0.79.
 
+### G. Size-controlled comparison (`profiling/` files removed)
+
+Size is the one predictor the benchmark data files distort, so this redoes the size comparison without them. Evaluation set only; scores are not recomputed. Partial Spearman controls for lines of code at the cutoff (n − 3 df).
+
+**`black_bugs.csv`**: 43 files, 25 with a fix
+
+| Predictor | Spearman ρ (plain) | Partial ρ controlling for size | p |
+|---|---|---|---|
+| risk | 0.81 | 0.49 | 9.8e-04 |
+| churn | 0.79 | 0.49 | 0.001 |
+| coupling | 0.82 | 0.52 | 4.2e-04 |
+| size (LOC) | 0.83 | n/a | |
+
+Partial tests use df = 40. Paired bootstrap, Spearman(risk) − Spearman(size): **-0.02** (95% interval [-0.20, +0.11]; includes 0).
+
+**`black_bugs_wide.csv`**: 43 files, 25 with a fix
+
+| Predictor | Spearman ρ (plain) | Partial ρ controlling for size | p |
+|---|---|---|---|
+| risk | 0.81 | 0.49 | 9.8e-04 |
+| churn | 0.79 | 0.49 | 0.001 |
+| coupling | 0.82 | 0.52 | 4.2e-04 |
+| size (LOC) | 0.83 | n/a | |
+
+Partial tests use df = 40. Paired bootstrap, Spearman(risk) − Spearman(size): **-0.02** (95% interval [-0.20, +0.11]; includes 0).
+
+Takeaway (`T: bug`): with size held fixed, risk ρ = 0.49, churn 0.49, coupling 0.52; risk − size = -0.02 [-0.20, +0.11].
+
 ## Method notes
 
 - Signals are the 0..1 values risk.py feeds into the score (capped at the 95th percentile), so several files can tie at 1.0; Spearman uses average ranks.

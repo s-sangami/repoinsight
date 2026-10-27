@@ -288,6 +288,14 @@ def main():
         res["diff"] = {"churn": paired_diff(x_risk, x_churn, y, rng),
                        "coupling": paired_diff(x_risk, x_coup, y, rng)}
         res["metrics"] = metrics(rows, y, allp)
+        loc_k = np.array([r["loc"] for r in kept], dtype=float)
+        k_of = {name: np.array([r[key] for r in kept], dtype=float) for name, key in PREDICTORS}
+        res["size_cmp"] = {
+            "n": len(kept), "k": int((yk > 0).sum()),
+            "plain": {nm: stats.spearmanr(k_of[nm], yk) for nm in ("risk", "churn", "coupling", "size (LOC)")},
+            "partial": {nm: partial_spearman(k_of[nm], yk, loc_k) for nm in ("risk", "churn", "coupling")},
+            "diff": paired_diff(k_of["risk"], k_of["size (LOC)"], yk, np.random.default_rng(SEED + 2)),
+        }
         res["cutoffs"] = {}
         for c, (crow, ccommit, _) in extra.items():
             ci, _ = bug_counts(bugs_csv, c)
@@ -446,6 +454,28 @@ def main():
     rhos = "; ".join(f"{c} ρ = {by_name(cr['preds'], 'risk')['rho']:.2f}"
                      for c, cr in m["cutoffs"].items())
     md += [f"Takeaway (`T: bug`): risk ρ = {risk0['rho']:.2f} at {a.cutoff}; {rhos}.", ""]
+
+    md += [f"### G. Size-controlled comparison (`{a.exclude_prefix}` files removed)", "",
+           "Size is the one predictor the benchmark data files distort, so this redoes the "
+           f"size comparison without them. Evaluation set only; scores are not recomputed. "
+           "Partial Spearman controls for lines of code at the cutoff (n − 3 df).", ""]
+    for res in R:
+        sc = res["size_cmp"]
+        df = sc["n"] - 3
+        md += [f"**`{res['csv']}`**: {sc['n']} files, {sc['k']} with a fix", "",
+               "| Predictor | Spearman ρ (plain) | Partial ρ controlling for size | p |",
+               "|---|---|---|---|"]
+        for nm, (pr, pp) in sc["partial"].items():
+            md.append(f"| {nm} | {sc['plain'][nm].statistic:.2f} | {pr:.2f} | {fmt_p(pp)} |")
+        md.append(f"| size (LOC) | {sc['plain']['size (LOC)'].statistic:.2f} | n/a | |")
+        d, lo, hi = sc["diff"]
+        md += ["", f"Partial tests use df = {df}. Paired bootstrap, Spearman(risk) − Spearman(size): "
+               f"**{d:+.2f}** (95% interval [{lo:+.2f}, {hi:+.2f}]; "
+               f"{'excludes' if lo > 0 or hi < 0 else 'includes'} 0).", ""]
+    sc = m["size_cmp"]
+    md += [f"Takeaway (`T: bug`): with size held fixed, risk ρ = {sc['partial']['risk'][0]:.2f}, "
+           f"churn {sc['partial']['churn'][0]:.2f}, coupling {sc['partial']['coupling'][0]:.2f}; "
+           f"risk − size = {sc['diff'][0]:+.2f} [{sc['diff'][1]:+.2f}, {sc['diff'][2]:+.2f}].", ""]
 
     md += ["## Method notes", "",
            "- Signals are the 0..1 values risk.py feeds into the score (capped at the 95th "
