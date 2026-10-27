@@ -15,6 +15,7 @@ Status: draft, to be agreed at Week 3 Day 5. Any change after that is announced 
 | Dates | ISO 8601 in UTC, e.g. `2023-12-14T09:30:00Z` |
 | Scores | 0 to 100, rounded to 1 decimal |
 | Shares / normalized signals | 0 to 1, rounded to 3 decimals |
+| Percentages (`owners[].percent`) | 0 to 100, rounded to 1 decimal |
 | Counts | Integers |
 | Missing value | `null`, never omitted, never `0` as a stand-in |
 | Field names | `camelCase` |
@@ -129,7 +130,22 @@ Query parameters: `until` (date, optional), `level` (`HIGH|MEDIUM|LOW`, optional
       "topOwner": { "name": "Armin Ronacher", "share": 0.314 },
       "signals": { "churn": 1.0, "ownership": 0.314, "coupling": 1.0 },
       "reliable": true,
-      "reasons": ["High churn", "Changes with many other files"]
+      "reasons": ["High churn: 462 commits", "Changes with 20 other files"],
+      "owners": [
+        { "name": "Armin Ronacher", "commits": 145, "percent": 31.4 },
+        { "name": "David Lord", "commits": 102, "percent": 22.1 },
+        { "name": "pgjones", "commits": 19, "percent": 4.1 },
+        { "name": "Ron DuPlain", "commits": 15, "percent": 3.2 },
+        { "name": "defuz", "commits": 10, "percent": 2.2 },
+        { "name": "Others", "commits": 171, "percent": 37.0 }
+      ],
+      "churnHistory": [
+        { "month": "2010-07", "commits": 36 },
+        { "month": "2010-08", "commits": 1 },
+        "... 158 more months ...",
+        { "month": "2023-11", "commits": 2 },
+        { "month": "2023-12", "commits": 1 }
+      ]
     },
     {
       "path": "src/flask/helpers.py",
@@ -140,13 +156,28 @@ Query parameters: `until` (date, optional), `level` (`HIGH|MEDIUM|LOW`, optional
       "topOwner": { "name": "Armin Ronacher", "share": 0.278 },
       "signals": { "churn": 1.0, "ownership": 0.278, "coupling": 1.0 },
       "reliable": true,
-      "reasons": ["High churn", "Changes with many other files"]
+      "reasons": ["High churn: 274 commits", "Changes with 18 other files"],
+      "owners": [
+        { "name": "Armin Ronacher", "commits": 76, "percent": 27.8 },
+        { "name": "David Lord", "commits": 65, "percent": 23.8 },
+        { "name": "Ron DuPlain", "commits": 13, "percent": 4.8 },
+        { "name": "pgjones", "commits": 10, "percent": 3.7 },
+        { "name": "Markus Unterwaditzer", "commits": 9, "percent": 3.3 },
+        { "name": "Others", "commits": 100, "percent": 36.6 }
+      ],
+      "churnHistory": [
+        { "month": "2010-07", "commits": 25 },
+        { "month": "2010-08", "commits": 2 },
+        "... 158 more months ...",
+        { "month": "2023-11", "commits": 3 },
+        { "month": "2023-12", "commits": 2 }
+      ]
     }
   ]
 }
 ```
 
-Example values are real, from the Flask run with `--until 2024-01-01` (`python risk.py flask_commits.csv --repo repos/flask --until 2024-01-01 --json ...`). `commitsUsed` counts distinct commits. `risk.py --json` writes this shape.
+Example values are real, from the Flask run with `--until 2024-01-01` (`python risk.py flask_commits.csv --repo repos/flask --until 2024-01-01 --json ...`). `commitsUsed` counts distinct commits. `risk.py --json` writes this shape. `churnHistory` is shortened here; the real output has every month (162 for these two files).
 
 Field notes:
 - `strength` (co-change, used in 3.3 and 3.5): the Jaccard index, `together / (commitsA + commitsB − together)`, where `together` is the number of commits that changed both files and `commitsA`, `commitsB` are the commits (within the co-change rules) that changed each file. Range 0–1, rounded to 3 decimals.
@@ -155,7 +186,9 @@ Field notes:
 - `topOwner`: the person with the highest share of the file's non-bot commits. Ties are broken by most commits, then by name alphabetically, so the result is deterministic. A person's name is their most-used author name (ties alphabetical). `null` when only bots touched the file.
 - `signals`: the normalized, capped 0–1 inputs to the formula, so the UI can explain the score.
 - `reliable`: `false` when the file has fewer than `minCommitsForReliableScore` commits. The UI should show the score with a "limited history" note.
-- `reasons`: short, human-readable strings. For each signal with a normalized value ≥ `reasonThreshold` one reason is added: churn gives "High churn", ownership gives "Concentrated ownership", coupling gives "Changes with many other files". A file with fewer than `minCommitsForReliableScore` commits also gets "Limited history". Optional for the UI to show.
+- `reasons`: short, human-readable strings with real numbers. For each signal with a normalized value ≥ `reasonThreshold` one reason is added: churn gives "High churn: N commits", ownership gives "Top owner has P% of commits" (P = `topOwner.share` × 100, rounded to a whole number), coupling gives "Changes with N other files" (N = `partners`). A file with fewer than `minCommitsForReliableScore` commits also gets "Limited history: N commits". `[]` when none apply. Optional for the UI to show.
+- `owners`: up to 5 people by commits (same tie-breaker as `topOwner`), plus an `{"name": "Others", ...}` entry summing everyone else when there are more than 5. `percent` is 0–100 of the file's non-bot commits; bots are not listed. `[]` when only bots touched the file.
+- `churnHistory`: commits per calendar month (UTC), oldest first, joined across renames like `churn`. It runs from the file's first commit month to the last month of history used, and months with no commits are included with `commits: 0`, so the values always sum to `churn`.
 
 ### 3.3 `GET /api/v1/repos/{repoId}/files/detail?path={path}`
 One file in detail. The path is passed as a query parameter because it contains slashes.
@@ -179,7 +212,7 @@ One file in detail. The path is passed as a query parameter because it contains 
       { "path": "src/flask/sansio/app.py", "together": 89, "strength": 0.142 }
     ],
     "reliable": true,
-    "reasons": ["High churn", "Changes with many other files"]
+    "reasons": ["High churn: 274 commits", "Changes with 18 other files"]
   }
 }
 ```

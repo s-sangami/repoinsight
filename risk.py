@@ -52,6 +52,7 @@ HIGH_RISK = CONFIG["riskLevels"]["high"]
 MEDIUM_RISK = CONFIG["riskLevels"]["medium"]
 MIN_RELIABLE_COMMITS = CONFIG["minCommitsForReliableScore"]
 REASON_THRESHOLD = CONFIG["reasonThreshold"]
+MAX_OWNERS = 5        # owners list: top N people, the rest folded into "Others"
 OWNERSHIP_FADE_IN = CONFIG["ownershipFadeInCommits"]
 MAX_FILES_PER_COMMIT = CONFIG["maxFilesPerCommit"]
 MIN_COCHANGE_SUPPORT = CONFIG["minCoChangeSupport"]
@@ -142,13 +143,13 @@ def level(risk: float) -> str:
 def reasons(r) -> list:
     out = []
     if r["churn_score"] >= REASON_THRESHOLD:
-        out.append("High churn")
+        out.append(f"High churn: {r['churn']} commits")
     if r["ownership_score"] >= REASON_THRESHOLD:
-        out.append("Concentrated ownership")
+        out.append(f"Top owner has {r['top_share'] * 100:.0f}% of commits")
     if r["coupling_score"] >= REASON_THRESHOLD:
-        out.append("Changes with many other files")
+        out.append(f"Changes with {r['partners']} other files")
     if r["churn"] < MIN_RELIABLE_COMMITS:
-        out.append("Limited history")
+        out.append(f"Limited history: {r['churn']} commits")
     return out
 
 
@@ -167,7 +168,16 @@ def to_utc(ts: str) -> str:
     return datetime.fromisoformat(ts).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def build_json(result, meta_rows, repo, until):
+def months_between(first: str, last: str) -> list:
+    y, m = int(first[:4]), int(first[5:7])
+    out = []
+    while f"{y:04d}-{m:02d}" <= last:
+        out.append(f"{y:04d}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def build_json(result, meta_rows, repo, until, details):
     """API-contract section 3.2 payload."""
     last = max((r["timestamp_utc"] for r in meta_rows), key=to_utc, default=None)
     meta = {
@@ -191,6 +201,8 @@ def build_json(result, meta_rows, repo, until):
                     "coupling": r["coupling_score"]},
         "reliable": r["churn"] >= MIN_RELIABLE_COMMITS,
         "reasons": reasons(r),
+        "owners": details[r["file"]]["owners"],
+        "churnHistory": details[r["file"]]["churnHistory"],
     } for r in result]
     return {"meta": meta, "files": files}
 
@@ -264,7 +276,11 @@ def score(commits_csv, repo=None, until=None):
     churn_cap = max(p95(churn.values()), 1)
     partner_cap = max(p95([partners[f] for f in scope]), 1)
 
-    out = []
+    # --- monthly churn (UTC month of each commit), gaps filled with 0 up to the last month used
+    commit_month = {r["commit"]: to_utc(r["timestamp_utc"])[:7] for r in rows}
+    last_month = max(commit_month.values(), default="")
+
+    out, details = [], {}
     for f, cs in file_commits.items():
         owners = Counter(commit_person[c] for c in cs if c in commit_person)
         n_owned = sum(owners.values())
@@ -274,8 +290,21 @@ def score(commits_csv, repo=None, until=None):
             ranked = sorted(owners.items(), key=lambda kv: (-kv[1] / n_owned, -kv[1], display_name(names[kv[0]])))
             top, top_n = ranked[0]
             top_share, top_name = top_n / n_owned, display_name(names[top])
+            owner_list = [{"name": display_name(names[p]), "commits": n,
+                           "percent": round(100 * n / n_owned, 1)} for p, n in ranked[:MAX_OWNERS]]
+            rest = sum(n for _, n in ranked[MAX_OWNERS:])
+            if rest:
+                owner_list.append({"name": "Others", "commits": rest,
+                                   "percent": round(100 * rest / n_owned, 1)})
         else:
+            owner_list = []
             top_share, top_name = 0.0, "(bots only)"
+        per_month = Counter(commit_month[c] for c in cs)
+        details[f] = {
+            "owners": owner_list,
+            "churnHistory": [{"month": m, "commits": per_month[m]}
+                             for m in months_between(min(per_month), last_month)],
+        }
         s_churn = min(1.0, churn[f] / churn_cap)
         s_own = top_share * min(1.0, n_owned / OWNERSHIP_FADE_IN)
         s_coup = min(1.0, partners[f] / partner_cap)
@@ -291,7 +320,7 @@ def score(commits_csv, repo=None, until=None):
             "coupling_score": round(s_coup, 3),
         })
     out.sort(key=lambda r: (-r["risk"], r["file"]))
-    return out, len(rows), len(scope), rows
+    return out, len(rows), len(scope), rows, details
 
 
 if __name__ == "__main__":
@@ -303,7 +332,7 @@ if __name__ == "__main__":
     ap.add_argument("--json")
     a = ap.parse_args()
 
-    result, n_rows, n_scope, used_rows = score(a.commits_csv, a.repo, a.until)
+    result, n_rows, n_scope, used_rows, details = score(a.commits_csv, a.repo, a.until)
     print(f"weights: churn {W_CHURN}, ownership {W_OWNERSHIP}, coupling {W_COUPLING} (provisional)")
     print(f"history used: {'before ' + a.until if a.until else 'all'}  |  rows: {n_rows}  |  files scored: {n_scope}")
     print("\nTop 15 riskiest source files:")
@@ -321,6 +350,6 @@ if __name__ == "__main__":
 
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
-            json.dump(build_json(result, used_rows, a.repo, a.until), f, indent=2, ensure_ascii=False)
+            json.dump(build_json(result, used_rows, a.repo, a.until, details), f, indent=2, ensure_ascii=False)
             f.write("\n")
         print(f"saved {a.json}")
