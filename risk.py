@@ -96,10 +96,15 @@ def in_scope(path: str, exclude_dirs=frozenset()) -> bool:
     return True
 
 
+def git_output(repo: str, *args) -> str:
+    """Run git in `repo` and decode stdout as UTF-8 (not the platform default).
+    Callers pass -z so paths come back NUL-separated and never quoted."""
+    out = subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
+    return out.decode("utf-8", errors="replace")
+
+
 def head_files(repo: str) -> set:
-    out = subprocess.run(["git", "-C", repo, "ls-tree", "-r", "--name-only", "-z", "HEAD"],
-                         capture_output=True, text=True, check=True).stdout
-    return {p for p in out.split("\0") if p}
+    return {p for p in git_output(repo, "ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0") if p}
 
 
 def p95(values) -> float:
@@ -110,18 +115,25 @@ def p95(values) -> float:
 
 def renames_by_commit(repo: str):
     """Commits oldest -> newest, and the renames (old, new) each one contains."""
-    out = subprocess.run(
-        ["git", "-C", repo, "log", "--reverse", "--no-merges", "-M", "--name-status", "--format=@@%H"],
-        capture_output=True, text=True, check=True).stdout
+    # With -z the stream is NUL-separated tokens: "@@<sha>", then per changed file a status
+    # token ("A", "M", "D", "R100", ...) followed by one path, or two paths (old, new) for "R".
+    # Paths are consumed by position, so a path that looks like "@@x" or "R100" is never misread.
+    tokens = git_output(repo, "log", "--reverse", "--no-merges", "-M", "--name-status", "-z",
+                        "--format=@@%H").split("\0")
     order, ren, cur = [], defaultdict(list), None
-    for line in out.splitlines():
-        if line.startswith("@@"):
-            cur = line[2:]
+    i = 0
+    while i < len(tokens):
+        t = tokens[i].lstrip("\n")     # git puts a newline between the header and the first status
+        i += 1
+        if t.startswith("@@"):
+            cur = t[2:]
             order.append(cur)
-        elif line.startswith("R") and cur:
-            parts = line.split("\t")
-            if len(parts) == 3:
-                ren[cur].append((parts[1], parts[2]))
+        elif t.startswith("R") and cur:
+            if i + 1 < len(tokens):
+                ren[cur].append((tokens[i], tokens[i + 1]))
+            i += 2
+        elif t:
+            i += 1                     # A, M, D, T, ...: one path follows
     return order, ren
 
 
@@ -176,8 +188,7 @@ def reasons(r) -> list:
 def repo_name(repo):
     """owner/name from the origin URL, or None."""
     try:
-        url = subprocess.run(["git", "-C", repo, "remote", "get-url", "origin"],
-                             capture_output=True, text=True, check=True).stdout.strip()
+        url = git_output(repo, "remote", "get-url", "origin").strip()
     except (subprocess.CalledProcessError, OSError, TypeError):
         return None
     tail = url.removesuffix(".git").replace(":", "/").split("/")[-2:]
@@ -244,10 +255,12 @@ def build_frontend_json(result, repo, details, months):
         "medium": sum(level(r["risk"]) == "MEDIUM" for r in result),
         "low": sum(level(r["risk"]) == "LOW" for r in result),
         "unreliable": sum(r["churn"] < MIN_RELIABLE_COMMITS for r in result),
-        "averageRisk": round(sum(r["risk"] for r in result) / len(result), 1) if result else 0.0,
+        "averageRisk": round(sum(details[r["file"]]["riskRaw"] for r in result) / len(result), 1)
+                       if result else 0.0,
     }
     files = []
-    for r in sorted(result, key=lambda r: (-r["risk"], r["file"]))[:MAX_FILES_RETURNED]:
+    # rounded risk desc, then churn desc, then path asc (str compares by Unicode code point)
+    for r in sorted(result, key=lambda r: (-r["risk"], -r["churn"], r["file"]))[:MAX_FILES_RETURNED]:
         d = details[r["file"]]
         per_month = {h["month"]: h["commits"] for h in d["churnHistory"]}
         files.append({
@@ -377,9 +390,11 @@ def score(commits_csv, repo=None, until=None, exclude_dirs=frozenset()):
         s_churn = min(1.0, churn[f] / churn_cap)
         s_own = top_share * min(1.0, n_owned / OWNERSHIP_FADE_IN)
         s_coup = min(1.0, partners[f] / partner_cap)
+        risk_raw = 100 * (W_CHURN * s_churn + W_OWNERSHIP * s_own + W_COUPLING * s_coup)
+        details[f]["riskRaw"] = risk_raw      # unrounded, for the frontend summary's averageRisk
         out.append({
             "file": f,
-            "risk": round(100 * (W_CHURN * s_churn + W_OWNERSHIP * s_own + W_COUPLING * s_coup), 1),
+            "risk": round(risk_raw, 1),
             "churn": churn[f],
             "top_owner": top_name,
             "top_share": round(top_share, 3),

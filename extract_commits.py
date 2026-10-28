@@ -24,14 +24,18 @@ def extract(repo_path: str, out_csv: str) -> dict:
     # --no-merges: merge commits carry no real file changes of their own
     # --name-only: list files touched by each commit
     # --no-renames: keep one row per path (renames would otherwise show only the new name)
+    # -z: paths are NUL-separated and never quoted (otherwise git octal-escapes non-ASCII names)
+    # stdout_as_string=False: take the raw bytes and decode them as UTF-8 here, not by platform default
     raw = repo.git.log(
         branch,
         "--no-merges",
         "--no-renames",
         "--name-only",
+        "-z",
         "--date-order",
         f"--pretty=format:{LOG_FORMAT}",
-    )
+        stdout_as_string=False,
+    ).decode("utf-8", errors="replace")
 
     rows = 0
     commits = 0
@@ -43,13 +47,12 @@ def extract(repo_path: str, out_csv: str) -> dict:
         w.writerow(["commit", "author", "email", "timestamp_utc", "file"])
 
         for block in raw.split(COMMIT_MARK):
-            block = block.strip("\n")
-            if not block:
+            if not block.strip("\n\0"):
                 continue
-            lines = block.split("\n")
-            sha, author, email, epoch = lines[0].split(FIELD_SEP)
+            header, _, paths = block.partition("\n")   # paths: NUL-separated
+            sha, author, email, epoch = header.strip("\0").split(FIELD_SEP)
             ts = datetime.fromtimestamp(int(epoch), tz=timezone.utc)
-            files = [ln for ln in lines[1:] if ln.strip()]
+            files = [p for p in paths.split("\0") if p.strip()]
             if not files:
                 continue  # commit with no file changes (e.g. empty commit)
 

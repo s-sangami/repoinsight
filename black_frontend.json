@@ -1,6 +1,6 @@
 {
   "repo": "psf/black",
-  "analyzedAt": "2026-10-28T08:30:54Z",
+  "analyzedAt": "2026-10-28T08:33:11Z",
   "summary": {
     "filesScored": 54,
     "filesReturned": 54,
@@ -2201,6 +2201,96 @@
       ]
     },
     {
+      "path": "src/black/ranges.py",
+      "riskScore": 20.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "GiGaGon",
+          "percent": 10.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 10.5
+        },
+        {
+          "author": "XU",
+          "percent": 10.5
+        },
+        {
+          "author": "Abhay J Nayak",
+          "percent": 5.3
+        },
+        {
+          "author": "Anupya Pamidimukkala",
+          "percent": 5.3
+        },
+        {
+          "author": "Others",
+          "percent": 57.9
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pytree.py",
+        "src/black/comments.py",
+        "src/black/lines.py",
+        "src/black/linegen.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
       "path": "src/black/output.py",
       "riskScore": 20.3,
       "riskLevel": "low",
@@ -2287,96 +2377,6 @@
         "src/black/comments.py",
         "src/black/nodes.py",
         "src/black/mode.py",
-        "src/black/linegen.py",
-        "src/black/__init__.py"
-      ]
-    },
-    {
-      "path": "src/black/ranges.py",
-      "riskScore": 20.3,
-      "riskLevel": "low",
-      "reliable": true,
-      "reasons": [],
-      "churnHistory": [
-        {
-          "month": "2025-11",
-          "commits": 1
-        },
-        {
-          "month": "2025-12",
-          "commits": 0
-        },
-        {
-          "month": "2026-01",
-          "commits": 0
-        },
-        {
-          "month": "2026-02",
-          "commits": 0
-        },
-        {
-          "month": "2026-03",
-          "commits": 0
-        },
-        {
-          "month": "2026-04",
-          "commits": 0
-        },
-        {
-          "month": "2026-05",
-          "commits": 0
-        },
-        {
-          "month": "2026-06",
-          "commits": 1
-        },
-        {
-          "month": "2026-07",
-          "commits": 1
-        },
-        {
-          "month": "2026-08",
-          "commits": 0
-        },
-        {
-          "month": "2026-09",
-          "commits": 2
-        },
-        {
-          "month": "2026-10",
-          "commits": 6
-        }
-      ],
-      "ownership": [
-        {
-          "author": "GiGaGon",
-          "percent": 10.5
-        },
-        {
-          "author": "Shantanu",
-          "percent": 10.5
-        },
-        {
-          "author": "XU",
-          "percent": 10.5
-        },
-        {
-          "author": "Abhay J Nayak",
-          "percent": 5.3
-        },
-        {
-          "author": "Anupya Pamidimukkala",
-          "percent": 5.3
-        },
-        {
-          "author": "Others",
-          "percent": 57.9
-        }
-      ],
-      "coChanged": [
-        "src/blib2to3/pytree.py",
-        "src/black/comments.py",
-        "src/black/lines.py",
         "src/black/linegen.py",
         "src/black/__init__.py"
       ]

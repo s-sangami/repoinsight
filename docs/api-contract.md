@@ -309,7 +309,7 @@ The single payload the UI renders for one analyzed repo. `risk.py --frontend-jso
 
 Real values from the full-history Flask run (`flask_frontend.json`), shortened where marked.
 
-`files` is sorted by `riskScore` descending (ties by path) and holds at most `maxFilesReturned` entries (section 2). For repos with more scored files than that, the lowest-risk files are left out.
+`files` is sorted by `riskScore` descending, then `churn` descending, then path ascending (Unicode code-point order, case-sensitive; see `scoring-method.md` 8.3) and holds at most `maxFilesReturned` entries (section 2). For repos with more scored files than that, the lowest-risk files are left out.
 
 `summary` is computed over **every scored file, before that cut**, so the UI can show whole-repo totals even when `files` is capped:
 
@@ -319,7 +319,7 @@ Real values from the full-history Flask run (`flask_frontend.json`), shortened w
 | `filesReturned` | Number of entries in `files` (`min(filesScored, maxFilesReturned)`); if smaller than `filesScored`, the list was capped |
 | `high`, `medium`, `low` | Count of scored files at each risk level (`high + medium + low = filesScored`) |
 | `unreliable` | Count of scored files with `reliable: false` |
-| `averageRisk` | Mean `riskScore` over all scored files, one decimal (`0.0` if none) |
+| `averageRisk` | Mean of the unrounded risk over all scored files, rounded to one decimal (`0.0` if none) |
 
 Scores, levels and the per-file fields are not affected by the cap.
 
