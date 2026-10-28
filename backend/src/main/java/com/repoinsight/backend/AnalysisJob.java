@@ -58,10 +58,7 @@ public class AnalysisJob {
         if (current == Status.DONE) {
             body.put("result", result);
         } else if (current == Status.FAILED) {
-            Map<String, Object> error = new LinkedHashMap<>();
-            error.put("code", errorCode.name());
-            error.put("message", errorMessage);
-            body.put("error", error);
+            body.put("error", ApiExceptionHandler.body(errorCode, errorMessage, null));
         }
         return body;
     }

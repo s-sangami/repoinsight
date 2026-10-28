@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Contract errors ({"error":{"code","message"}}, docs/api-contract.md section 5) for our own
+ * Contract errors ({"code","message"}, docs/api-contract.md section 5) for our own
  * exception types, wherever they are thrown. Generic and Spring MVC errors are handled in
  * {@link AnalyzeApiExceptionHandler}, which only covers the /api controllers, so the older
  * endpoints keep their current error bodies.
@@ -40,12 +40,17 @@ public class ApiExceptionHandler {
     }
 
     static ResponseEntity<Map<String, Object>> error(ErrorCode code, String message, Long retryAfterSeconds) {
-        Map<String, Object> inner = new LinkedHashMap<>();
-        inner.put("code", code.name());
-        inner.put("message", message);
-        if (retryAfterSeconds != null) {
-            inner.put("retryAfterSeconds", retryAfterSeconds);
+        return ResponseEntity.status(code.httpStatus()).body(body(code, message, retryAfterSeconds));
+    }
+
+    /** The flat error shape {"code","message"}; retryAfterSeconds is added for RATE_LIMITED only. */
+    static Map<String, Object> body(ErrorCode code, String message, Long retryAfterSeconds) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", code.name());
+        body.put("message", message);
+        if (code == ErrorCode.RATE_LIMITED && retryAfterSeconds != null) {
+            body.put("retryAfterSeconds", retryAfterSeconds);
         }
-        return ResponseEntity.status(code.httpStatus()).body(Map.of("error", inner));
+        return body;
     }
 }

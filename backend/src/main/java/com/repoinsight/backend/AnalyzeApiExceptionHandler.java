@@ -32,9 +32,8 @@ public class AnalyzeApiExceptionHandler {
     public ResponseEntity<Map<String, Object>> unexpected(Exception e) {
         if (e instanceof ErrorResponse er && er.getStatusCode().is4xxClientError()) {
             // e.g. a missing query parameter or an unsupported content type
-            return ResponseEntity.status(er.getStatusCode()).body(Map.of("error", Map.of(
-                    "code", ErrorCode.BAD_PARAMETER.name(),
-                    "message", "The request is invalid.")));
+            return ResponseEntity.status(er.getStatusCode()).body(
+                    ApiExceptionHandler.body(ErrorCode.BAD_PARAMETER, "The request is invalid.", null));
         }
         log.error("Unhandled error in the /api controllers", e);
         return ApiExceptionHandler.error(ErrorCode.INTERNAL_ERROR, "Something went wrong.", null);
