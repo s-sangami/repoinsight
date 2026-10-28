@@ -3,3 +3,7 @@ repos/
 .env
 __pycache__/
 .gh_cache/
+
+body.json
+*_commits.csv
+django_frontend.json
