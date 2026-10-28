@@ -1,6 +1,15 @@
 {
   "repo": "psf/black",
-  "analyzedAt": "2026-10-27T18:02:19Z",
+  "analyzedAt": "2026-10-28T08:30:54Z",
+  "summary": {
+    "filesScored": 54,
+    "filesReturned": 54,
+    "high": 4,
+    "medium": 9,
+    "low": 41,
+    "unreliable": 24,
+    "averageRisk": 23.2
+  },
   "files": [
     {
       "path": "src/black/__init__.py",

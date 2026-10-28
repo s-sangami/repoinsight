@@ -62,6 +62,7 @@ MEDIUM_RISK = CONFIG["riskLevels"]["medium"]
 MIN_RELIABLE_COMMITS = CONFIG["minCommitsForReliableScore"]
 REASON_THRESHOLD = CONFIG["reasonThreshold"]
 OWNERSHIP_REASON_SHARE = CONFIG["ownershipReasonShare"]
+MAX_FILES_RETURNED = CONFIG["maxFilesReturned"]
 MAX_OWNERS = 5        # owners list: top N people, the rest folded into "Others"
 MAX_COCHANGED = 10    # frontend coChanged: strongest N partners
 OWNERSHIP_FADE_IN = CONFIG["ownershipFadeInCommits"]
@@ -236,8 +237,17 @@ def build_frontend_json(result, repo, details, months):
             window.append(f"{y:04d}-{m:02d}")
             y, m = (y - 1, 12) if m == 1 else (y, m - 1)
         window.reverse()
+    summary = {
+        "filesScored": len(result),
+        "filesReturned": min(len(result), MAX_FILES_RETURNED),
+        "high": sum(level(r["risk"]) == "HIGH" for r in result),
+        "medium": sum(level(r["risk"]) == "MEDIUM" for r in result),
+        "low": sum(level(r["risk"]) == "LOW" for r in result),
+        "unreliable": sum(r["churn"] < MIN_RELIABLE_COMMITS for r in result),
+        "averageRisk": round(sum(r["risk"] for r in result) / len(result), 1) if result else 0.0,
+    }
     files = []
-    for r in result:
+    for r in sorted(result, key=lambda r: (-r["risk"], r["file"]))[:MAX_FILES_RETURNED]:
         d = details[r["file"]]
         per_month = {h["month"]: h["commits"] for h in d["churnHistory"]}
         files.append({
@@ -253,6 +263,7 @@ def build_frontend_json(result, repo, details, months):
     return {
         "repo": repo_name(repo) if repo else None,
         "analyzedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "summary": summary,
         "files": files,
     }
 

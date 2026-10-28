@@ -1,11 +1,21 @@
 {
   "repo": "psf/requests",
-  "analyzedAt": "2026-10-27T09:57:25Z",
+  "analyzedAt": "2026-10-28T08:30:54Z",
+  "summary": {
+    "filesScored": 20,
+    "filesReturned": 20,
+    "high": 3,
+    "medium": 4,
+    "low": 13,
+    "unreliable": 1,
+    "averageRisk": 37.2
+  },
   "files": [
     {
       "path": "src/requests/models.py",
       "riskScore": 80.9,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 735 commits",
         "Changes with 13 other files"
@@ -103,6 +113,7 @@
       "path": "src/requests/sessions.py",
       "riskScore": 76.1,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 347 commits",
         "Changes with 12 other files"
@@ -200,6 +211,7 @@
       "path": "src/requests/utils.py",
       "riskScore": 69.7,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 290 commits",
         "Changes with 15 other files"
@@ -297,6 +309,7 @@
       "path": "src/requests/__init__.py",
       "riskScore": 60.3,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Top owner has 60% of commits"
       ],
@@ -392,6 +405,7 @@
       "path": "src/requests/api.py",
       "riskScore": 53.2,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -486,6 +500,7 @@
       "path": "src/requests/adapters.py",
       "riskScore": 40.7,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -577,6 +592,7 @@
       "path": "src/requests/auth.py",
       "riskScore": 40.0,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -669,6 +685,7 @@
       "path": "setup.py",
       "riskScore": 37.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -755,6 +772,7 @@
       "path": "src/requests/structures.py",
       "riskScore": 36.4,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -849,6 +867,7 @@
       "path": "src/requests/exceptions.py",
       "riskScore": 36.0,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -943,6 +962,7 @@
       "path": "src/requests/compat.py",
       "riskScore": 34.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1037,6 +1057,7 @@
       "path": "src/requests/cookies.py",
       "riskScore": 30.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1129,6 +1150,7 @@
       "path": "src/requests/hooks.py",
       "riskScore": 30.7,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1222,6 +1244,7 @@
       "path": "src/requests/__version__.py",
       "riskScore": 28.7,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [
         "Top owner has 59% of commits"
       ],
@@ -1310,6 +1333,7 @@
       "path": "src/requests/help.py",
       "riskScore": 24.2,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1399,6 +1423,7 @@
       "path": "src/requests/status_codes.py",
       "riskScore": 23.8,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1489,6 +1514,7 @@
       "path": "src/requests/_internal_utils.py",
       "riskScore": 15.6,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [
         "Top owner has 73% of commits"
       ],
@@ -1564,6 +1590,7 @@
       "path": "src/requests/_types.py",
       "riskScore": 9.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 86% of commits",
         "Limited history: 7 commits"
@@ -1634,6 +1661,7 @@
       "path": "src/requests/certs.py",
       "riskScore": 9.6,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1715,6 +1743,7 @@
       "path": "src/requests/packages.py",
       "riskScore": 5.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {

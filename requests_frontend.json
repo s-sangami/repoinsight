@@ -1,6 +1,15 @@
 {
   "repo": "psf/requests",
-  "analyzedAt": "2026-10-27T15:12:23Z",
+  "analyzedAt": "2026-10-28T08:30:54Z",
+  "summary": {
+    "filesScored": 20,
+    "filesReturned": 20,
+    "high": 3,
+    "medium": 4,
+    "low": 13,
+    "unreliable": 1,
+    "averageRisk": 37.2
+  },
   "files": [
     {
       "path": "src/requests/models.py",

@@ -1,6 +1,15 @@
 {
   "repo": "expressjs/express",
-  "analyzedAt": "2026-10-27T15:12:51Z",
+  "analyzedAt": "2026-10-28T08:30:56Z",
+  "summary": {
+    "filesScored": 7,
+    "filesReturned": 7,
+    "high": 5,
+    "medium": 1,
+    "low": 1,
+    "unreliable": 1,
+    "averageRisk": 70.4
+  },
   "files": [
     {
       "path": "lib/request.js",

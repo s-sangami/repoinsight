@@ -16,6 +16,7 @@
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
   "ownershipReasonShare": 0.5,
+  "maxFilesReturned": 200,
   "excluded": {
     "sourceExtensions": [
       ".py",
