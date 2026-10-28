@@ -1,0 +1,22 @@
+package com.repoinsight.backend;
+
+/** Error codes from docs/api-contract.md section 5, plus RATE_LIMITED (not yet in the contract). */
+public enum ErrorCode {
+    BAD_PARAMETER(400),
+    REPO_NOT_FOUND(404),
+    FILE_NOT_FOUND(404),
+    JOB_NOT_FOUND(404),
+    REPO_TOO_LARGE(413),
+    ANALYSIS_TIMEOUT(504),
+    INTERNAL_ERROR(500),
+    /** NOT IN THE CONTRACT YET: GitHub rate limit, 429 with retryAfterSeconds. Announce before merging. */
+    RATE_LIMITED(429);
+
+    private final int httpStatus;
+
+    ErrorCode(int httpStatus) {
+        this.httpStatus = httpStatus;
+    }
+
+    public int httpStatus() { return httpStatus; }
+}

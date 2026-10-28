@@ -1,11 +1,12 @@
 {
   "repo": "psf/black",
-  "analyzedAt": "2026-10-27T09:57:27Z",
+  "analyzedAt": "2026-10-27T18:02:19Z",
   "files": [
     {
       "path": "src/black/__init__.py",
       "riskScore": 79.7,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 579 commits",
         "Changes with 25 other files"
@@ -103,6 +104,7 @@
       "path": "src/black/mode.py",
       "riskScore": 73.7,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 122 commits",
         "Changes with 19 other files"
@@ -200,8 +202,9 @@
       "path": "src/black/linegen.py",
       "riskScore": 72.6,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
-        "High churn: 175 commits",
+        "High churn: 176 commits",
         "Changes with 17 other files"
       ],
       "churnHistory": [
@@ -251,13 +254,13 @@
         },
         {
           "month": "2026-10",
-          "commits": 29
+          "commits": 30
         }
       ],
       "ownership": [
         {
           "author": "Jelle Zijlstra",
-          "percent": 8.6
+          "percent": 8.5
         },
         {
           "author": "cobalt",
@@ -269,7 +272,7 @@
         },
         {
           "author": "Yilei \"Dolee\" Yang",
-          "percent": 6.3
+          "percent": 6.2
         },
         {
           "author": "Shantanu",
@@ -277,7 +280,7 @@
         },
         {
           "author": "Others",
-          "percent": 64.6
+          "percent": 64.8
         }
       ],
       "coChanged": [
@@ -297,6 +300,7 @@
       "path": "src/black/lines.py",
       "riskScore": 71.6,
       "riskLevel": "high",
+      "reliable": true,
       "reasons": [
         "High churn: 96 commits",
         "Changes with 15 other files"
@@ -394,6 +398,7 @@
       "path": "src/black/nodes.py",
       "riskScore": 61.2,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 16 other files"
       ],
@@ -490,6 +495,7 @@
       "path": "src/black/trans.py",
       "riskScore": 59.3,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 13 other files"
       ],
@@ -586,6 +592,7 @@
       "path": "src/black/comments.py",
       "riskScore": 58.0,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 15 other files"
       ],
@@ -682,6 +689,7 @@
       "path": "src/blib2to3/pgen2/tokenize.py",
       "riskScore": 54.1,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 15 other files"
       ],
@@ -778,6 +786,7 @@
       "path": "src/black/files.py",
       "riskScore": 51.0,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 13 other files"
       ],
@@ -874,6 +883,7 @@
       "path": "src/blib2to3/pgen2/driver.py",
       "riskScore": 48.4,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 14 other files"
       ],
@@ -970,6 +980,7 @@
       "path": "src/black/parsing.py",
       "riskScore": 44.7,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1064,6 +1075,7 @@
       "path": "src/blib2to3/pytree.py",
       "riskScore": 43.0,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 13 other files"
       ],
@@ -1160,6 +1172,7 @@
       "path": "src/blib2to3/pgen2/parse.py",
       "riskScore": 40.6,
       "riskLevel": "medium",
+      "reliable": true,
       "reasons": [
         "Changes with 13 other files"
       ],
@@ -1256,6 +1269,7 @@
       "path": "src/black/strings.py",
       "riskScore": 37.4,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1350,6 +1364,7 @@
       "path": "src/black/cache.py",
       "riskScore": 35.0,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1444,6 +1459,7 @@
       "path": "src/blib2to3/pygram.py",
       "riskScore": 34.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1538,6 +1554,7 @@
       "path": "src/blib2to3/pgen2/token.py",
       "riskScore": 34.1,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1632,6 +1649,7 @@
       "path": "src/black/brackets.py",
       "riskScore": 31.8,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1726,6 +1744,7 @@
       "path": "src/blib2to3/pgen2/pgen.py",
       "riskScore": 28.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1819,6 +1838,7 @@
       "path": "src/blib2to3/pgen2/grammar.py",
       "riskScore": 27.7,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1911,6 +1931,7 @@
       "path": "src/blackd/__init__.py",
       "riskScore": 26.2,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -1995,8 +2016,9 @@
     },
     {
       "path": "src/black/handle_ipynb_magics.py",
-      "riskScore": 25.1,
+      "riskScore": 25.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2045,33 +2067,33 @@
         },
         {
           "month": "2026-10",
-          "commits": 1
+          "commits": 2
         }
       ],
       "ownership": [
         {
           "author": "Marco Edward Gorelli",
-          "percent": 24.0
+          "percent": 23.1
         },
         {
           "author": "Jelle Zijlstra",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Richard Si",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Shantanu",
-          "percent": 12.0
+          "percent": 11.5
         },
         {
           "author": "Matej Aleksandrov",
-          "percent": 8.0
+          "percent": 7.7
         },
         {
           "author": "Others",
-          "percent": 32.0
+          "percent": 34.6
         }
       ],
       "coChanged": [
@@ -2085,6 +2107,7 @@
       "path": "src/black/concurrency.py",
       "riskScore": 21.1,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2172,6 +2195,7 @@
       "path": "src/black/output.py",
       "riskScore": 20.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2262,6 +2286,7 @@
       "path": "src/black/ranges.py",
       "riskScore": 20.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2351,6 +2376,7 @@
       "path": "src/blib2to3/pgen2/literals.py",
       "riskScore": 19.9,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2441,6 +2467,7 @@
       "path": "scripts/diff_shades_gha_helper.py",
       "riskScore": 13.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2524,6 +2551,7 @@
       "path": "scripts/release.py",
       "riskScore": 13.3,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2607,6 +2635,7 @@
       "path": "action/main.py",
       "riskScore": 12.4,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2690,6 +2719,7 @@
       "path": "scripts/fuzz.py",
       "riskScore": 12.0,
       "riskLevel": "low",
+      "reliable": true,
       "reasons": [],
       "churnHistory": [
         {
@@ -2773,6 +2803,7 @@
       "path": "src/blackd/middlewares.py",
       "riskScore": 7.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 8 commits"
       ],
@@ -2854,6 +2885,7 @@
       "path": "scripts/make_width_table.py",
       "riskScore": 6.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 9 commits"
       ],
@@ -2939,6 +2971,7 @@
       "path": "src/black/report.py",
       "riskScore": 6.7,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 8 commits"
       ],
@@ -3026,6 +3059,7 @@
       "path": "scripts/generate_schema.py",
       "riskScore": 5.1,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 5 commits"
       ],
@@ -3099,6 +3133,7 @@
       "path": "src/black/const.py",
       "riskScore": 5.1,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 5 commits"
       ],
@@ -3176,6 +3211,7 @@
       "path": "src/black/_width_table.py",
       "riskScore": 4.7,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 50% of commits",
         "Limited history: 4 commits"
@@ -3250,6 +3286,7 @@
       "path": "src/black/debug.py",
       "riskScore": 4.0,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 6 commits"
       ],
@@ -3335,6 +3372,7 @@
       "path": "profiling/mix_big.py",
       "riskScore": 3.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 2 commits"
@@ -3401,6 +3439,7 @@
       "path": "profiling/mix_huge.py",
       "riskScore": 3.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 2 commits"
@@ -3467,6 +3506,7 @@
       "path": "profiling/mix_small.py",
       "riskScore": 3.8,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 2 commits"
@@ -3533,6 +3573,7 @@
       "path": "src/black/numerics.py",
       "riskScore": 3.6,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 5 commits"
       ],
@@ -3614,6 +3655,7 @@
       "path": "src/black/rusty.py",
       "riskScore": 2.7,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 3 commits"
       ],
@@ -3687,6 +3729,7 @@
       "path": "src/blib2to3/__init__.py",
       "riskScore": 2.7,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Limited history: 3 commits"
       ],
@@ -3760,6 +3803,7 @@
       "path": "src/black/schema.py",
       "riskScore": 2.3,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 50% of commits",
         "Limited history: 2 commits"
@@ -3830,6 +3874,7 @@
       "path": "src/blackd/client.py",
       "riskScore": 2.3,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 50% of commits",
         "Limited history: 2 commits"
@@ -3900,6 +3945,7 @@
       "path": "src/blib2to3/pgen2/__init__.py",
       "riskScore": 2.3,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 50% of commits",
         "Limited history: 2 commits"
@@ -3970,6 +4016,7 @@
       "path": "profiling/dict_big.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4036,6 +4083,7 @@
       "path": "profiling/dict_huge.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4102,6 +4150,7 @@
       "path": "profiling/list_big.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4168,6 +4217,7 @@
       "path": "profiling/list_huge.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4234,6 +4284,7 @@
       "path": "scripts/__init__.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4300,6 +4351,7 @@
       "path": "src/black/__main__.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4366,6 +4418,7 @@
       "path": "src/black/resources/__init__.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"
@@ -4432,6 +4485,7 @@
       "path": "src/blackd/__main__.py",
       "riskScore": 1.9,
       "riskLevel": "low",
+      "reliable": false,
       "reasons": [
         "Top owner has 100% of commits",
         "Limited history: 1 commits"

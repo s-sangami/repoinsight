@@ -38,7 +38,7 @@ import numpy as np
 from scipy import stats
 
 from link_bugs import fetch_issues, link
-from risk import W_CHURN, W_COUPLING, W_OWNERSHIP, renames_by_commit, score
+from risk import W_CHURN, W_COUPLING, W_OWNERSHIP, parse_dirs, renames_by_commit, score
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -102,10 +102,10 @@ def bug_counts(bugs_csv, cutoff, max_pr_files=None):
     return issues, dropped
 
 
-def linking(repo_name, repo, labels, since, until):
+def linking(repo_name, repo, labels, since, until, exclude):
     """Cached issues and their links; counts can be taken for any later cutoff."""
     labels = [l.strip() for l in labels.split(",") if l.strip()]
-    iss = fetch_issues(repo_name, labels, {"R: not a bug"}, since, until, ".gh_cache")
+    iss = fetch_issues(repo_name, labels, exclude, since, until, ".gh_cache")
     links, _, _ = link(repo_name, repo, iss, ".gh_cache")
     return iss, links
 
@@ -170,13 +170,27 @@ def partial_spearman(x, y, z):
     return r, 2 * stats.t.sf(abs(t), df)
 
 
+def partial_spearman_multi(x, y, controls):
+    """Spearman of x and y controlling for several variables: correlate the rank residuals
+    after regressing both on the controls' ranks; t-test with n - 2 - k df."""
+    Z = np.column_stack([np.ones(len(x))] + [stats.rankdata(c) for c in controls])
+    res = []
+    for v in (x, y):
+        rv = stats.rankdata(v)
+        res.append(rv - Z @ np.linalg.lstsq(Z, rv, rcond=None)[0])
+    r = stats.pearsonr(*res).statistic
+    df = len(x) - 2 - len(controls)
+    t = r * np.sqrt(df / (1 - r ** 2))
+    return r, 2 * stats.t.sf(abs(t), df), df
+
+
 def fmt_p(p):
     return f"{p:.3f}" if p >= 0.001 else f"{p:.1e}"
 
 
-def prepare(commits_csv, repo, cutoff):
+def prepare(commits_csv, repo, cutoff, exclude_dirs=frozenset()):
     """Validation rows for one cutoff: scored before it, in the tree at it, with size."""
-    scored, *_ = score(commits_csv, repo, cutoff)
+    scored, *_ = score(commits_csv, repo, cutoff, exclude_dirs)
     at_cutoff, cut_commit = files_at_cutoff(repo, cutoff)
     rows = [r for r in scored if r["file"] in at_cutoff]
     left_out = sorted(r["file"] for r in scored if r["file"] not in at_cutoff)
@@ -241,33 +255,41 @@ def main():
     ap.add_argument("--cutoff", default="2024-01-01")
     ap.add_argument("--extra-cutoffs", nargs="*", default=["2024-07-01", "2025-01-01"])
     ap.add_argument("--max-pr-files", type=int, default=5)
-    ap.add_argument("--exclude-prefix", default="profiling/")
+    ap.add_argument("--exclude-prefix", default="profiling/",
+                    help="path prefix dropped from the sensitivity sections (C, G); '' for none")
+    ap.add_argument("--exclude-dirs", default="",
+                    help="top-level folders risk.py leaves out for this run (e.g. testing,bench)")
     ap.add_argument("--repo-name", default="psf/black")
     ap.add_argument("--bugs", nargs=2, action="append", metavar=("CSV", "LABELS"))
     ap.add_argument("--bugs-until", default=date.today().isoformat())
+    ap.add_argument("--exclude-labels", default="R: not a bug",
+                    help="comma-separated labels that drop an issue (as given to link_bugs.py)")
     a = ap.parse_args()
     outcomes = a.bugs or DEFAULT_BUGS
     allp = PREDICTORS + [ACTIVITY]
+    excl = {l.strip() for l in a.exclude_labels.split(",") if l.strip()}
 
-    rows, cut_commit, left_out = prepare(a.commits_csv, a.repo_path, a.cutoff)
+    skip = parse_dirs(a.exclude_dirs)
+    rows, cut_commit, left_out = prepare(a.commits_csv, a.repo_path, a.cutoff, skip)
     n = len(rows)
-    full, *_ = score(a.commits_csv, a.repo_path, None)      # all history, for the activity baseline
+    full, *_ = score(a.commits_csv, a.repo_path, None, skip)      # all history, for the activity baseline
     total = {r["file"]: r["churn"] for r in full}
     for r in rows:
         r["activity"] = total.get(r["file"], 0) - r["churn"]
     in_set = {r["file"] for r in rows}
-    kept = [r for r in rows if not r["file"].startswith(a.exclude_prefix)]
+    kept = [r for r in rows if not (a.exclude_prefix and r["file"].startswith(a.exclude_prefix))]
+    removed = f" (`{a.exclude_prefix}` files removed)" if a.exclude_prefix else ""
     x_risk = np.array([r["risk"] for r in rows], dtype=float)
     x_churn = np.array([r["churn_score"] for r in rows], dtype=float)
     x_coup = np.array([r["coupling_score"] for r in rows], dtype=float)
     x_loc = np.array([r["loc"] for r in rows], dtype=float)
 
-    extra = {c: prepare(a.commits_csv, a.repo_path, c) for c in a.extra_cutoffs}
+    extra = {c: prepare(a.commits_csv, a.repo_path, c, skip) for c in a.extra_cutoffs}
 
     R = []
     for bugs_csv, labels in outcomes:
         issues, dropped = bug_counts(bugs_csv, a.cutoff)
-        iss, links = linking(a.repo_name, a.repo_path, labels, a.cutoff, a.bugs_until)
+        iss, links = linking(a.repo_name, a.repo_path, labels, a.cutoff, a.bugs_until, excl)
         found, linked = link_counts(iss, links, a.cutoff)
         y = y_for(rows, issues)
         res = {"csv": bugs_csv, "labels": labels, "y": y, "found": found, "linked": linked,
@@ -288,6 +310,19 @@ def main():
         res["diff"] = {"churn": paired_diff(x_risk, x_churn, y, rng),
                        "coupling": paired_diff(x_risk, x_coup, y, rng)}
         res["metrics"] = metrics(rows, y, allp)
+        loc_k = np.array([r["loc"] for r in kept], dtype=float)
+        k_of = {name: np.array([r[key] for r in kept], dtype=float) for name, key in PREDICTORS}
+        res["size_cmp"] = {
+            "n": len(kept), "k": int((yk > 0).sum()),
+            "plain": {nm: stats.spearmanr(k_of[nm], yk) for nm in ("risk", "churn", "coupling", "size (LOC)")},
+            "partial": {nm: partial_spearman(k_of[nm], yk, loc_k) for nm in ("risk", "churn", "coupling")},
+            "diff": paired_diff(k_of["risk"], k_of["size (LOC)"], yk, np.random.default_rng(SEED + 2)),
+            "mirror": {
+                "risk": partial_spearman_multi(loc_k, yk, [k_of["risk"]]),
+                "churn + coupling": partial_spearman_multi(loc_k, yk, [k_of["churn"], k_of["coupling"]]),
+            },
+            "auc": {nm: auc(k_of[nm], yk) for nm in ("risk", "size (LOC)")},
+        }
         res["cutoffs"] = {}
         for c, (crow, ccommit, _) in extra.items():
             ci, _ = bug_counts(bugs_csv, c)
@@ -331,8 +366,9 @@ def main():
           f"Controlling for size, ρ = {m['partial'][0]:.2f}. The wide label set gives ρ = "
           f"{by_name(wide['preds'], 'risk')['rho']:.2f}.", "",
           "**Caveats:**", "",
-          f"- **~50% linking** ({m['linked']}/{m['found']} = {100 * m['linked'] / m['found']:.1f}% "
-          f"for `T: bug`): about half of bug issues have no merged PR we could find, so the "
+          f"- **~{100 * m['linked'] / m['found']:.0f}% linking** ({m['linked']}/{m['found']} = "
+          f"{100 * m['linked'] / m['found']:.1f}% for `{m['labels']}`): about "
+          f"{100 - 100 * m['linked'] / m['found']:.0f}% of bug issues have no merged PR we could find, so the "
           "outcome is an undercount and may favour fixes that follow GitHub's linking conventions.",
           f"- **Small sample**: {n} files. Intervals are wide and the files are not independent "
           "(one fix often touches several).",
@@ -341,6 +377,10 @@ def main():
           "cutoff are left out.",
           "- One repository; weights are provisional and were not tuned. The secondary analyses "
           "below are supplementary and do not change the main result.", ""]
+    if skip:
+        md += [f"Scope: this run scored only files outside the top-level folders "
+               f"{', '.join(sorted(skip))} (`--exclude-dirs`, per run; config/weights.json is "
+               f"unchanged).", ""]
     if left_out:
         md += [f"Scored but not in the cutoff tree (left out): {', '.join(left_out)}", ""]
 
@@ -391,17 +431,18 @@ def main():
         md += ["", f"Takeaway: risk ρ = {r2['rho']:.2f} (main {by_name(res['preds'], 'risk')['rho']:.2f}); "
                f"coupling ρ = {c2['rho']:.2f} (main {by_name(res['preds'], 'coupling')['rho']:.2f}).", ""]
 
-    md += [f"### C. Sensitivity: `{a.exclude_prefix}` files removed", "",
-           "Those files are dropped from the evaluation set; scores are not recomputed "
-           "(the 95th-percentile caps stay as in the main run).", ""]
-    for res in R:
-        se = res["sens"]
-        md += [f"**`{res['csv']}`**: {se['n']} files, {se['k']} with a fix, {se['fixes']} fixes", ""] \
-              + table(se["preds"])
-        sz0, sz1 = by_name(res["preds"], "size (LOC)"), by_name(se["preds"], "size (LOC)")
-        md += ["", f"Takeaway: size Pearson r {sz0['r']:.2f} → {sz1['r']:.2f}, size ρ "
-               f"{sz0['rho']:.2f} → {sz1['rho']:.2f}; risk ρ "
-               f"{by_name(res['preds'], 'risk')['rho']:.2f} → {by_name(se['preds'], 'risk')['rho']:.2f}.", ""]
+    if a.exclude_prefix:
+        md += [f"### C. Sensitivity: `{a.exclude_prefix}` files removed", "",
+               "Those files are dropped from the evaluation set; scores are not recomputed "
+               "(the 95th-percentile caps stay as in the main run).", ""]
+        for res in R:
+            se = res["sens"]
+            md += [f"**`{res['csv']}`**: {se['n']} files, {se['k']} with a fix, {se['fixes']} fixes", ""] \
+                  + table(se["preds"])
+            sz0, sz1 = by_name(res["preds"], "size (LOC)"), by_name(se["preds"], "size (LOC)")
+            md += ["", f"Takeaway: size Pearson r {sz0['r']:.2f} → {sz1['r']:.2f}, size ρ "
+                   f"{sz0['rho']:.2f} → {sz1['rho']:.2f}; risk ρ "
+                   f"{by_name(res['preds'], 'risk')['rho']:.2f} → {by_name(se['preds'], 'risk')['rho']:.2f}.", ""]
 
     md += ["### D. Difference tests (paired bootstrap, 95% interval)", "",
            f"Spearman(risk) − Spearman(other), resampling files together ({BOOTSTRAP} draws). "
@@ -413,7 +454,7 @@ def main():
             md.append(f"| `{res['csv']}` | risk − {name} | {d:+.3f} | [{lo:+.3f}, {hi:+.3f}] | "
                       f"{'yes' if lo > 0 or hi < 0 else 'no'} |")
     d0 = m["diff"]
-    md += ["", f"Takeaway (`T: bug`): risk − churn {d0['churn'][0]:+.2f} "
+    md += ["", f"Takeaway (`{m['labels']}`): risk − churn {d0['churn'][0]:+.2f} "
            f"[{d0['churn'][1]:+.2f}, {d0['churn'][2]:+.2f}]; risk − coupling "
            f"{d0['coupling'][0]:+.2f} [{d0['coupling'][1]:+.2f}, {d0['coupling'][2]:+.2f}].", ""]
 
@@ -429,23 +470,63 @@ def main():
         md += [f"| random | 0.50 | {100 * 5 / n:.0f}% | {100 * 10 / n:.0f}% | "
                f"{100 * 15 / n:.0f}% |", ""]
     mr = by_name(m["metrics"], "risk")
-    md += [f"Takeaway (`T: bug`): risk AUC {mr['auc']:.2f}; its top 5 / 10 / 15 hold "
+    md += [f"Takeaway (`{m['labels']}`): risk AUC {mr['auc']:.2f}; its top 5 / 10 / 15 hold "
            f"{100 * mr[5]:.0f}% / {100 * mr[10]:.0f}% / {100 * mr[15]:.0f}% of fixes.", ""]
 
-    md += ["### F. Other cutoffs", "",
-           "Main table again, scored with history before each cutoff and fixes merged on/after "
-           "it. Linking counts come from the cached issue set, filtered by close date.", ""]
+    if a.extra_cutoffs:
+        md += ["### F. Other cutoffs", "",
+               "Main table again, scored with history before each cutoff and fixes merged on/after "
+               "it. Linking counts come from the cached issue set, filtered by close date.", ""]
+        for res in R:
+            md += [f"**`{res['csv']}`**", ""]
+            for c, cr in res["cutoffs"].items():
+                md += [f"Cutoff {c} (`{cr['commit'][:10]}`): {cr['n']} files, {cr['k']} with a fix, "
+                       f"{cr['fixes']} fixes; bug issues {cr['found']}, linked {cr['linked']} "
+                       f"({100 * cr['linked'] / max(cr['found'], 1):.1f}%)", ""] + table(cr["preds"]) + [""]
+                if cr["unmatched"]:
+                    md += [f"Bug paths not in this set: {', '.join(cr['unmatched'])}", ""]
+        rhos = "; ".join(f"{c} ρ = {by_name(cr['preds'], 'risk')['rho']:.2f}"
+                         for c, cr in m["cutoffs"].items())
+        md += [f"Takeaway (`{m['labels']}`): risk ρ = {risk0['rho']:.2f} at {a.cutoff}; {rhos}.", ""]
+
+    md += [f"### G. Size-controlled comparison{removed}", "",
+           ("Size is the one predictor the benchmark data files distort, so this redoes the "
+            "size comparison without them. Evaluation set only; scores are not recomputed. "
+            if a.exclude_prefix else
+            "Size is compared with the risk score and its signals on the full evaluation set. ")
+           + "Partial Spearman controls for lines of code at the cutoff (n − 3 df).", ""]
     for res in R:
-        md += [f"**`{res['csv']}`**", ""]
-        for c, cr in res["cutoffs"].items():
-            md += [f"Cutoff {c} (`{cr['commit'][:10]}`): {cr['n']} files, {cr['k']} with a fix, "
-                   f"{cr['fixes']} fixes; bug issues {cr['found']}, linked {cr['linked']} "
-                   f"({100 * cr['linked'] / max(cr['found'], 1):.1f}%)", ""] + table(cr["preds"]) + [""]
-            if cr["unmatched"]:
-                md += [f"Bug paths not in this set: {', '.join(cr['unmatched'])}", ""]
-    rhos = "; ".join(f"{c} ρ = {by_name(cr['preds'], 'risk')['rho']:.2f}"
-                     for c, cr in m["cutoffs"].items())
-    md += [f"Takeaway (`T: bug`): risk ρ = {risk0['rho']:.2f} at {a.cutoff}; {rhos}.", ""]
+        sc = res["size_cmp"]
+        df = sc["n"] - 3
+        md += [f"**`{res['csv']}`**: {sc['n']} files, {sc['k']} with a fix", "",
+               "| Predictor | Spearman ρ (plain) | Partial ρ controlling for size | p |",
+               "|---|---|---|---|"]
+        for nm, (pr, pp) in sc["partial"].items():
+            md.append(f"| {nm} | {sc['plain'][nm].statistic:.2f} | {pr:.2f} | {fmt_p(pp)} |")
+        md.append(f"| size (LOC) | {sc['plain']['size (LOC)'].statistic:.2f} | n/a | |")
+        d, lo, hi = sc["diff"]
+        md += ["", f"Partial tests use df = {df}. Paired bootstrap, Spearman(risk) − Spearman(size): "
+               f"**{d:+.2f}** (95% interval [{lo:+.2f}, {hi:+.2f}]; "
+               f"{'excludes' if lo > 0 or hi < 0 else 'includes'} 0).", ""]
+    md += ["#### Mirror check: does size add anything once the signals are known?", "",
+           "Spearman of size with bug fixes, controlling for the named predictor(s)"
+           f"{removed}, and AUC for \"file has ≥ 1 bug fix\".", ""]
+    for res in R:
+        sc = res["size_cmp"]
+        md += [f"**`{res['csv']}`**", "", "| Size (LOC) vs bug fixes, controlling for | partial ρ | p | df |",
+               "|---|---|---|---|"]
+        for nm, (pr, pp, df) in sc["mirror"].items():
+            md.append(f"| {nm} | {pr:.2f} | {fmt_p(pp)} | {df} |")
+        md += ["", f"AUC{' without `' + a.exclude_prefix + '`' if a.exclude_prefix else ''}: risk {sc['auc']['risk']:.2f}, "
+               f"size {sc['auc']['size (LOC)']:.2f}.", ""]
+    sc = m["size_cmp"]
+    mir = sc["mirror"]
+    md += [f"Mirror takeaway (`{m['labels']}`): size controlling for risk ρ = {mir['risk'][0]:.2f} "
+           f"(p = {fmt_p(mir['risk'][1])}); controlling for churn + coupling ρ = "
+           f"{mir['churn + coupling'][0]:.2f} (p = {fmt_p(mir['churn + coupling'][1])}).", ""]
+    md += [f"Takeaway (`{m['labels']}`): with size held fixed, risk ρ = {sc['partial']['risk'][0]:.2f}, "
+           f"churn {sc['partial']['churn'][0]:.2f}, coupling {sc['partial']['coupling'][0]:.2f}; "
+           f"risk − size = {sc['diff'][0]:+.2f} [{sc['diff'][1]:+.2f}, {sc['diff'][2]:+.2f}].", ""]
 
     md += ["## Method notes", "",
            "- Signals are the 0..1 values risk.py feeds into the score (capped at the 95th "
