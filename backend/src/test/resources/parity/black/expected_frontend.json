@@ -1,0 +1,4561 @@
+{
+  "repo": "psf/black",
+  "analyzedAt": "2026-10-28T08:33:11Z",
+  "summary": {
+    "filesScored": 54,
+    "filesReturned": 54,
+    "high": 4,
+    "medium": 9,
+    "low": 41,
+    "unreliable": 24,
+    "averageRisk": 23.2
+  },
+  "files": [
+    {
+      "path": "src/black/__init__.py",
+      "riskScore": 79.7,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 579 commits",
+        "Changes with 25 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 4
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 3
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 4
+        },
+        {
+          "month": "2026-10",
+          "commits": 13
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 32.3
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 10.2
+        },
+        {
+          "author": "Zsolt Dollenstein",
+          "percent": 5.9
+        },
+        {
+          "author": "Richard Si",
+          "percent": 4.0
+        },
+        {
+          "author": "Shantanu",
+          "percent": 3.5
+        },
+        {
+          "author": "Others",
+          "percent": 44.2
+        }
+      ],
+      "coChanged": [
+        "src/black/mode.py",
+        "src/black/files.py",
+        "src/blackd/__init__.py",
+        "src/black/linegen.py",
+        "src/black/nodes.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/black/concurrency.py",
+        "src/black/parsing.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/token.py"
+      ]
+    },
+    {
+      "path": "src/black/mode.py",
+      "riskScore": 73.7,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 122 commits",
+        "Changes with 19 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 2
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 5
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 3
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 13
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 12.3
+        },
+        {
+          "author": "Prateek99-s",
+          "percent": 8.2
+        },
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 6.6
+        },
+        {
+          "author": "Richard Si",
+          "percent": 5.7
+        },
+        {
+          "author": "cobalt",
+          "percent": 5.7
+        },
+        {
+          "author": "Others",
+          "percent": 61.5
+        }
+      ],
+      "coChanged": [
+        "src/black/linegen.py",
+        "src/black/lines.py",
+        "src/black/nodes.py",
+        "src/black/trans.py",
+        "src/black/parsing.py",
+        "src/black/strings.py",
+        "src/black/comments.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/black/__init__.py",
+        "src/black/output.py"
+      ]
+    },
+    {
+      "path": "src/black/linegen.py",
+      "riskScore": 72.6,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 176 commits",
+        "Changes with 17 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 7
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 4
+        },
+        {
+          "month": "2026-06",
+          "commits": 5
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 5
+        },
+        {
+          "month": "2026-09",
+          "commits": 10
+        },
+        {
+          "month": "2026-10",
+          "commits": 30
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 8.5
+        },
+        {
+          "author": "cobalt",
+          "percent": 8.0
+        },
+        {
+          "author": "Prateek99-s",
+          "percent": 7.4
+        },
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 6.2
+        },
+        {
+          "author": "Shantanu",
+          "percent": 5.1
+        },
+        {
+          "author": "Others",
+          "percent": 64.8
+        }
+      ],
+      "coChanged": [
+        "src/black/mode.py",
+        "src/black/nodes.py",
+        "src/black/lines.py",
+        "src/black/trans.py",
+        "src/black/comments.py",
+        "src/black/strings.py",
+        "src/black/parsing.py",
+        "src/black/brackets.py",
+        "src/black/cache.py",
+        "src/black/files.py"
+      ]
+    },
+    {
+      "path": "src/black/lines.py",
+      "riskScore": 71.6,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 96 commits",
+        "Changes with 15 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 3
+        },
+        {
+          "month": "2025-12",
+          "commits": 3
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 4
+        },
+        {
+          "month": "2026-07",
+          "commits": 4
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 5
+        },
+        {
+          "month": "2026-10",
+          "commits": 10
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 11.5
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 9.4
+        },
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 9.4
+        },
+        {
+          "author": "cobalt",
+          "percent": 8.3
+        },
+        {
+          "author": "Henri Holopainen",
+          "percent": 4.2
+        },
+        {
+          "author": "Others",
+          "percent": 57.3
+        }
+      ],
+      "coChanged": [
+        "src/black/mode.py",
+        "src/black/nodes.py",
+        "src/black/linegen.py",
+        "src/black/comments.py",
+        "src/black/strings.py",
+        "src/black/brackets.py",
+        "src/black/ranges.py",
+        "src/black/trans.py",
+        "src/blib2to3/pytree.py",
+        "src/black/cache.py"
+      ]
+    },
+    {
+      "path": "src/black/nodes.py",
+      "riskScore": 61.2,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 16 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 3
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 4
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 13.8
+        },
+        {
+          "author": "Shantanu",
+          "percent": 10.8
+        },
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 9.2
+        },
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 6.2
+        },
+        {
+          "author": "Richard Si",
+          "percent": 6.2
+        },
+        {
+          "author": "Others",
+          "percent": 53.8
+        }
+      ],
+      "coChanged": [
+        "src/black/linegen.py",
+        "src/black/lines.py",
+        "src/black/mode.py",
+        "src/black/strings.py",
+        "src/black/brackets.py",
+        "src/black/parsing.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/black/trans.py",
+        "src/black/comments.py",
+        "src/black/output.py"
+      ]
+    },
+    {
+      "path": "src/black/trans.py",
+      "riskScore": 59.3,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 13 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 3
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 3
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 9
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 15.1
+        },
+        {
+          "author": "Bryan Bugyi",
+          "percent": 8.2
+        },
+        {
+          "author": "Richard Si",
+          "percent": 8.2
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 5.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 5.5
+        },
+        {
+          "author": "Others",
+          "percent": 57.5
+        }
+      ],
+      "coChanged": [
+        "src/black/brackets.py",
+        "src/black/parsing.py",
+        "src/black/strings.py",
+        "src/black/linegen.py",
+        "src/black/mode.py",
+        "src/black/comments.py",
+        "src/black/nodes.py",
+        "src/black/cache.py",
+        "src/black/lines.py",
+        "src/black/handle_ipynb_magics.py"
+      ]
+    },
+    {
+      "path": "src/black/comments.py",
+      "riskScore": 58.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 15 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 5
+        },
+        {
+          "month": "2025-12",
+          "commits": 3
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 4
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 3
+        },
+        {
+          "month": "2026-10",
+          "commits": 12
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 9.2
+        },
+        {
+          "author": "cobalt",
+          "percent": 9.2
+        },
+        {
+          "author": "vidigoat",
+          "percent": 7.7
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 6.2
+        },
+        {
+          "author": "sahvx655-wq",
+          "percent": 6.2
+        },
+        {
+          "author": "Others",
+          "percent": 61.5
+        }
+      ],
+      "coChanged": [
+        "src/black/brackets.py",
+        "src/black/ranges.py",
+        "src/black/lines.py",
+        "src/black/strings.py",
+        "src/blib2to3/pytree.py",
+        "src/black/trans.py",
+        "src/black/nodes.py",
+        "src/black/linegen.py",
+        "src/black/output.py",
+        "src/black/cache.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/tokenize.py",
+      "riskScore": 54.1,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 15 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 3
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 18.4
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 16.3
+        },
+        {
+          "author": "Tushar Sadhwani",
+          "percent": 10.2
+        },
+        {
+          "author": "Shantanu",
+          "percent": 8.2
+        },
+        {
+          "author": "GiGaGon",
+          "percent": 6.1
+        },
+        {
+          "author": "Others",
+          "percent": 40.8
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/black/strings.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pytree.py",
+        "src/black/nodes.py"
+      ]
+    },
+    {
+      "path": "src/black/files.py",
+      "riskScore": 51.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 13 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 2
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 3
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 23.4
+        },
+        {
+          "author": "Richard Si",
+          "percent": 8.5
+        },
+        {
+          "author": "cobalt",
+          "percent": 6.4
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 4.3
+        },
+        {
+          "author": "Jitesh Gulati",
+          "percent": 4.3
+        },
+        {
+          "author": "Others",
+          "percent": 53.2
+        }
+      ],
+      "coChanged": [
+        "src/black/output.py",
+        "src/black/handle_ipynb_magics.py",
+        "src/black/brackets.py",
+        "src/black/parsing.py",
+        "src/black/cache.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/black/nodes.py",
+        "src/black/comments.py",
+        "src/black/lines.py",
+        "src/black/trans.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/driver.py",
+      "riskScore": 48.4,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 14 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 2
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 26.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 8.8
+        },
+        {
+          "author": "Tushar Sadhwani",
+          "percent": 8.8
+        },
+        {
+          "author": "Benjamin Woodruff",
+          "percent": 5.9
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 5.9
+        },
+        {
+          "author": "Others",
+          "percent": 44.1
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pytree.py",
+        "src/black/strings.py",
+        "src/black/nodes.py"
+      ]
+    },
+    {
+      "path": "src/black/parsing.py",
+      "riskScore": 44.7,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 17.1
+        },
+        {
+          "author": "Shantanu",
+          "percent": 14.6
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 7.3
+        },
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 4.9
+        },
+        {
+          "author": "Tushar Sadhwani",
+          "percent": 4.9
+        },
+        {
+          "author": "Others",
+          "percent": 51.2
+        }
+      ],
+      "coChanged": [
+        "src/black/brackets.py",
+        "src/black/cache.py",
+        "src/black/trans.py",
+        "src/black/nodes.py",
+        "src/black/strings.py",
+        "src/black/files.py",
+        "src/black/concurrency.py",
+        "src/black/mode.py",
+        "src/black/comments.py",
+        "src/black/linegen.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pytree.py",
+      "riskScore": 43.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 13 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 14.7
+        },
+        {
+          "author": "sahvx655-wq",
+          "percent": 11.8
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 11.8
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 5.9
+        },
+        {
+          "author": "Richard Si",
+          "percent": 5.9
+        },
+        {
+          "author": "Others",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/black/ranges.py",
+        "src/black/comments.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/parse.py",
+      "riskScore": 40.6,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 13 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 20.8
+        },
+        {
+          "author": "Shantanu",
+          "percent": 16.7
+        },
+        {
+          "author": "GiGaGon",
+          "percent": 8.3
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 8.3
+        },
+        {
+          "author": "cobalt",
+          "percent": 8.3
+        },
+        {
+          "author": "Others",
+          "percent": 37.5
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pytree.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/black/files.py",
+        "src/black/lines.py"
+      ]
+    },
+    {
+      "path": "src/black/strings.py",
+      "riskScore": 37.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 2
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 4
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 12.9
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 9.7
+        },
+        {
+          "author": "sahvx655-wq",
+          "percent": 9.7
+        },
+        {
+          "author": "GiGaGon",
+          "percent": 6.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 6.5
+        },
+        {
+          "author": "Others",
+          "percent": 54.8
+        }
+      ],
+      "coChanged": [
+        "src/black/brackets.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/black/nodes.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/black/trans.py",
+        "src/black/parsing.py",
+        "src/black/comments.py",
+        "src/black/lines.py",
+        "src/black/linegen.py",
+        "src/black/mode.py"
+      ]
+    },
+    {
+      "path": "src/black/cache.py",
+      "riskScore": 35.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 20.0
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 10.0
+        },
+        {
+          "author": "Anupya Pamidimukkala",
+          "percent": 5.0
+        },
+        {
+          "author": "Arnav Panicker",
+          "percent": 5.0
+        },
+        {
+          "author": "Bernát Gábor",
+          "percent": 5.0
+        },
+        {
+          "author": "Others",
+          "percent": 55.0
+        }
+      ],
+      "coChanged": [
+        "src/black/brackets.py",
+        "src/black/concurrency.py",
+        "src/black/parsing.py",
+        "src/black/files.py",
+        "src/black/trans.py",
+        "src/black/comments.py",
+        "src/black/nodes.py",
+        "src/black/lines.py",
+        "src/black/linegen.py",
+        "src/black/mode.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pygram.py",
+      "riskScore": 34.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 21.7
+        },
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 13.0
+        },
+        {
+          "author": "Shantanu",
+          "percent": 13.0
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 8.7
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 8.7
+        },
+        {
+          "author": "Others",
+          "percent": 34.8
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/blib2to3/pytree.py",
+        "src/black/nodes.py",
+        "src/black/mode.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/token.py",
+      "riskScore": 34.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 2
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 22.2
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 11.1
+        },
+        {
+          "author": "Richard Si",
+          "percent": 11.1
+        },
+        {
+          "author": "Tushar Sadhwani",
+          "percent": 11.1
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 11.1
+        },
+        {
+          "author": "Others",
+          "percent": 33.3
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pytree.py",
+        "src/black/nodes.py",
+        "src/black/mode.py"
+      ]
+    },
+    {
+      "path": "src/black/brackets.py",
+      "riskScore": 31.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Yilei \"Dolee\" Yang",
+          "percent": 18.8
+        },
+        {
+          "author": "Richard Si",
+          "percent": 12.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 12.5
+        },
+        {
+          "author": "sahvx655-wq",
+          "percent": 12.5
+        },
+        {
+          "author": "Anupya Pamidimukkala",
+          "percent": 6.2
+        },
+        {
+          "author": "Others",
+          "percent": 37.5
+        }
+      ],
+      "coChanged": [
+        "src/black/cache.py",
+        "src/black/strings.py",
+        "src/black/parsing.py",
+        "src/black/comments.py",
+        "src/black/trans.py",
+        "src/black/nodes.py",
+        "src/black/files.py",
+        "src/black/lines.py",
+        "src/black/linegen.py",
+        "src/black/mode.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/pgen.py",
+      "riskScore": 28.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 16.7
+        },
+        {
+          "author": "Bryan Bugyi",
+          "percent": 11.1
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 11.1
+        },
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 5.6
+        },
+        {
+          "author": "Cooper Lees",
+          "percent": 5.6
+        },
+        {
+          "author": "Others",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/literals.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pytree.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/grammar.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/blib2to3/pygram.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/grammar.py",
+      "riskScore": 27.7,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 25.0
+        },
+        {
+          "author": "Batuhan Taskaya",
+          "percent": 12.5
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 12.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 12.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.2
+        },
+        {
+          "author": "Others",
+          "percent": 31.2
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pygram.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pgen2/tokenize.py",
+        "src/blib2to3/pytree.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/blackd/__init__.py",
+      "riskScore": 26.2,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 2
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Zsolt Dollenstein",
+          "percent": 13.6
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 11.4
+        },
+        {
+          "author": "Shantanu",
+          "percent": 9.1
+        },
+        {
+          "author": "Cooper Lees",
+          "percent": 6.8
+        },
+        {
+          "author": "KotlinIsland",
+          "percent": 4.5
+        },
+        {
+          "author": "Others",
+          "percent": 54.5
+        }
+      ],
+      "coChanged": [
+        "src/black/mode.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/black/handle_ipynb_magics.py",
+      "riskScore": 25.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Marco Edward Gorelli",
+          "percent": 23.1
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 11.5
+        },
+        {
+          "author": "Richard Si",
+          "percent": 11.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 11.5
+        },
+        {
+          "author": "Matej Aleksandrov",
+          "percent": 7.7
+        },
+        {
+          "author": "Others",
+          "percent": 34.6
+        }
+      ],
+      "coChanged": [
+        "src/black/files.py",
+        "src/black/trans.py",
+        "src/black/mode.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/black/concurrency.py",
+      "riskScore": 21.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 5
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 15.4
+        },
+        {
+          "author": "Shantanu",
+          "percent": 15.4
+        },
+        {
+          "author": "Hugo van Kemenade",
+          "percent": 7.7
+        },
+        {
+          "author": "Prateek99-s",
+          "percent": 7.7
+        },
+        {
+          "author": "Alex Waygood",
+          "percent": 3.8
+        },
+        {
+          "author": "Others",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": [
+        "src/black/cache.py",
+        "src/black/parsing.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/black/ranges.py",
+      "riskScore": 20.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "GiGaGon",
+          "percent": 10.5
+        },
+        {
+          "author": "Shantanu",
+          "percent": 10.5
+        },
+        {
+          "author": "XU",
+          "percent": 10.5
+        },
+        {
+          "author": "Abhay J Nayak",
+          "percent": 5.3
+        },
+        {
+          "author": "Anupya Pamidimukkala",
+          "percent": 5.3
+        },
+        {
+          "author": "Others",
+          "percent": 57.9
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pytree.py",
+        "src/black/comments.py",
+        "src/black/lines.py",
+        "src/black/linegen.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/black/output.py",
+      "riskScore": 20.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 27.3
+        },
+        {
+          "author": "Hugo van Kemenade",
+          "percent": 9.1
+        },
+        {
+          "author": "Marco Edward Gorelli",
+          "percent": 9.1
+        },
+        {
+          "author": "Shantanu",
+          "percent": 9.1
+        },
+        {
+          "author": "WANG Yuheng",
+          "percent": 9.1
+        },
+        {
+          "author": "Others",
+          "percent": 36.4
+        }
+      ],
+      "coChanged": [
+        "src/black/files.py",
+        "src/black/comments.py",
+        "src/black/nodes.py",
+        "src/black/mode.py",
+        "src/black/linegen.py",
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "src/blib2to3/pgen2/literals.py",
+      "riskScore": 19.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 30.0
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 20.0
+        },
+        {
+          "author": "Andrey",
+          "percent": 10.0
+        },
+        {
+          "author": "Cooper Lees",
+          "percent": 10.0
+        },
+        {
+          "author": "GiGaGon",
+          "percent": 10.0
+        },
+        {
+          "author": "Others",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": [
+        "src/blib2to3/pgen2/pgen.py",
+        "src/blib2to3/pgen2/token.py",
+        "src/blib2to3/pgen2/parse.py",
+        "src/blib2to3/pytree.py",
+        "src/blib2to3/pgen2/driver.py",
+        "src/blib2to3/pgen2/tokenize.py"
+      ]
+    },
+    {
+      "path": "scripts/diff_shades_gha_helper.py",
+      "riskScore": 13.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "cobalt",
+          "percent": 35.7
+        },
+        {
+          "author": "Richard Si",
+          "percent": 28.6
+        },
+        {
+          "author": "Alex Waygood",
+          "percent": 7.1
+        },
+        {
+          "author": "Charles Patel",
+          "percent": 7.1
+        },
+        {
+          "author": "Prateek99-s",
+          "percent": 7.1
+        },
+        {
+          "author": "Others",
+          "percent": 14.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "scripts/release.py",
+      "riskScore": 13.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        }
+      ],
+      "ownership": [
+        {
+          "author": "cobalt",
+          "percent": 35.7
+        },
+        {
+          "author": "GiGaGon",
+          "percent": 21.4
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 14.3
+        },
+        {
+          "author": "Cooper Lees",
+          "percent": 7.1
+        },
+        {
+          "author": "Hunter Hogan",
+          "percent": 7.1
+        },
+        {
+          "author": "Others",
+          "percent": 14.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "action/main.py",
+      "riskScore": 12.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 2
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 15.8
+        },
+        {
+          "author": "Richard Si",
+          "percent": 10.5
+        },
+        {
+          "author": "jack1142",
+          "percent": 10.5
+        },
+        {
+          "author": "Antonio Ossa-Guerra",
+          "percent": 5.3
+        },
+        {
+          "author": "Christian Proud",
+          "percent": 5.3
+        },
+        {
+          "author": "Others",
+          "percent": 52.6
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "scripts/fuzz.py",
+      "riskScore": 12.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "cobalt",
+          "percent": 16.7
+        },
+        {
+          "author": "James Addison",
+          "percent": 11.1
+        },
+        {
+          "author": "Richard Si",
+          "percent": 11.1
+        },
+        {
+          "author": "Shantanu",
+          "percent": 11.1
+        },
+        {
+          "author": "Zac Hatfield-Dodds",
+          "percent": 11.1
+        },
+        {
+          "author": "Others",
+          "percent": 38.9
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/blackd/middlewares.py",
+      "riskScore": 7.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 8 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 37.5
+        },
+        {
+          "author": "Richard Si",
+          "percent": 25.0
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 12.5
+        },
+        {
+          "author": "Matej Aleksandrov",
+          "percent": 12.5
+        },
+        {
+          "author": "Zsolt Dollenstein",
+          "percent": 12.5
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "scripts/make_width_table.py",
+      "riskScore": 6.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 9 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Matej Aleksandrov",
+          "percent": 22.2
+        },
+        {
+          "author": "Shantanu",
+          "percent": 22.2
+        },
+        {
+          "author": "Alex Waygood",
+          "percent": 11.1
+        },
+        {
+          "author": "Charles Patel",
+          "percent": 11.1
+        },
+        {
+          "author": "Daniël van Noord",
+          "percent": 11.1
+        },
+        {
+          "author": "Others",
+          "percent": 22.2
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/report.py",
+      "riskScore": 6.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 8 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Daniël van Noord",
+          "percent": 12.5
+        },
+        {
+          "author": "Marco Edward Gorelli",
+          "percent": 12.5
+        },
+        {
+          "author": "Prateek99-s",
+          "percent": 12.5
+        },
+        {
+          "author": "Richard Si",
+          "percent": 12.5
+        },
+        {
+          "author": "VanSHOE",
+          "percent": 12.5
+        },
+        {
+          "author": "Others",
+          "percent": 37.5
+        }
+      ],
+      "coChanged": [
+        "src/black/__init__.py"
+      ]
+    },
+    {
+      "path": "scripts/generate_schema.py",
+      "riskScore": 5.1,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "GiGaGon",
+          "percent": 40.0
+        },
+        {
+          "author": "Henry Schreiner",
+          "percent": 40.0
+        },
+        {
+          "author": "Matej Aleksandrov",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/const.py",
+      "riskScore": 5.1,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ray Bell",
+          "percent": 40.0
+        },
+        {
+          "author": "Jelle Zijlstra",
+          "percent": 20.0
+        },
+        {
+          "author": "Marco Edward Gorelli",
+          "percent": 20.0
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/_width_table.py",
+      "riskScore": 4.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 4 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Shantanu",
+          "percent": 50.0
+        },
+        {
+          "author": "Hong Minhee (洪 民憙)",
+          "percent": 25.0
+        },
+        {
+          "author": "cobalt",
+          "percent": 25.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/debug.py",
+      "riskScore": 4.0,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Hugo van Kemenade",
+          "percent": 16.7
+        },
+        {
+          "author": "John Litborn",
+          "percent": 16.7
+        },
+        {
+          "author": "Matej Aleksandrov",
+          "percent": 16.7
+        },
+        {
+          "author": "Richard Si",
+          "percent": 16.7
+        },
+        {
+          "author": "Shantanu",
+          "percent": 16.7
+        },
+        {
+          "author": "Others",
+          "percent": 16.7
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/mix_big.py",
+      "riskScore": 3.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/mix_huge.py",
+      "riskScore": 3.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/mix_small.py",
+      "riskScore": 3.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/numerics.py",
+      "riskScore": 3.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Daniël van Noord",
+          "percent": 20.0
+        },
+        {
+          "author": "Richard Si",
+          "percent": 20.0
+        },
+        {
+          "author": "cobalt",
+          "percent": 20.0
+        },
+        {
+          "author": "exag",
+          "percent": 20.0
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/rusty.py",
+      "riskScore": 2.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 3 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Daniël van Noord",
+          "percent": 33.3
+        },
+        {
+          "author": "Richard Si",
+          "percent": 33.3
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 33.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/blib2to3/__init__.py",
+      "riskScore": 2.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 3 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Cooper Lees",
+          "percent": 33.3
+        },
+        {
+          "author": "Michael J. Sullivan",
+          "percent": 33.3
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 33.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/schema.py",
+      "riskScore": 2.3,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Henry Schreiner",
+          "percent": 50.0
+        },
+        {
+          "author": "Shantanu",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/blackd/client.py",
+      "riskScore": 2.3,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 1
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Hugo van Kemenade",
+          "percent": 50.0
+        },
+        {
+          "author": "Samuel Gaist",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/blib2to3/pgen2/__init__.py",
+      "riskScore": 2.3,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Cooper Lees",
+          "percent": 50.0
+        },
+        {
+          "author": "Łukasz Langa",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/dict_big.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/dict_huge.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/list_big.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "profiling/list_huge.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Łukasz Langa",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "scripts/__init__.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Marco Edward Gorelli",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/__main__.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/black/resources/__init__.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Henry Schreiner",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/blackd/__main__.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Richard Si",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    }
+  ]
+}

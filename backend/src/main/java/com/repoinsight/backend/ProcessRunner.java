@@ -27,7 +27,7 @@ public class ProcessRunner {
 
     public Result run(List<String> command, Path workingDir, Path logBase, Duration timeout)
             throws IOException, InterruptedException, TimeoutException {
-        Path out = logBase.resolveSibling(logBase.getFileName() + ".out");
+        Path out = outputFile(logBase);
         Path err = logBase.resolveSibling(logBase.getFileName() + ".err");
 
         ProcessBuilder pb = new ProcessBuilder(command)
@@ -52,6 +52,11 @@ public class ProcessRunner {
             throw e;
         }
         return new Result(process.exitValue(), head(out, MAX_STDOUT_BYTES), tail(err, STDERR_TAIL_BYTES));
+    }
+
+    /** The file that receives the complete stdout of a run with this logBase ({@link Result#stdout()} is cut short). */
+    public static Path outputFile(Path logBase) {
+        return logBase.resolveSibling(logBase.getFileName() + ".out");
     }
 
     private static void kill(Process process) throws InterruptedException {
