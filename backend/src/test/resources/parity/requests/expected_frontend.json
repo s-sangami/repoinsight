@@ -1,0 +1,1827 @@
+{
+  "repo": "psf/requests",
+  "analyzedAt": "2026-10-28T08:33:10Z",
+  "summary": {
+    "filesScored": 20,
+    "filesReturned": 20,
+    "high": 3,
+    "medium": 4,
+    "low": 13,
+    "unreliable": 1,
+    "averageRisk": 37.2
+  },
+  "files": [
+    {
+      "path": "src/requests/models.py",
+      "riskScore": 80.9,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 735 commits",
+        "Changes with 13 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 5
+        },
+        {
+          "month": "2026-06",
+          "commits": 5
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 36.2
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 6.3
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 5.6
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 3.7
+        },
+        {
+          "author": "Jérémy Bethmont",
+          "percent": 2.0
+        },
+        {
+          "author": "Others",
+          "percent": 46.3
+        }
+      ],
+      "coChanged": [
+        "src/requests/sessions.py",
+        "src/requests/utils.py",
+        "src/requests/api.py",
+        "src/requests/compat.py",
+        "src/requests/exceptions.py",
+        "src/requests/auth.py",
+        "src/requests/adapters.py",
+        "src/requests/structures.py",
+        "src/requests/__init__.py",
+        "src/requests/cookies.py"
+      ]
+    },
+    {
+      "path": "src/requests/sessions.py",
+      "riskScore": 76.1,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 347 commits",
+        "Changes with 12 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 5
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 28.0
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 13.8
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 6.9
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 6.3
+        },
+        {
+          "author": "daftshady",
+          "percent": 2.9
+        },
+        {
+          "author": "Others",
+          "percent": 42.1
+        }
+      ],
+      "coChanged": [
+        "src/requests/api.py",
+        "src/requests/models.py",
+        "src/requests/utils.py",
+        "src/requests/adapters.py",
+        "src/requests/cookies.py",
+        "src/requests/auth.py",
+        "src/requests/structures.py",
+        "src/requests/compat.py",
+        "src/requests/exceptions.py",
+        "src/requests/hooks.py"
+      ]
+    },
+    {
+      "path": "src/requests/utils.py",
+      "riskScore": 69.7,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 290 commits",
+        "Changes with 15 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 21.0
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 12.1
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 7.6
+        },
+        {
+          "author": "Mike Waldner",
+          "percent": 3.1
+        },
+        {
+          "author": "Shivaram Lingamneni",
+          "percent": 2.8
+        },
+        {
+          "author": "Others",
+          "percent": 53.4
+        }
+      ],
+      "coChanged": [
+        "src/requests/compat.py",
+        "src/requests/sessions.py",
+        "src/requests/models.py",
+        "src/requests/structures.py",
+        "src/requests/adapters.py",
+        "src/requests/auth.py",
+        "src/requests/cookies.py",
+        "src/requests/exceptions.py",
+        "src/requests/api.py",
+        "src/requests/hooks.py"
+      ]
+    },
+    {
+      "path": "src/requests/__init__.py",
+      "riskScore": 60.3,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 60% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 59.6
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 9.6
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 6.9
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 5.9
+        },
+        {
+          "author": "aless10",
+          "percent": 2.7
+        },
+        {
+          "author": "Others",
+          "percent": 15.4
+        }
+      ],
+      "coChanged": [
+        "setup.py",
+        "src/requests/compat.py",
+        "src/requests/exceptions.py",
+        "src/requests/help.py",
+        "src/requests/__version__.py",
+        "src/requests/api.py",
+        "src/requests/utils.py",
+        "src/requests/sessions.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/api.py",
+      "riskScore": 53.2,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 45.5
+        },
+        {
+          "author": "Johannes",
+          "percent": 2.8
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 2.8
+        },
+        {
+          "author": "Luca De Vitis",
+          "percent": 2.1
+        },
+        {
+          "author": "Matthieu Moy",
+          "percent": 2.1
+        },
+        {
+          "author": "Others",
+          "percent": 44.8
+        }
+      ],
+      "coChanged": [
+        "src/requests/sessions.py",
+        "src/requests/models.py",
+        "src/requests/exceptions.py",
+        "src/requests/structures.py",
+        "src/requests/hooks.py",
+        "src/requests/status_codes.py",
+        "src/requests/adapters.py",
+        "src/requests/utils.py",
+        "src/requests/__init__.py",
+        "src/requests/cookies.py"
+      ]
+    },
+    {
+      "path": "src/requests/adapters.py",
+      "riskScore": 40.7,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 16.5
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 15.9
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 10.6
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 10.0
+        },
+        {
+          "author": "Jason Grout",
+          "percent": 4.1
+        },
+        {
+          "author": "Others",
+          "percent": 42.9
+        }
+      ],
+      "coChanged": [
+        "src/requests/sessions.py",
+        "src/requests/utils.py",
+        "src/requests/exceptions.py",
+        "src/requests/auth.py",
+        "src/requests/api.py",
+        "src/requests/help.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/auth.py",
+      "riskScore": 40.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 24.4
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 7.3
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 6.5
+        },
+        {
+          "author": "Idan Gazit",
+          "percent": 5.7
+        },
+        {
+          "author": "ayanamist",
+          "percent": 4.1
+        },
+        {
+          "author": "Others",
+          "percent": 52.0
+        }
+      ],
+      "coChanged": [
+        "src/requests/hooks.py",
+        "src/requests/compat.py",
+        "src/requests/utils.py",
+        "src/requests/sessions.py",
+        "src/requests/adapters.py",
+        "src/requests/structures.py",
+        "src/requests/cookies.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "setup.py",
+      "riskScore": 37.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 43.0
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 12.8
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 11.0
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 4.7
+        },
+        {
+          "author": "Thomas Grainger",
+          "percent": 2.3
+        },
+        {
+          "author": "Others",
+          "percent": 26.2
+        }
+      ],
+      "coChanged": [
+        "src/requests/__init__.py",
+        "src/requests/__version__.py"
+      ]
+    },
+    {
+      "path": "src/requests/structures.py",
+      "riskScore": 36.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 27.9
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 14.0
+        },
+        {
+          "author": "Avi Das",
+          "percent": 7.0
+        },
+        {
+          "author": "Gulácsi Tamás",
+          "percent": 4.7
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 4.7
+        },
+        {
+          "author": "Others",
+          "percent": 41.9
+        }
+      ],
+      "coChanged": [
+        "src/requests/status_codes.py",
+        "src/requests/hooks.py",
+        "src/requests/exceptions.py",
+        "src/requests/compat.py",
+        "src/requests/utils.py",
+        "src/requests/cookies.py",
+        "src/requests/api.py",
+        "src/requests/sessions.py",
+        "src/requests/auth.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/exceptions.py",
+      "riskScore": 36.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 21.8
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 18.2
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 7.3
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 7.3
+        },
+        {
+          "author": "Kevin Burke",
+          "percent": 5.5
+        },
+        {
+          "author": "Others",
+          "percent": 40.0
+        }
+      ],
+      "coChanged": [
+        "src/requests/structures.py",
+        "src/requests/hooks.py",
+        "src/requests/compat.py",
+        "src/requests/status_codes.py",
+        "src/requests/api.py",
+        "src/requests/adapters.py",
+        "src/requests/utils.py",
+        "src/requests/__init__.py",
+        "src/requests/models.py",
+        "src/requests/sessions.py"
+      ]
+    },
+    {
+      "path": "src/requests/compat.py",
+      "riskScore": 34.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 20.8
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 20.8
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 8.3
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 4.2
+        },
+        {
+          "author": "Joren Hammudoglu",
+          "percent": 4.2
+        },
+        {
+          "author": "Others",
+          "percent": 41.7
+        }
+      ],
+      "coChanged": [
+        "src/requests/help.py",
+        "src/requests/structures.py",
+        "src/requests/hooks.py",
+        "src/requests/utils.py",
+        "src/requests/exceptions.py",
+        "src/requests/cookies.py",
+        "src/requests/auth.py",
+        "src/requests/__init__.py",
+        "src/requests/models.py",
+        "src/requests/sessions.py"
+      ]
+    },
+    {
+      "path": "src/requests/cookies.py",
+      "riskScore": 30.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ian Cordasco",
+          "percent": 9.6
+        },
+        {
+          "author": "daftshady",
+          "percent": 9.6
+        },
+        {
+          "author": "Josh Imhoff",
+          "percent": 7.2
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 7.2
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 4.8
+        },
+        {
+          "author": "Others",
+          "percent": 61.4
+        }
+      ],
+      "coChanged": [
+        "src/requests/hooks.py",
+        "src/requests/compat.py",
+        "src/requests/structures.py",
+        "src/requests/sessions.py",
+        "src/requests/utils.py",
+        "src/requests/auth.py",
+        "src/requests/api.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/hooks.py",
+      "riskScore": 30.7,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 23.1
+        },
+        {
+          "author": "Kenneth Reitz",
+          "percent": 19.2
+        },
+        {
+          "author": "Douglas Morrison",
+          "percent": 7.7
+        },
+        {
+          "author": "Michael Komitee",
+          "percent": 7.7
+        },
+        {
+          "author": "ueg1990",
+          "percent": 7.7
+        },
+        {
+          "author": "Others",
+          "percent": 34.6
+        }
+      ],
+      "coChanged": [
+        "src/requests/structures.py",
+        "src/requests/compat.py",
+        "src/requests/exceptions.py",
+        "src/requests/cookies.py",
+        "src/requests/auth.py",
+        "src/requests/api.py",
+        "src/requests/sessions.py",
+        "src/requests/utils.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/__version__.py",
+      "riskScore": 28.7,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 59% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 2
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 4
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 58.9
+        },
+        {
+          "author": "Kenneth Reitz",
+          "percent": 26.8
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 8.9
+        },
+        {
+          "author": "Ian Cordasco",
+          "percent": 1.8
+        },
+        {
+          "author": "Sorin Sbarnea",
+          "percent": 1.8
+        },
+        {
+          "author": "Others",
+          "percent": 1.8
+        }
+      ],
+      "coChanged": [
+        "setup.py",
+        "src/requests/__init__.py"
+      ]
+    },
+    {
+      "path": "src/requests/help.py",
+      "riskScore": 24.2,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 36.8
+        },
+        {
+          "author": "Kenneth Reitz",
+          "percent": 26.3
+        },
+        {
+          "author": "Joren Hammudoglu",
+          "percent": 10.5
+        },
+        {
+          "author": "Alex Chan",
+          "percent": 5.3
+        },
+        {
+          "author": "Ash Berlin-Taylor",
+          "percent": 5.3
+        },
+        {
+          "author": "Others",
+          "percent": 15.8
+        }
+      ],
+      "coChanged": [
+        "src/requests/compat.py",
+        "src/requests/__init__.py",
+        "src/requests/adapters.py",
+        "src/requests/utils.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/status_codes.py",
+      "riskScore": 23.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Kenneth Reitz",
+          "percent": 19.4
+        },
+        {
+          "author": "Nate Prewitt",
+          "percent": 11.1
+        },
+        {
+          "author": "Marcos Dione",
+          "percent": 8.3
+        },
+        {
+          "author": "Eric L Frederich",
+          "percent": 5.6
+        },
+        {
+          "author": "Michael Van Veen",
+          "percent": 5.6
+        },
+        {
+          "author": "Others",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": [
+        "src/requests/structures.py",
+        "src/requests/exceptions.py",
+        "src/requests/api.py",
+        "src/requests/utils.py",
+        "src/requests/sessions.py",
+        "src/requests/models.py"
+      ]
+    },
+    {
+      "path": "src/requests/_internal_utils.py",
+      "riskScore": 15.6,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 73% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 72.7
+        },
+        {
+          "author": "Brian Bamsch",
+          "percent": 18.2
+        },
+        {
+          "author": "Seth Michael Larson",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": [
+        "src/requests/utils.py"
+      ]
+    },
+    {
+      "path": "src/requests/_types.py",
+      "riskScore": 9.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 86% of commits",
+        "Limited history: 7 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 6
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 85.7
+        },
+        {
+          "author": "Sebastian Meyer",
+          "percent": 14.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/requests/certs.py",
+      "riskScore": 9.6,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 36.4
+        },
+        {
+          "author": "Kenneth Reitz",
+          "percent": 27.3
+        },
+        {
+          "author": "Shivaram Lingamneni",
+          "percent": 18.2
+        },
+        {
+          "author": "Cory Benfield",
+          "percent": 9.1
+        },
+        {
+          "author": "oczkers",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": [
+        "src/requests/utils.py"
+      ]
+    },
+    {
+      "path": "src/requests/packages.py",
+      "riskScore": 5.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-10",
+          "commits": 0
+        },
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Nate Prewitt",
+          "percent": 25.0
+        },
+        {
+          "author": "mayank",
+          "percent": 25.0
+        },
+        {
+          "author": "Kenneth Reitz",
+          "percent": 16.7
+        },
+        {
+          "author": "Ash Berlin-Taylor",
+          "percent": 8.3
+        },
+        {
+          "author": "Markus Unterwaditzer",
+          "percent": 8.3
+        },
+        {
+          "author": "Others",
+          "percent": 16.7
+        }
+      ],
+      "coChanged": []
+    }
+  ]
+}

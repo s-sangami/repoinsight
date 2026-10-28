@@ -24,5 +24,11 @@ public record AnalysisProperties(
         @DefaultValue("20") int queueCapacity,
         @DefaultValue("1h") Duration jobTtl,
         @DefaultValue("52428800") long maxResultBytes,
-        @DefaultValue("12") int months
-) {}
+        @DefaultValue("12") int months,
+        @DefaultValue("python") Scorer scorer,
+        @DefaultValue("../config/weights.json") String weightsConfig
+) {
+
+    /** Which implementation scores a repo: the risk.py job, or the Java port of it. */
+    public enum Scorer { PYTHON, JAVA }
+}

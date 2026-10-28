@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "repo": null,
+    "historyUntil": null,
+    "lastCommitUsed": "2026-10-28T10:06:35Z",
+    "commitsUsed": 8,
+    "filesScored": 6,
+    "configVersion": "weights-v0.1",
+    "generatedAt": "2026-10-28T10:06:36Z"
+  },
+  "files": [
+    {
+      "path": "src/naïve.py",
+      "risk": 82.0,
+      "level": "HIGH",
+      "churn": 8,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.4,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 8 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 8 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 8,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 8
+        }
+      ]
+    },
+    {
+      "path": "src/Z.py",
+      "risk": 79.0,
+      "level": "HIGH",
+      "churn": 6,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.3,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 6,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ]
+    },
+    {
+      "path": "src/a.py",
+      "risk": 79.0,
+      "level": "HIGH",
+      "churn": 6,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.3,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 6,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ]
+    },
+    {
+      "path": "src/é.py",
+      "risk": 79.0,
+      "level": "HIGH",
+      "churn": 6,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.3,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 6,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ]
+    },
+    {
+      "path": "src/ｚ.py",
+      "risk": 79.0,
+      "level": "HIGH",
+      "churn": 6,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.3,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 6,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ]
+    },
+    {
+      "path": "src/😀.py",
+      "risk": 79.0,
+      "level": "HIGH",
+      "churn": 6,
+      "partners": 5,
+      "topOwner": {
+        "name": "T",
+        "share": 1.0
+      },
+      "signals": {
+        "churn": 1.0,
+        "ownership": 0.3,
+        "coupling": 1.0
+      },
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "owners": [
+        {
+          "name": "T",
+          "commits": 6,
+          "percent": 100.0
+        }
+      ],
+      "churnHistory": [
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ]
+    }
+  ]
+}
