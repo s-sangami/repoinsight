@@ -69,7 +69,7 @@ Request body (POST) and response body (GET and POST):
 
 | Field | Type | Rule |
 |---|---|---|
-| `highThreshold` | integer 0-100 | Default 65 |
+| `highThreshold` | integer 0-100 | Default 65. Must be greater than 40 |
 | `mutedFiles` | list of strings | Exact paths only (no glob patterns in v1). Default `[]` |
 | `updatedAt` | ISO 8601 | Response only |
 
@@ -79,12 +79,13 @@ Errors:
 
 | HTTP | `code` | When |
 |---|---|---|
+| 400 | `BAD_PARAMETER` | `highThreshold` is 40 or below; message: "highThreshold must be greater than 40" |
 | 404 | `SETTINGS_NOT_FOUND` | No saved settings; the response returns the defaults |
 | 500 | `SETTINGS_SAVE_FAILED` | The settings could not be saved |
 
 The existing flat error codes in `api-contract.md` section 5 also apply.
 
-Auth: a GitHub OAuth token passed as a Bearer token in the `Authorization` header, plus the `permissions.admin` check (section 7).
+Auth: the httpOnly cookie set after the GitHub OAuth callback, plus the `permissions.admin` check (section 7). The frontend does not send a token in a header.
 
 ## 5. Screens (for Yuva)
 
@@ -110,18 +111,25 @@ Environment variables:
 |---|---|
 | `GITHUB_CLIENT_ID` | OAuth client ID of the GitHub App |
 | `GITHUB_CLIENT_SECRET` | OAuth client secret (server side only, never sent to the browser) |
-| `GITHUB_OAUTH_CALLBACK_URL` | Registered callback, e.g. `https://<host>/auth/github/callback` |
+| `GITHUB_OAUTH_CALLBACK_URL` | Registered callback; set to `https://{your-domain}/auth/github/callback` |
 
 Flow:
 
-1. **Login.** The UI sends the user to `GET /auth/github/login`. The backend generates a random `state`, stores it in the session, and redirects to `https://github.com/login/oauth/authorize?client_id=…&redirect_uri=…&state=…`.
+1. **Login.** The UI sends the user to `GET /auth/github/login`. The backend generates a random `state` that encodes the repo ID, stores it in the session, and redirects to `https://github.com/login/oauth/authorize?client_id=…&redirect_uri=…&state=…`.
 2. **Callback.** GitHub redirects to `GITHUB_OAUTH_CALLBACK_URL` with `code` and `state`. The backend rejects the request if `state` does not match the session.
 3. **Token exchange.** The backend POSTs `code`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` to `https://github.com/login/oauth/access_token` and receives the user access token.
 4. **`permissions.admin` check.** For the repo whose settings were requested, call `GET /repos/{owner}/{repo}` with the user token and require `permissions.admin == true`. Otherwise respond 403.
 5. **Installation ID check.** Confirm the app is installed on that repo for this user: call `GET /user/installations/{installation_id}/repositories` (or list the user's installations) and require the repo to be in the result. Otherwise respond 403.
-6. On success, the backend opens the settings session for that repo.
+6. On success, the backend opens the settings session for that repo: it sets an httpOnly cookie and redirects to `/settings/{repoId}`.
 
 The user token is used only for steps 4-5 and is not stored beyond the session.
+
+Error codes (flat error shape, `api-contract.md` section 5):
+
+| HTTP | `code` | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | Not signed in |
+| 403 | `FORBIDDEN` | Not an admin |
 
 ## 8. Install webhook handler
 
@@ -131,6 +139,8 @@ On `installation` with `action: created`:
 
 - For each repository in the payload's `repositories` list, queue one scoring job (the same job as `POST /api/analyze`, see `api-contract.md` 4.1; behaviour on oversized repos is in section 6).
 - Respond `202` immediately; scoring runs asynchronously and writes to the result store (section 1).
+
+On `installation` with `action: deleted`: cancel any queued jobs for that installation and log the deletion. Stored results are not deleted.
 
 ## 9. Deployment
 
@@ -142,6 +152,6 @@ The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AW
 
 - MEDIUM threshold adjustability (post-launch).
 - Glob pattern support for `mutedFiles` (post-launch).
-- AWS region (TBC from Vasuki).
+- ap-south-1 (Mumbai), Vasuki owns the account.
 - Whether the landing page is on GitHub Pages or a custom domain.
-- "Fallback to Java scorer on cache" (section 1) is read as "on a cache miss". Confirm.
+- Confirmed: cache miss triggers re-score.
