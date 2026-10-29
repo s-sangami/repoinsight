@@ -144,7 +144,7 @@ On `installation` with `action: deleted`: cancel any queued jobs for that instal
 
 ## 9. Deployment
 
-The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AWS** (region to be confirmed). This replaces the earlier Railway plan.
+The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AWS** (ap-south-1 (Mumbai)). This replaces the earlier Railway plan.
 
 ---
 

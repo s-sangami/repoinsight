@@ -415,8 +415,7 @@ A failed job (4.1) carries the same object as its `error` field.
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit` or path |
-| 400 | `INVALID_REPO_URL` | The `repoUrl` of `POST /api/analyze` is not a valid GitHub repository URL |
+| 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit`, path, or a `repoUrl` of `POST /api/analyze` that is not a valid GitHub repository URL |
 | 401 | `UNAUTHORIZED` | Not signed in |
 | 403 | `FORBIDDEN` | Not an admin |
 | 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist |
