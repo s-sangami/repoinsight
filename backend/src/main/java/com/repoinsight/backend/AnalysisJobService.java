@@ -78,6 +78,15 @@ public class AnalysisJobService {
         return job;
     }
 
+    /** Runs a task on the job executor, e.g. webhook work. Throws if the queue is full. */
+    public void submitTask(Runnable task) {
+        try {
+            executor.execute(task);
+        } catch (RejectedExecutionException e) {
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Too many tasks are queued. Try again later.");
+        }
+    }
+
     public AnalysisJob get(String jobId) {
         evictExpired();
         AnalysisJob job = jobs.get(jobId);

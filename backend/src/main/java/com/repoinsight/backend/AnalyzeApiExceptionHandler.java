@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Bad-request and catch-all errors, limited to the /api controllers so the issue, commit,
  * file and PR endpoints keep their current error bodies.
  */
-@RestControllerAdvice(assignableTypes = {AnalyzeController.class, OnboardingController.class})
+@RestControllerAdvice(assignableTypes = {AnalyzeController.class, OnboardingController.class, GithubWebhookController.class})
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class AnalyzeApiExceptionHandler {
 
