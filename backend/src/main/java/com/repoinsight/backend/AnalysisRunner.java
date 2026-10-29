@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -48,12 +49,8 @@ public class AnalysisRunner {
         RepoUrl repo = job.repo();
         Instant deadline = Instant.now().plus(props.jobTimeout());
 
-        Path reposDir = Path.of(props.reposDir()).toAbsolutePath().normalize();
         Path jobDir = Path.of(props.workDir()).toAbsolutePath().normalize().resolve(job.id());
-        Path cloneDir = reposDir.resolve(repo.owner()).resolve(repo.name()).normalize();
-        if (!cloneDir.startsWith(reposDir)) {
-            throw new AnalysisException(ErrorCode.BAD_PARAMETER, "Invalid repository.");
-        }
+        Path cloneDir = cloneDir(repo);
         boolean java = props.scorer() == AnalysisProperties.Scorer.JAVA;
         Path riskScript = java ? null : script(props.riskScript(), "analysis.risk-script");
         Path extractScript = java ? null : script(props.extractScript(), "analysis.extract-script");
@@ -65,7 +62,7 @@ public class AnalysisRunner {
                 throw timeout();
             }
             try {
-                prepareClone(repo, cloneDir, jobDir, deadline);
+                prepareClone(repo, cloneDir, jobDir, deadline, false);
                 checkCommitCount(repo, cloneDir, jobDir, deadline);
                 return java
                         ? analyzeInJava(repo, cloneDir, jobDir, deadline)
@@ -81,12 +78,80 @@ public class AnalysisRunner {
         }
     }
 
-    private void prepareClone(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline)
+    /** What {@link #withFreshClone} hands to its action: the real HEAD of the just-fetched clone and its history. */
+    public record FreshClone(String headSha, GitHistorySource history) {}
+
+    @FunctionalInterface
+    public interface CloneAction<T> {
+        T apply(FreshClone clone) throws IOException, InterruptedException;
+    }
+
+    /**
+     * Brings the cached clone up to date, checks the commit limit and runs the action on it under the
+     * repo lock and the job timeout. Unlike {@link #run}, a failed fetch or reset fails the call: a
+     * stale clone would be stored under a SHA that is no longer the head.
+     */
+    public <T> T withFreshClone(RepoUrl repo, CloneAction<T> action) throws InterruptedException {
+        Instant deadline = Instant.now().plus(props.jobTimeout());
+        Path jobDir = Path.of(props.workDir()).toAbsolutePath().normalize().resolve(UUID.randomUUID().toString());
+        Path cloneDir = cloneDir(repo);
+
+        ReentrantLock lock = repoLocks.computeIfAbsent(repo.lockKey(), k -> new ReentrantLock());
+        try {
+            Files.createDirectories(jobDir);
+            if (!lock.tryLock(remaining(deadline).toMillis(), TimeUnit.MILLISECONDS)) {
+                throw timeout();
+            }
+            try {
+                prepareClone(repo, cloneDir, jobDir, deadline, true);
+                checkCommitCount(repo, cloneDir, jobDir, deadline);
+                T result = action.apply(new FreshClone(headSha(repo, cloneDir, jobDir, deadline),
+                        historySource(repo, cloneDir, jobDir, deadline)));
+                remaining(deadline); // throws the timeout error if the action ran past the deadline
+                return result;
+            } finally {
+                lock.unlock();
+            }
+        } catch (AnalysisException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            log.error("Analysis I/O error for {}: {}", repo.key(), e.toString());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Analysis failed unexpectedly.");
+        } finally {
+            deleteQuietly(jobDir);
+        }
+    }
+
+    private Path cloneDir(RepoUrl repo) {
+        Path reposDir = Path.of(props.reposDir()).toAbsolutePath().normalize();
+        Path cloneDir = reposDir.resolve(repo.owner()).resolve(repo.name()).normalize();
+        if (!cloneDir.startsWith(reposDir)) {
+            throw new AnalysisException(ErrorCode.BAD_PARAMETER, "Invalid repository.");
+        }
+        return cloneDir;
+    }
+
+    private String headSha(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline) throws InterruptedException {
+        ProcessRunner.Result head = exec(List.of(props.gitPath(), "rev-parse", "HEAD"),
+                cloneDir, jobDir, "headsha", deadline);
+        String sha = head.stdout().trim();
+        if (head.exitCode() != 0 || !sha.matches("[0-9a-f]{40}([0-9a-f]{24})?")) {
+            log.warn("Could not read HEAD for {} (exit {}): {}", repo.key(), head.exitCode(), head.stderrTail());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Could not read the repository history.");
+        }
+        return sha;
+    }
+
+    private void prepareClone(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline, boolean strict)
             throws IOException, InterruptedException {
         if (Files.isDirectory(cloneDir.resolve(".git"))) {
             ProcessRunner.Result fetch = exec(List.of(props.gitPath(), "fetch", "--prune", "origin"),
                     cloneDir, jobDir, "fetch", deadline);
             if (fetch.exitCode() != 0) {
+                if (strict) {
+                    log.warn("git fetch failed for {} (exit {}): {}", repo.key(), fetch.exitCode(), fetch.stderrTail());
+                    throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Fetching the repository failed.");
+                }
                 log.warn("git fetch failed for {} (exit {}); using the cached clone as is: {}",
                         repo.key(), fetch.exitCode(), fetch.stderrTail());
                 return;
@@ -95,6 +160,10 @@ public class AnalysisRunner {
             ProcessRunner.Result reset = exec(List.of(props.gitPath(), "reset", "--hard", "@{upstream}"),
                     cloneDir, jobDir, "reset", deadline);
             if (reset.exitCode() != 0) {
+                if (strict) {
+                    log.warn("git reset failed for {} (exit {}): {}", repo.key(), reset.exitCode(), reset.stderrTail());
+                    throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Updating the cached repository failed.");
+                }
                 log.warn("git reset failed for {} (exit {}); using the cached clone as is: {}",
                         repo.key(), reset.exitCode(), reset.stderrTail());
             }
@@ -182,17 +251,7 @@ public class AnalysisRunner {
     /** analysis.scorer=java: read the history with git and score it in-process instead of running risk.py. */
     private JsonNode analyzeInJava(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline)
             throws InterruptedException {
-        GitCliHistorySource source = new GitCliHistorySource((args, label) -> {
-            List<String> command = new ArrayList<>();
-            command.add(props.gitPath());
-            command.addAll(args);
-            ProcessRunner.Result result = exec(command, cloneDir, jobDir, label, deadline);
-            if (result.exitCode() != 0) {
-                log.warn("git {} failed for {} (exit {}): {}", label, repo.key(), result.exitCode(), result.stderrTail());
-                throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Reading the commit history failed.");
-            }
-            return ProcessRunner.outputFile(jobDir.resolve(label));
-        });
+        GitHistorySource source = historySource(repo, cloneDir, jobDir, deadline);
         JsonNode result;
         try {
             result = javaScorer.score(repo, source);
@@ -209,6 +268,20 @@ public class AnalysisRunner {
             throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "The analysis result is too large.");
         }
         return result;
+    }
+
+    private GitHistorySource historySource(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline) {
+        return new GitCliHistorySource((args, label) -> {
+            List<String> command = new ArrayList<>();
+            command.add(props.gitPath());
+            command.addAll(args);
+            ProcessRunner.Result result = exec(command, cloneDir, jobDir, label, deadline);
+            if (result.exitCode() != 0) {
+                log.warn("git {} failed for {} (exit {}): {}", label, repo.key(), result.exitCode(), result.stderrTail());
+                throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Reading the commit history failed.");
+            }
+            return ProcessRunner.outputFile(jobDir.resolve(label));
+        });
     }
 
     private ProcessRunner.Result exec(List<String> command, Path cwd, Path jobDir, String label, Instant deadline)

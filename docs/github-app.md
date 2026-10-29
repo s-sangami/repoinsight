@@ -6,24 +6,25 @@ Status: v0.1 draft. Builds on `api-contract.md` (response shapes, job states, er
 
 ## 1. Result store (PostgreSQL)
 
-Scoring results are cached so a repo is only re-scored when its HEAD moves.
+Scoring results are cached so a repo is only re-scored when its HEAD moves or the scoring config changes.
 
 ```sql
-CREATE TABLE scoring_result (
-  repo        text        NOT NULL,   -- owner/name, e.g. 'pallets/flask'
-  commit_sha  text        NOT NULL,   -- HEAD commit SHA the result was computed at
-  scored_at   timestamptz NOT NULL DEFAULT now(),
-  result_json jsonb       NOT NULL,   -- the frontend response (api-contract.md section 4)
-  PRIMARY KEY (repo, commit_sha)
+CREATE TABLE scored_results (
+  id             bigserial   PRIMARY KEY,
+  repo           text        NOT NULL,   -- owner/name, lower case, e.g. 'pallets/flask'
+  commit_sha     text        NOT NULL,   -- HEAD commit SHA the result was computed at
+  config_version text        NOT NULL,   -- "version" from config/weights.json
+  scored_at      timestamptz NOT NULL,
+  result_json    jsonb       NOT NULL,   -- the frontend response (api-contract.md section 4)
+  UNIQUE (repo, commit_sha, config_version)
 );
 ```
 
-Lookup is by `repo` + current HEAD SHA:
+`ScoredResultService`:
 
-1. Resolve the repo's HEAD SHA from GitHub.
-2. `SELECT result_json FROM scoring_result WHERE repo = $1 AND commit_sha = $2`.
-3. **Hit:** return `result_json` as the job's `result`.
-4. **Miss:** fall back to the Java scorer, store its output under the same key, then return it.
+- `findForHead(repo, sha, configVersion)`: a plain lookup on the unique key.
+- `save(repo, sha, configVersion, result)`: inserts the row and, in the same transaction, deletes the repo's rows beyond the newest 3 by `scored_at`. Retention counts rows across config versions, so a save can evict a result stored under the current config version. Saving an existing key changes nothing.
+- `scoreIfMissing(repo)`: runs `git fetch` on the cached clone (a failed fetch fails the call), reads the clone's real HEAD, and returns the stored result for it under the current config version. On a miss it runs the Java scorer and stores the result. The returned `commitSha` is the SHA that was scored. The 500 MB, 50,000-commit and 10-minute limits apply.
 
 `result_json` is stored exactly as returned to the UI, so a cache hit and a fresh score are indistinguishable to the client.
 
