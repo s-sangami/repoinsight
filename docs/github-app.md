@@ -1,0 +1,147 @@
+# RepoInsight GitHub App
+
+Status: v0.1 draft. Builds on `api-contract.md` (response shapes, job states, error codes) and `scoring-method.md` (how a score is computed).
+
+---
+
+## 1. Result store (PostgreSQL)
+
+Scoring results are cached so a repo is only re-scored when its HEAD moves.
+
+```sql
+CREATE TABLE scoring_result (
+  repo        text        NOT NULL,   -- owner/name, e.g. 'pallets/flask'
+  commit_sha  text        NOT NULL,   -- HEAD commit SHA the result was computed at
+  scored_at   timestamptz NOT NULL DEFAULT now(),
+  result_json jsonb       NOT NULL,   -- the frontend response (api-contract.md section 4)
+  PRIMARY KEY (repo, commit_sha)
+);
+```
+
+Lookup is by `repo` + current HEAD SHA:
+
+1. Resolve the repo's HEAD SHA from GitHub.
+2. `SELECT result_json FROM scoring_result WHERE repo = $1 AND commit_sha = $2`.
+3. **Hit:** return `result_json` as the job's `result`.
+4. **Miss:** fall back to the Java scorer, store its output under the same key, then return it.
+
+`result_json` is stored exactly as returned to the UI, so a cache hit and a fresh score are indistinguishable to the client.
+
+## 2. App permissions and webhooks
+
+Repository permissions:
+
+| Permission | Access |
+|---|---|
+| Pull requests | Read and write |
+| Contents | Read |
+| Metadata | Read |
+| Checks | Write |
+
+Webhook events subscribed:
+
+| Event | Actions |
+|---|---|
+| `pull_request` | `opened`, `synchronize`, `reopened` |
+| `installation` | `created`, `deleted` |
+
+## 3. PR comment and check run
+
+For each PR event, the App posts a comment and a check run built from the job result for the PR's touched files. Files listed in the repo's `mutedFiles` (section 4) are excluded from both.
+
+**Comment.** A Markdown table with columns `file`, `score`, `level`, `top owner`, one row per touched scored file. Below the table:
+
+- **Missing co-change partners:** files that usually change with a touched file but are not in this PR, taken from the `coChanged` field of the job result.
+- **Suggested reviewers:** the top owner of each HIGH file, deduplicated.
+
+**Check run.** Title: "RepoInsight risk check".
+
+| Condition | Conclusion |
+|---|---|
+| No scored file in the PR is HIGH | `success` (green) |
+| Any scored file in the PR is HIGH | `failure` (red) |
+
+## 4. Settings endpoint
+
+`GET /api/settings/{repoId}` and `POST /api/settings/{repoId}`.
+
+Request body (POST) and response body (GET and POST):
+
+| Field | Type | Rule |
+|---|---|---|
+| `highThreshold` | integer 0-100 | Default 65 |
+| `mutedFiles` | list of strings | Exact paths only (no glob patterns in v1). Default `[]` |
+| `updatedAt` | ISO 8601 | Response only |
+
+MEDIUM is fixed at 40 and is not adjustable in v1.
+
+Errors:
+
+| HTTP | `code` | When |
+|---|---|---|
+| 404 | `SETTINGS_NOT_FOUND` | No saved settings; the response returns the defaults |
+| 500 | `SETTINGS_SAVE_FAILED` | The settings could not be saved |
+
+The existing flat error codes in `api-contract.md` section 5 also apply.
+
+Auth: a GitHub OAuth token passed as a Bearer token in the `Authorization` header, plus the `permissions.admin` check (section 7).
+
+## 5. Screens (for Yuva)
+
+Five screens:
+
+1. **Landing page** (GitHub Pages): description, one dashboard screenshot, and an Install button linking to the GitHub App install URL.
+2. **Post-install confirmation:** lists the repos the App can see, with an Open settings button per repo.
+3. **Repo settings page:** risk overview, `highThreshold` slider, `mutedFiles` list, Save and Reset buttons, and a link to the dashboard. The risk overview reads the existing job result `summary` block (`filesScored`, `high`, `medium`, `low`, `unreliable`, `averageRisk`).
+4. **Not-signed-in screen.**
+5. **Not-an-admin screen.**
+
+## 6. Analyse on install
+
+On `installation.created`, for each repo in the installation, queue a scoring job (same as `POST /api/analyze`). If a repo exceeds the size or commit limits, log it and carry on; do not fail the installation.
+
+## 7. Settings authentication (GitHub OAuth)
+
+Only a repo admin who has installed the app may open that repo's settings.
+
+Environment variables:
+
+| Variable | Meaning |
+|---|---|
+| `GITHUB_CLIENT_ID` | OAuth client ID of the GitHub App |
+| `GITHUB_CLIENT_SECRET` | OAuth client secret (server side only, never sent to the browser) |
+| `GITHUB_OAUTH_CALLBACK_URL` | Registered callback, e.g. `https://<host>/auth/github/callback` |
+
+Flow:
+
+1. **Login.** The UI sends the user to `GET /auth/github/login`. The backend generates a random `state`, stores it in the session, and redirects to `https://github.com/login/oauth/authorize?client_id=…&redirect_uri=…&state=…`.
+2. **Callback.** GitHub redirects to `GITHUB_OAUTH_CALLBACK_URL` with `code` and `state`. The backend rejects the request if `state` does not match the session.
+3. **Token exchange.** The backend POSTs `code`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` to `https://github.com/login/oauth/access_token` and receives the user access token.
+4. **`permissions.admin` check.** For the repo whose settings were requested, call `GET /repos/{owner}/{repo}` with the user token and require `permissions.admin == true`. Otherwise respond 403.
+5. **Installation ID check.** Confirm the app is installed on that repo for this user: call `GET /user/installations/{installation_id}/repositories` (or list the user's installations) and require the repo to be in the result. Otherwise respond 403.
+6. On success, the backend opens the settings session for that repo.
+
+The user token is used only for steps 4-5 and is not stored beyond the session.
+
+## 8. Install webhook handler
+
+`POST /webhooks/github` receives GitHub App events. The handler verifies the `X-Hub-Signature-256` header against the webhook secret before doing anything.
+
+On `installation` with `action: created`:
+
+- For each repository in the payload's `repositories` list, queue one scoring job (the same job as `POST /api/analyze`, see `api-contract.md` 4.1; behaviour on oversized repos is in section 6).
+- Respond `202` immediately; scoring runs asynchronously and writes to the result store (section 1).
+
+## 9. Deployment
+
+The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AWS** (region to be confirmed). This replaces the earlier Railway plan.
+
+---
+
+## Open items
+
+- MEDIUM threshold adjustability (post-launch).
+- Glob pattern support for `mutedFiles` (post-launch).
+- AWS region (TBC from Vasuki).
+- Whether the landing page is on GitHub Pages or a custom domain.
+- "Fallback to Java scorer on cache" (section 1) is read as "on a cache miss". Confirm.
