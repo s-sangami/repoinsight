@@ -426,6 +426,8 @@ A failed job (4.1) carries the same object as its `error` field.
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
+413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`.
+
 ---
 
 ## 6. Who checks what
@@ -439,8 +441,7 @@ A failed job (4.1) carries the same object as its `error` field.
 1. Are the risk-level thresholds (65 / 40) acceptable as a starting point?
 2. Is `minCommitsForReliableScore = 10` sensible?
 3. Should owners be identified by name only, or name plus a stable ID (merging duplicate author names/emails)?
-4. Does the chatbot need its own endpoint here, or is that a separate contract?
-5. Do validation results (correlation, hit rate) need an endpoint, or are they report-only?
+4. Do validation results (correlation, hit rate) need an endpoint, or are they report-only?
 
 ## 8. Known limitation
 

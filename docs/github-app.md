@@ -28,6 +28,10 @@ CREATE TABLE scored_results (
 
 `result_json` is stored exactly as returned to the UI, so a cache hit and a fresh score are indistinguishable to the client.
 
+The PR review logic reads the full scored set from the DB, not the 200-file capped frontend JSON. The 200-file cap is for the UI only.
+
+If the base branch HEAD has moved since the stored result, the backend re-scores on the cached clone and stores the new result before posting the comment. No stale data is ever served.
+
 ## 2. App permissions and webhooks
 
 Repository permissions:
@@ -48,19 +52,42 @@ Webhook events subscribed:
 
 ## 3. PR comment and check run
 
-For each PR event, the App posts a comment and a check run built from the job result for the PR's touched files. Files listed in the repo's `mutedFiles` (section 4) are excluded from both.
+For each PR event, the App posts a comment and a check run.
 
-**Comment.** A Markdown table with columns `file`, `score`, `level`, `top owner`, one row per touched scored file. Below the table:
+**Comment.** The comment shows a Markdown table of all changed files that are scored, up to 20 rows. If more than 20, add "and N more files not shown". Columns: `file`, `score`, `level`, `top owner`. Changed files not in the scored set get a row with the path, dashes for score and level, and "not in scored set". Below the table:
 
-- **Missing co-change partners:** files that usually change with a touched file but are not in this PR, taken from the `coChanged` field of the job result.
-- **Suggested reviewers:** the top owner of each HIGH file, deduplicated.
+- **Missing co-change partners:** up to 5 per file, then "and N more".
+- **Suggested reviewers:** up to 3, then "and N more".
 
-**Check run.** Title: "RepoInsight risk check".
+Muted files (`mutedFiles`, section 4) are excluded from the table and from the check colour.
+
+**Check run.** Title: "RepoInsight risk check". The check is red if any changed non-muted file is HIGH. Unscored files do not affect the check colour.
 
 | Condition | Conclusion |
 |---|---|
-| No scored file in the PR is HIGH | `success` (green) |
-| Any scored file in the PR is HIGH | `failure` (red) |
+| No changed non-muted file is HIGH | `success` (green) |
+| Any changed non-muted file is HIGH | `failure` (red) |
+
+### pr_review input and output
+
+**Input:**
+
+- List of changed file paths (from the webhook payload via the GitHub API).
+- Full scored set from the DB for the base HEAD (not the capped frontend JSON).
+- Repo settings (`highThreshold`, `mutedFiles`).
+
+**Output:** an array with one object per changed file:
+
+| Field | Meaning |
+|---|---|
+| `path` | Changed file path |
+| `riskScore` | Score, or null if not in the scored set |
+| `riskLevel` | Level, or null if not in the scored set |
+| `topOwner` | Object with `name` and `percent` |
+| `missingPartners` | List of co-change partners not in the PR |
+| `isMuted` | Boolean |
+
+Plus a top-level `suggestedReviewers` list: the top owner of each HIGH non-muted changed file, deduplicated, with the PR author excluded and bots excluded (name ending in `[bot]` or `bot`). If the PR author is the sole owner, show the second owner or say "No reviewer suggestion (author is top owner)".
 
 ## 4. Settings endpoint
 
@@ -70,7 +97,7 @@ Request body (POST) and response body (GET and POST):
 
 | Field | Type | Rule |
 |---|---|---|
-| `highThreshold` | integer 0-100 | Default 65. Must be greater than 40 |
+| `highThreshold` | integer 41-100 | Default 65. Range is 41-100 (must be greater than 40) |
 | `mutedFiles` | list of strings | Exact paths only (no glob patterns in v1). Default `[]` |
 | `updatedAt` | ISO 8601 | Response only |
 
@@ -98,6 +125,8 @@ Five screens:
 4. **Not-signed-in screen.**
 5. **Not-an-admin screen.**
 
+The landing page is hosted on GitHub Pages at s-sangami.github.io/repoinsight. The privacy policy is a `privacy.md` on the same site (one paragraph: stores repo names, file paths and risk scores; no data sold; uninstall removes all data). The support URL is the GitHub Issues link on the repo.
+
 ## 6. Analyse on install
 
 On `installation.created`, for each repo in the installation, queue a scoring job (same as `POST /api/analyze`). If a repo exceeds the size or commit limits, log it and carry on; do not fail the installation.
@@ -123,6 +152,8 @@ Flow:
 5. **Installation ID check.** Confirm the app is installed on that repo for this user: call `GET /user/installations/{installation_id}/repositories` (or list the user's installations) and require the repo to be in the result. Otherwise respond 403.
 6. On success, the backend opens the settings session for that repo: it sets an httpOnly cookie and redirects to `/settings/{repoId}`.
 
+OAuth scope: `repo`. `GITHUB_CLIENT_SECRET` is the secret env var name.
+
 The user token is used only for steps 4-5 and is not stored beyond the session.
 
 Error codes (flat error shape, `api-contract.md` section 5):
@@ -136,6 +167,8 @@ Error codes (flat error shape, `api-contract.md` section 5):
 
 `POST /webhooks/github` receives GitHub App events. The handler verifies the `X-Hub-Signature-256` header against the webhook secret before doing anything.
 
+Before AWS exists, use ngrok (`ngrok http 8080`) for the webhook URL. The URL changes each ngrok session on the free tier, so update it in the App settings each time.
+
 On `installation` with `action: created`:
 
 - For each repository in the payload's `repositories` list, queue one scoring job (the same job as `POST /api/analyze`, see `api-contract.md` 4.1; behaviour on oversized repos is in section 6).
@@ -146,6 +179,16 @@ On `installation` with `action: deleted`: cancel any queued jobs for that instal
 ## 9. Deployment
 
 The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AWS** (ap-south-1 (Mumbai)). This replaces the earlier Railway plan.
+
+## 10. App registration checklist
+
+- GitHub App name: RepoInsight
+- Owner: s-sangami
+- Permissions: pull requests read/write, contents read, metadata read, checks write
+- Webhook events: `pull_request` (opened, synchronize, reopened), `installation` (created, deleted)
+- Webhook URL: ngrok URL for dev, AWS URL for production
+- Webhook secret: `GITHUB_WEBHOOK_SECRET` env var
+- Private key: generate in GitHub App settings, store directly in AWS Secrets Manager as `GITHUB_APP_PRIVATE_KEY`; never commit to the repo or paste in chat
 
 ---
 
