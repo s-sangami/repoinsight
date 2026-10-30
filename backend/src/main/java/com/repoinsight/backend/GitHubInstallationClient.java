@@ -38,6 +38,9 @@ public class GitHubInstallationClient {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record IssueComment(long id, String body, CommentUser user) {}
 
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record CompareResult(String status) {}
+
     private final GitHubAppAuth auth;
     private final RestClient client;
 
@@ -101,6 +104,18 @@ public class GitHubInstallationClient {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * How {@code head} relates to {@code base}: GitHub's compare status ("ahead", "behind",
+     * "identical" or "diverged"). "behind" means {@code head} is older than {@code base}.
+     */
+    public String compareStatus(long installationId, RepoUrl repo, String base, String head) {
+        CompareResult result = call(installationId, token -> client.get()
+                .uri("/repos/{o}/{r}/compare/{b}...{h}?per_page=1", repo.owner(), repo.name(), base, head)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve().body(CompareResult.class));
+        return result == null || result.status() == null ? "" : result.status();
     }
 
     public void createComment(long installationId, RepoUrl repo, long number, String body) {

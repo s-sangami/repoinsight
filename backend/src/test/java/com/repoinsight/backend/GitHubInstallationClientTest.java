@@ -109,6 +109,18 @@ class GitHubInstallationClientTest {
     }
 
     @Test
+    void comparesTwoCommitsAndReturnsTheStatus() {
+        server.expect(requestTo(API + "/compare/1234567...abcdef1?per_page=1"))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(header("Authorization", "Bearer tok1"))
+                .andRespond(withSuccess("{\"status\":\"behind\",\"ahead_by\":0,\"commits\":[]}",
+                        MediaType.APPLICATION_JSON));
+
+        assertEquals("behind", client.compareStatus(5, REPO, "1234567", "abcdef1"));
+        server.verify();
+    }
+
+    @Test
     void createsACompletedCheckRun() {
         server.expect(requestTo(API + "/check-runs"))
                 .andExpect(method(HttpMethod.POST))

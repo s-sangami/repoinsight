@@ -4,4 +4,7 @@ package com.repoinsight.backend;
 public interface CheckRunPublisher {
 
     void createCheckRun(WebhookEvents.PullRequestEvent event, PullRequestReview review);
+
+    /** A neutral "Could not analyse this PR" check, for when the review failed. */
+    void createUnavailableCheckRun(WebhookEvents.PullRequestEvent event);
 }

@@ -12,7 +12,7 @@ For each PR event (`opened`, `synchronize`, `reopened`) the App scores the repo'
 
 **Levels.** Each file's level is judged by the repo's `highThreshold` (section 4, default 65), with MEDIUM fixed at 40. When the threshold equals the scoring config's own (65), the stored level is used as is, so the comment cannot disagree with the dashboard. The threshold used is printed in the footer.
 
-**Comment.** One comment per PR, found by the hidden marker `<!-- repoinsight:risk-review -->` and edited in place on every later event; a new one is posted only if none exists. Only a comment authored by a bot is treated as ours. Contents:
+**Comment.** One comment per PR, found by the hidden marker `<!-- repoinsight:risk-review sha=<head sha> -->` and edited in place on every later event; a new one is posted only if none exists. Only a comment authored by a bot is treated as ours. The marker records the PR head SHA the comment was built for. Before editing, the backend asks GitHub how the event's head compares with that SHA; if the event's head is behind it (a later push finished first), the update is skipped. A comment without a SHA, a force-pushed-away SHA (diverged or not found) or a failed comparison is updated. Contents:
 
 - A Markdown table with columns `file`, `score`, `level`, `top owner`, one row per touched scored, non-muted file, highest risk first (at most 100 rows). A file with `reliable: false` shows `(limited history)` after its level.
 - **Missing co-change partners:** files in the touched files' `coChanged` lists that the PR does not touch (renamed-away and deleted paths count as touched) and that are not muted. At most 10.
@@ -27,6 +27,8 @@ For each PR event (`opened`, `synchronize`, `reopened`) the App scores the repo'
 | Any non-muted HIGH file with a reliable score in the PR | `failure` (red) |
 
 A HIGH file with `reliable: false` gets the "limited history" note and does not turn the check red; the check summary says how many such files were ignored. Muted files never count.
+
+**When the review fails** (GitHub error, rate limit, clone or scoring failure), no comment is posted or changed. A check run named "RepoInsight risk check" with conclusion `neutral` and title "Could not analyse this PR" is created on the head SHA, with the fixed text "RepoInsight could not score this pull request. This is not a risk finding. It will be tried again on the next push." The cause is logged only (exception class and message), never shown on the PR.
 
 ## Settings source
 

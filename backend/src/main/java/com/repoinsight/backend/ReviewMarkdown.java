@@ -2,6 +2,8 @@ package com.repoinsight.backend;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Renders a {@link PullRequestReview} as the PR comment and the check run text. Names and paths
@@ -11,7 +13,14 @@ import java.util.Locale;
 final class ReviewMarkdown {
 
     /** Hidden marker the comment is found by, so one comment per PR is updated in place. */
-    static final String MARKER = "<!-- repoinsight:risk-review -->";
+    /** Start of the hidden marker; the comment is found by it, whatever SHA follows. */
+    static final String MARKER = "<!-- repoinsight:risk-review";
+    static final String UNAVAILABLE_TITLE = "Could not analyse this PR";
+    static final String UNAVAILABLE_SUMMARY = "RepoInsight could not score this pull request. "
+            + "This is not a risk finding. It will be tried again on the next push.";
+
+    private static final Pattern MARKER_SHA = Pattern.compile("<!-- repoinsight:risk-review sha=([0-9a-f]{7,64}) -->");
+    private static final Pattern HEX_SHA = Pattern.compile("[0-9a-f]{7,64}");
     static final String CHECK_NAME = "RepoInsight risk check";
 
     static final int MAX_TABLE_ROWS = 100;
@@ -21,8 +30,23 @@ final class ReviewMarkdown {
     private ReviewMarkdown() {
     }
 
-    static String comment(PullRequestReview review) {
-        StringBuilder sb = new StringBuilder(MARKER).append("\n### RepoInsight risk review\n\n");
+    /** The hidden marker, carrying the PR head SHA the comment was built for (left out if it is not hex). */
+    static String marker(String headSha) {
+        String sha = headSha == null ? "" : headSha.toLowerCase(Locale.ROOT);
+        return HEX_SHA.matcher(sha).matches() ? MARKER + " sha=" + sha + " -->" : MARKER + " -->";
+    }
+
+    /** The head SHA recorded in a comment's marker, or null for a comment without one. */
+    static String markerSha(String commentBody) {
+        if (commentBody == null) {
+            return null;
+        }
+        Matcher m = MARKER_SHA.matcher(commentBody);
+        return m.find() ? m.group(1) : null;
+    }
+
+    static String comment(PullRequestReview review, String headSha) {
+        StringBuilder sb = new StringBuilder(marker(headSha)).append("\n### RepoInsight risk review\n\n");
         List<PullRequestReview.FileReview> shown = review.shownFiles();
         if (shown.isEmpty()) {
             sb.append("No scored source files in this pull request.\n");

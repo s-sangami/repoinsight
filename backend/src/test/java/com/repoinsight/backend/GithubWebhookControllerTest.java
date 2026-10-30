@@ -212,7 +212,24 @@ class GithubWebhookControllerTest {
 
         mvc.perform(signed("pull_request", "d1", PR_OPENED)).andExpect(status().isAccepted());
 
-        verifyNoInteractions(commenter, checks);
+        verifyNoInteractions(commenter);
+        verify(checks).createUnavailableCheckRun(argThat(e -> e.number() == 7 && "abc".equals(e.headSha())));
+        verify(checks, never()).createCheckRun(any(), any());
+    }
+
+    @Test
+    void aFailingUnavailableCheckDoesNotEscape() throws Exception {
+        doThrow(new IllegalStateException("boom")).when(reviewer).review(any());
+        doThrow(new IllegalStateException("boom")).when(checks).createUnavailableCheckRun(any());
+
+        mvc.perform(signed("pull_request", "d1", PR_OPENED)).andExpect(status().isAccepted());
+    }
+
+    @Test
+    void aSuccessfulReviewDoesNotCreateTheUnavailableCheck() throws Exception {
+        mvc.perform(signed("pull_request", "d1", PR_OPENED)).andExpect(status().isAccepted());
+
+        verify(checks, never()).createUnavailableCheckRun(any());
     }
 
     @Test

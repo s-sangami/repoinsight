@@ -23,9 +23,32 @@ class ReviewMarkdownTest {
         return new PullRequestReview("a/b", 7, SHA, 65, files, partners, reviewers);
     }
 
+    private static final String HEAD = "fedcba9876543210fedcba9876543210fedcba98";
+
+    private static String comment(PullRequestReview review) {
+        return ReviewMarkdown.comment(review, HEAD);
+    }
+
+    @Test
+    void markerCarriesTheHeadShaAndRoundTrips() {
+        String md = comment(review(List.of(), List.of(), List.of()));
+
+        assertTrue(md.startsWith("<!-- repoinsight:risk-review sha=" + HEAD + " -->\n"));
+        assertEquals(HEAD, ReviewMarkdown.markerSha(md));
+        assertTrue(md.contains(ReviewMarkdown.MARKER));
+    }
+
+    @Test
+    void aMarkerWithoutAShaOrWithJunkYieldsNone() {
+        assertEquals(null, ReviewMarkdown.markerSha("<!-- repoinsight:risk-review -->\nold comment"));
+        assertEquals(null, ReviewMarkdown.markerSha(null));
+        assertEquals("<!-- repoinsight:risk-review -->", ReviewMarkdown.marker("not hex -->"));
+        assertEquals("<!-- repoinsight:risk-review -->", ReviewMarkdown.marker(null));
+    }
+
     @Test
     void commentHasMarkerTableFooterWithShaAndThreshold() {
-        String md = ReviewMarkdown.comment(review(List.of(
+        String md = comment(review(List.of(
                 file("src/app.py", 79.1, "HIGH", true, "Ann", false),
                 file("src/util.py", 9.8, "LOW", true, null, false)), List.of(), List.of()));
 
@@ -41,7 +64,7 @@ class ReviewMarkdownTest {
 
     @Test
     void limitedHistoryFilesGetANote() {
-        String md = ReviewMarkdown.comment(review(List.of(
+        String md = comment(review(List.of(
                 file("a.py", 70.0, "HIGH", false, "Ann", false)), List.of(), List.of()));
 
         assertTrue(md.contains("| HIGH (limited history) |"));
@@ -49,7 +72,7 @@ class ReviewMarkdownTest {
 
     @Test
     void mutedFilesAreNotInTheTableButAreCounted() {
-        String md = ReviewMarkdown.comment(review(List.of(
+        String md = comment(review(List.of(
                 file("shown.py", 50.0, "MEDIUM", true, "Ann", false),
                 file("hidden1.py", 90.0, "HIGH", true, "Bob", true),
                 file("hidden2.py", 90.0, "HIGH", true, "Bob", true)), List.of(), List.of()));
@@ -61,7 +84,7 @@ class ReviewMarkdownTest {
 
     @Test
     void partnersAndReviewersAreListedWhenPresent() {
-        String md = ReviewMarkdown.comment(review(List.of(file("a.py", 90.0, "HIGH", true, "Ann", false)),
+        String md = comment(review(List.of(file("a.py", 90.0, "HIGH", true, "Ann", false)),
                 List.of("b.py", "c.py"), List.of("Bob", "Cy")));
 
         assertTrue(md.contains("**Missing co-change partners**"));
@@ -71,7 +94,7 @@ class ReviewMarkdownTest {
 
     @Test
     void emptySectionsAreOmittedAndAnEmptyReviewSaysSo() {
-        String md = ReviewMarkdown.comment(review(List.of(), List.of(), List.of()));
+        String md = comment(review(List.of(), List.of(), List.of()));
 
         assertTrue(md.contains("No scored source files in this pull request."));
         assertFalse(md.contains("| file |"));
@@ -81,7 +104,7 @@ class ReviewMarkdownTest {
 
     @Test
     void namesAndPathsCannotMentionAnyoneOrBreakTheTable() {
-        String md = ReviewMarkdown.comment(review(List.of(
+        String md = comment(review(List.of(
                 file("odd|path`.py", 90.0, "HIGH", true, "@octocat\nteam", false)), List.of(), List.of("@octocat")));
 
         assertTrue(md.contains("`odd\\|path'.py`"));
@@ -97,7 +120,7 @@ class ReviewMarkdownTest {
         for (int i = 0; i < 400; i++) {
             files.add(file("dir/" + "x".repeat(300) + i + ".py", 50.0, "MEDIUM", true, "Ann", false));
         }
-        String md = ReviewMarkdown.comment(review(files, List.of(), List.of()));
+        String md = comment(review(files, List.of(), List.of()));
 
         assertTrue(md.contains("...and 300 more files not shown."));
         assertTrue(md.length() <= ReviewMarkdown.MAX_COMMENT_CHARS + 50);

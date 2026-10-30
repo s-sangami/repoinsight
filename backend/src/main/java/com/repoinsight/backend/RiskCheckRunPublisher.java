@@ -16,6 +16,13 @@ public class RiskCheckRunPublisher implements CheckRunPublisher {
     }
 
     @Override
+    public void createUnavailableCheckRun(WebhookEvents.PullRequestEvent event) {
+        RepoUrl repo = RepoUrl.parse("https://github.com/" + event.repoFullName());
+        github.createCheckRun(event.installationId(), repo, event.headSha(), ReviewMarkdown.CHECK_NAME,
+                "neutral", ReviewMarkdown.UNAVAILABLE_TITLE, ReviewMarkdown.UNAVAILABLE_SUMMARY);
+    }
+
+    @Override
     public void createCheckRun(WebhookEvents.PullRequestEvent event, PullRequestReview review) {
         RepoUrl repo = RepoUrl.parse("https://github.com/" + event.repoFullName());
         github.createCheckRun(event.installationId(), repo, event.headSha(), ReviewMarkdown.CHECK_NAME,

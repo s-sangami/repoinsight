@@ -60,9 +60,16 @@ public class GithubWebhookService {
                         root.path("pull_request").path("user").path("login").asString(""));
                 work = () -> {
                     PullRequestReview[] review = new PullRequestReview[1];
-                    step("review", deliveryId, () -> review[0] = reviewer.review(pr));
+                    try {
+                        review[0] = reviewer.review(pr);
+                    } catch (RuntimeException e) {
+                        // the message is ours or GitHub's status text, never the payload or a token
+                        log.error("GitHub webhook {}: review failed: {}: {}", deliveryId,
+                                e.getClass().getSimpleName(), e.getMessage());
+                    }
                     if (review[0] == null) {
-                        return; // nothing to post; the failure is already logged
+                        step("unavailable check run", deliveryId, () -> checks.createUnavailableCheckRun(pr));
+                        return;
                     }
                     step("comments", deliveryId, () -> commenter.postComments(pr, review[0]));
                     step("check run", deliveryId, () -> checks.createCheckRun(pr, review[0]));
