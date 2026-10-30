@@ -3,6 +3,7 @@ package com.repoinsight.backend;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -207,5 +208,21 @@ class PullRequestReviewServiceTest {
         JsonNode ownership = JSON.readTree("[{\"author\":\"Renovate[Bot]\"},{\"author\":\"Others\"},{\"author\":\"Ann\"}]");
         assertEquals("Ann", PullRequestReviewService.topOwner(ownership));
         assertNull(PullRequestReviewService.topOwner(JSON.readTree("[]")));
+    }
+
+    @Test
+    void aFailingSettingsReadFailsTheReviewInsteadOfUsingDefaults() {
+        GitHubInstallationClient github = mock(GitHubInstallationClient.class);
+        ScoredResultService results = mock(ScoredResultService.class);
+        SettingsProvider settings = mock(SettingsProvider.class);
+        try {
+            when(results.scoreIfMissing(org.mockito.ArgumentMatchers.any())).thenReturn(scored());
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
+        when(settings.forRepo("a/b")).thenThrow(new IllegalStateException("db down"));
+
+        assertThrows(IllegalStateException.class, () -> new PullRequestReviewService(github, results, settings, scorer)
+                .review(event("octo")));
     }
 }

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -96,6 +97,33 @@ public class GitHubAppAuth {
             return fresh.value();
         } finally {
             lock.unlock();
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record RepoInstallation(long id) {}
+
+    /**
+     * The installation of this App on the repo, looked up as the App (JWT), or empty when the App is
+     * not installed there. This is how "the installation belongs to the repo" is checked.
+     */
+    public OptionalLong installationIdForRepo(String owner, String name) {
+        String appJwt = jwt.create(); // fails closed when the environment is not set up
+        try {
+            RepoInstallation body = client.get()
+                    .uri("/repos/{o}/{r}/installation", owner, name)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + appJwt)
+                    .retrieve()
+                    .body(RepoInstallation.class);
+            return body == null || body.id() <= 0 ? OptionalLong.empty() : OptionalLong.of(body.id());
+        } catch (RestClientResponseException e) {
+            if (e.getStatusCode().value() == 404) {
+                return OptionalLong.empty();
+            }
+            throw mapFailure(0, e);
+        } catch (RestClientException e) {
+            log.warn("Could not reach the GitHub API for a repo installation lookup");
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Could not reach the GitHub API.");
         }
     }
 

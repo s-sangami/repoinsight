@@ -12,7 +12,11 @@ public enum ErrorCode {
     /** NOT IN THE CONTRACT YET: GitHub rate limit, 429 with retryAfterSeconds. Announce before merging. */
     RATE_LIMITED(429),
     /** NOT IN THE CONTRACT YET: bad or missing GitHub webhook signature, 401. Announce before merging. */
-    UNAUTHORIZED(401);
+    UNAUTHORIZED(401),
+    /** In the contract (section 5): signed in but not allowed, e.g. not a repo admin. */
+    FORBIDDEN(403),
+    /** NOT IN THE CONTRACT YET: the settings could not be saved, 500. Announce before merging. */
+    SETTINGS_SAVE_FAILED(500);
 
     private final int httpStatus;
 

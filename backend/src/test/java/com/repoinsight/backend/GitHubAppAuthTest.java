@@ -479,4 +479,45 @@ class GitHubAppAuthTest {
         assertNoSecretsLeaked();
         assertNotEquals(0, secrets.size());
     }
+    // ---- which installation covers a repo
+
+    private static final String INSTALLATION_URL = "https://api.github.com/repos/a/b/installation";
+
+    @Test
+    void findsTheInstallationOfARepoWithTheAppJwt() {
+        server.expect(requestTo(INSTALLATION_URL))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(captureAuthorization())
+                .andRespond(withSuccess("{\"id\":77,\"account\":{\"login\":\"a\"}}", MediaType.APPLICATION_JSON));
+
+        assertEquals(77, auth.installationIdForRepo("a", "b").getAsLong());
+        assertTrue(authorization.get().startsWith("Bearer ey"), "the app JWT, not an installation token");
+    }
+
+    @Test
+    void aRepoWithoutTheAppHasNoInstallation() {
+        server.expect(requestTo(INSTALLATION_URL)).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertTrue(auth.installationIdForRepo("a", "b").isEmpty());
+    }
+
+    @Test
+    void otherLookupFailuresAreFlatErrors() {
+        server.expect(requestTo(INSTALLATION_URL)).andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+
+        AnalysisException e = assertThrows(AnalysisException.class, () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals(ErrorCode.INTERNAL_ERROR, e.code());
+        assertEquals("GitHub App authentication failed.", e.getMessage());
+    }
+
+    @Test
+    void theRepoLookupNeedsTheAppCredentials() {
+        setUpWith(Map.of());
+
+        AnalysisException e = assertThrows(AnalysisException.class, () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals("GitHub App is not configured.", e.getMessage());
+        server.verify();
+    }
 }
