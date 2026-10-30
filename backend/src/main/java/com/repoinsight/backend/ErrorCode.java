@@ -10,7 +10,9 @@ public enum ErrorCode {
     ANALYSIS_TIMEOUT(504),
     INTERNAL_ERROR(500),
     /** NOT IN THE CONTRACT YET: GitHub rate limit, 429 with retryAfterSeconds. Announce before merging. */
-    RATE_LIMITED(429);
+    RATE_LIMITED(429),
+    /** NOT IN THE CONTRACT YET: bad or missing GitHub webhook signature, 401. Announce before merging. */
+    UNAUTHORIZED(401);
 
     private final int httpStatus;
 
