@@ -1,6 +1,8 @@
 package com.repoinsight.backend;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -8,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.HexFormat;
+import java.util.List;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -35,6 +39,9 @@ class GithubWebhookControllerTest {
             "{\"action\":\"opened\",\"number\":7,\"repository\":{\"full_name\":\"a/b\"},"
                     + "\"pull_request\":{\"head\":{\"sha\":\"abc\"}},\"installation\":{\"id\":99}}";
 
+    private static final PullRequestReview REVIEW =
+            new PullRequestReview("a/b", 7, "0".repeat(40), 65, List.of(), List.of(), List.of());
+
     private AnalysisJobService jobs;
     private PullRequestReviewer reviewer;
     private ReviewCommentPoster commenter;
@@ -47,6 +54,7 @@ class GithubWebhookControllerTest {
         jobs = mock(AnalysisJobService.class);
         runTasksInline();
         reviewer = mock(PullRequestReviewer.class);
+        when(reviewer.review(any())).thenReturn(REVIEW);
         commenter = mock(ReviewCommentPoster.class);
         checks = mock(CheckRunPublisher.class);
         installations = mock(InstallationHandler.class);
@@ -96,8 +104,8 @@ class GithubWebhookControllerTest {
                 .andExpect(jsonPath("$.status").value("accepted"));
 
         verify(reviewer).review(any());
-        verify(commenter).postComments(any());
-        verify(checks).createCheckRun(any());
+        verify(commenter).postComments(any(), eq(REVIEW));
+        verify(checks).createCheckRun(any(), eq(REVIEW));
     }
 
     @Test
@@ -199,13 +207,29 @@ class GithubWebhookControllerTest {
     }
 
     @Test
-    void aFailingHandlerDoesNotSkipTheOthers() throws Exception {
+    void aFailingReviewSkipsThePostsAndStillAcceptsTheDelivery() throws Exception {
         doThrow(new IllegalStateException("boom")).when(reviewer).review(any());
 
         mvc.perform(signed("pull_request", "d1", PR_OPENED)).andExpect(status().isAccepted());
 
-        verify(commenter).postComments(any());
-        verify(checks).createCheckRun(any());
+        verifyNoInteractions(commenter, checks);
+    }
+
+    @Test
+    void aFailingCommentDoesNotSkipTheCheck() throws Exception {
+        doThrow(new IllegalStateException("boom")).when(commenter).postComments(any(), any());
+
+        mvc.perform(signed("pull_request", "d1", PR_OPENED)).andExpect(status().isAccepted());
+
+        verify(checks).createCheckRun(any(), eq(REVIEW));
+    }
+
+    @Test
+    void theHandlersGetThePrAuthorLogin() throws Exception {
+        String body = PR_OPENED.replace("\"head\"", "\"user\":{\"login\":\"octo\"},\"head\"");
+        mvc.perform(signed("pull_request", "d1", body)).andExpect(status().isAccepted());
+
+        verify(reviewer).review(argThat(e -> "octo".equals(e.authorLogin()) && e.number() == 7));
     }
 
     @Test

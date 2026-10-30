@@ -8,21 +8,6 @@ import org.springframework.context.annotation.Configuration;
 public class NoopWebhookHandlers {
 
     @Bean
-    PullRequestReviewer pullRequestReviewer() {
-        return event -> { };
-    }
-
-    @Bean
-    ReviewCommentPoster reviewCommentPoster() {
-        return event -> { };
-    }
-
-    @Bean
-    CheckRunPublisher checkRunPublisher() {
-        return event -> { };
-    }
-
-    @Bean
     InstallationHandler installationHandler() {
         return event -> { };
     }

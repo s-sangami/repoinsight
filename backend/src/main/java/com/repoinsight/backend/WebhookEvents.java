@@ -7,7 +7,7 @@ public final class WebhookEvents {
     }
 
     public record PullRequestEvent(String action, String repoFullName, long number, String headSha,
-                                   long installationId) {
+                                   long installationId, String authorLogin) {
     }
 
     public record InstallationEvent(String action, long installationId) {

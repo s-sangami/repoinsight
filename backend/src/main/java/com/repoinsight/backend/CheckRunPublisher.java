@@ -1,7 +1,7 @@
 package com.repoinsight.backend;
 
-/** Creates a check run for a pull request. To be implemented; runs on the job executor. */
+/** Creates the "RepoInsight risk check" check run for a pull request. Runs on the job executor. */
 public interface CheckRunPublisher {
 
-    void createCheckRun(WebhookEvents.PullRequestEvent event);
+    void createCheckRun(WebhookEvents.PullRequestEvent event, PullRequestReview review);
 }

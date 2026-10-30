@@ -39,6 +39,16 @@ public class JavaScorer {
         return config().version();
     }
 
+    /** The risk at or above which the config calls a file HIGH. */
+    public double highRisk() {
+        return config().highRisk();
+    }
+
+    /** The risk at or above which the config calls a file MEDIUM. */
+    public double mediumRisk() {
+        return config().mediumRisk();
+    }
+
     public JsonNode score(RepoUrl repo, GitHistorySource source) throws IOException, InterruptedException {
         ScoringConfig config = config();
         FileScorer.Result result = FileScorer.score(source.read(), config);

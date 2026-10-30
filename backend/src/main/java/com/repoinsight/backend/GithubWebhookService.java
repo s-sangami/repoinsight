@@ -56,11 +56,16 @@ public class GithubWebhookService {
                         root.path("repository").path("full_name").asString(""),
                         root.path("number").asLong(0),
                         root.path("pull_request").path("head").path("sha").asString(""),
-                        root.path("installation").path("id").asLong(0));
+                        root.path("installation").path("id").asLong(0),
+                        root.path("pull_request").path("user").path("login").asString(""));
                 work = () -> {
-                    step("review", deliveryId, () -> reviewer.review(pr));
-                    step("comments", deliveryId, () -> commenter.postComments(pr));
-                    step("check run", deliveryId, () -> checks.createCheckRun(pr));
+                    PullRequestReview[] review = new PullRequestReview[1];
+                    step("review", deliveryId, () -> review[0] = reviewer.review(pr));
+                    if (review[0] == null) {
+                        return; // nothing to post; the failure is already logged
+                    }
+                    step("comments", deliveryId, () -> commenter.postComments(pr, review[0]));
+                    step("check run", deliveryId, () -> checks.createCheckRun(pr, review[0]));
                 };
             }
             case "installation" -> {
