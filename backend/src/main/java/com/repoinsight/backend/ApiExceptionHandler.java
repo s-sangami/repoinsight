@@ -39,6 +39,16 @@ public class ApiExceptionHandler {
                 .body(response.getBody());
     }
 
+    /** Our own request limits (settings reads and writes). Same body as the GitHub limit, different message. */
+    @ExceptionHandler(RequestRateLimitedException.class)
+    public ResponseEntity<Map<String, Object>> tooManyRequests(RequestRateLimitedException e) {
+        ResponseEntity<Map<String, Object>> response = error(ErrorCode.RATE_LIMITED,
+                "Too many requests. Try again later.", e.retryAfterSeconds());
+        return ResponseEntity.status(response.getStatusCode())
+                .header("Retry-After", String.valueOf(e.retryAfterSeconds()))
+                .body(response.getBody());
+    }
+
     static ResponseEntity<Map<String, Object>> error(ErrorCode code, String message, Long retryAfterSeconds) {
         return ResponseEntity.status(code.httpStatus()).body(body(code, message, retryAfterSeconds));
     }

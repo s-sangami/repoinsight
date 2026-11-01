@@ -33,3 +33,67 @@ A HIGH file with `reliable: false` gets the "limited history" note and does not 
 ## Settings source
 
 The review reads `highThreshold` and `mutedFiles` through a `SettingsProvider` (`forRepo(owner/name)`). Until the settings endpoint of section 4 exists, `DefaultSettingsProvider` returns the defaults (65, no muted files). The endpoint's store replaces that bean; nothing else changes.
+
+# Settings endpoint and sign-in: proposed wording for `github-app.md` sections 4 and 7
+
+Same status as above: a proposal, kept here until `docs/github-app.md` is free to edit.
+
+## 4. Settings endpoint (replacement text)
+
+`GET /api/settings/{owner}/{repo}` and `POST /api/settings/{owner}/{repo}` (the repo is two path segments because `owner/name` has a slash).
+
+Request body (POST) and response body (GET and POST):
+
+| Field | Type | Rule |
+|---|---|---|
+| `highThreshold` | integer | 41 to 100, default 65. Must be greater than 40 (a number with a fraction, or a string, is rejected) |
+| `mutedFiles` | list of strings | Exact repo-relative paths, at most 500 entries of at most 1,024 characters. Entries are trimmed and de-duplicated. No glob patterns: `*` and `?` are rejected (other characters, such as `[id].tsx`, are fine). No leading or trailing `/`, no `\`, no `//`, no `.` or `..` segments, no control characters. Default `[]` |
+| `updatedAt` | ISO 8601 or `null` | Response only; `null` until saved |
+| `saved` | boolean | Response only; `false` when nothing is saved yet and the defaults are returned |
+| `canEdit` | boolean | Response only; `true` for an admin session |
+
+POST replaces the whole record: an omitted field takes its default. Unknown fields are rejected. The response lists `mutedFiles` in code-point order. MEDIUM is fixed at 40.
+
+A GET for a repo with nothing saved is `200` with the defaults and `saved: false`. (`SETTINGS_NOT_FOUND` is dropped.)
+
+| HTTP | `code` | When |
+|---|---|---|
+| 400 | `BAD_PARAMETER` | Invalid input; message for a low threshold: "highThreshold must be greater than 40" |
+| 401 | `UNAUTHORIZED` | No session cookie, or it is expired or invalid: sign in again |
+| 403 | `FORBIDDEN` | POST without an admin session, a session for another repo, or a POST whose `Origin` is not a configured origin |
+| 429 | `RATE_LIMITED` | More than 10 writes (or 60 reads) per minute for the repo; `retryAfterSeconds` and `Retry-After` are set |
+| 500 | `SETTINGS_SAVE_FAILED` | The settings could not be saved. **New code, not in the contract yet** |
+| 500 | `INTERNAL_ERROR` | GitHub sign-in is not configured |
+
+Contract changes to announce: `SETTINGS_SAVE_FAILED` is new; `RATE_LIMITED` is now also returned for the backend's own request limits (the contract says it only covers GitHub calls).
+
+**Auth.** The httpOnly session cookie `ri_session` (section 7). GET needs a session for that repo (read access is enough). POST needs an admin session. The dashboard sends requests with `credentials: "include"` and never holds a GitHub token.
+
+**Review.** The PR review reads these settings. If the read fails, the review fails and the neutral "Could not analyse this PR" check is posted, instead of judging the PR by the defaults.
+
+## 7. Settings authentication (replacement text)
+
+Only someone with access to the repo, on a repo the App is installed on, gets a settings session; only an admin can change settings.
+
+Environment variables (environment only, never `application.properties`; read on first use, so the app starts without them and a missing or unusable value then fails with `INTERNAL_ERROR` "GitHub sign-in is not configured."):
+
+| Variable | Meaning |
+|---|---|
+| `GITHUB_CLIENT_ID` | OAuth client ID of the GitHub App |
+| `GITHUB_CLIENT_SECRET` | OAuth client secret. Also the root of the keys that sign `state` and the session; rotating it signs everyone out |
+| `GITHUB_OAUTH_CALLBACK_URL` | Registered callback, `https://{api-host}/auth/github/callback` (`http` only for `localhost`) |
+
+Flow:
+
+1. **Login.** The dashboard sends the browser to `GET /auth/github/login?repo=owner/name[&installationId=N]`. The backend creates a random nonce, signs a `state` (repo, optional installation ID, expiry 10 minutes, nonce), sets the nonce as the httpOnly cookie `ri_state` (`SameSite=Lax`, so it survives the redirect back from GitHub; path `/auth/github`) and redirects to GitHub's authorize URL.
+2. **Callback.** `GET /auth/github/callback?code&state`. The backend rejects the request (`400 BAD_PARAMETER`, flat JSON) unless the `state` signature and expiry are valid and its nonce equals the `ri_state` cookie. The state cookie is cleared whatever happens, so a state is used once.
+3. **Token exchange.** The backend posts the code, client ID, secret and callback URL to GitHub and receives the user token and its `expires_in` (if any).
+4. **Repo access.** `GET /repos/{owner}/{repo}` with the user token. No read access: `FORBIDDEN`. `permissions.admin` decides the session's admin flag.
+5. **Installation.** As the App (JWT), `GET /repos/{owner}/{repo}/installation`. The App not being installed there, or an `installationId` from step 1 that differs, is `FORBIDDEN`.
+6. **Session.** The user token is dropped here. It is never stored, logged or sent to the dashboard. The backend sets `ri_session`, a signed value holding the repo, the admin flag and an expiry: `httpOnly`, `Secure`, `SameSite=Strict`, path `/api`, lifetime 30 minutes or the token's `expires_in`, whichever is shorter. Then it redirects to `{frontend}/settings/{owner}/{repo}`.
+
+If step 3, 4 or 5 fails, the backend redirects to the same dashboard URL with `?error=UNAUTHORIZED`, `FORBIDDEN`, `REPO_NOT_FOUND` or `RATE_LIMITED`, for the not-signed-in and not-an-admin screens.
+
+**Re-login.** When the session expires or is missing, the settings API returns `401 UNAUTHORIZED`; the dashboard sends the user through step 1 again. There is no refresh flow.
+
+**CSRF and CORS.** The session cookie is `SameSite=Strict`, which requires the dashboard and the API to be on the same site (for example `app.example.com` and `api.example.com`); `app.session.same-site` can be changed if they are not. POST also requires an `Origin` header that equals a configured origin. CORS allows only the exact origins in `app.cors.allowed-origins`, with credentials, the methods GET, POST and OPTIONS and the `Content-Type` header; a wildcard origin stops the app from starting.
