@@ -415,8 +415,9 @@ A failed job (4.1) carries the same object as its `error` field.
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit` or path |
-| 400 | `INVALID_REPO_URL` | The `repoUrl` of `POST /api/analyze` is not a valid GitHub repository URL |
+| 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit`, path, or a `repoUrl` of `POST /api/analyze` that is not a valid GitHub repository URL |
+| 401 | `UNAUTHORIZED` | Not signed in |
+| 403 | `FORBIDDEN` | Not an admin |
 | 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
@@ -424,6 +425,8 @@ A failed job (4.1) carries the same object as its `error` field.
 | 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
+
+413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`.
 
 ---
 
@@ -438,8 +441,7 @@ A failed job (4.1) carries the same object as its `error` field.
 1. Are the risk-level thresholds (65 / 40) acceptable as a starting point?
 2. Is `minCommitsForReliableScore = 10` sensible?
 3. Should owners be identified by name only, or name plus a stable ID (merging duplicate author names/emails)?
-4. Does the chatbot need its own endpoint here, or is that a separate contract?
-5. Do validation results (correlation, hit rate) need an endpoint, or are they report-only?
+4. Do validation results (correlation, hit rate) need an endpoint, or are they report-only?
 
 ## 8. Known limitation
 

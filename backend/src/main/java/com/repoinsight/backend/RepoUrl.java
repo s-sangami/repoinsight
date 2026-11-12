@@ -25,6 +25,15 @@ public record RepoUrl(String owner, String name) {
         return new RepoUrl(m.group(1), name);
     }
 
+    /** From separate path segments; any invalid owner or name is a BAD_PARAMETER. */
+    public static RepoUrl of(String owner, String name) {
+        try {
+            return parse("https://github.com/" + owner + "/" + name);
+        } catch (AnalysisException e) {
+            throw new AnalysisException(ErrorCode.BAD_PARAMETER, "owner and repo must name a GitHub repository.");
+        }
+    }
+
     private static AnalysisException invalid() {
         return new AnalysisException(ErrorCode.BAD_PARAMETER,
                 "repoUrl must look like https://github.com/owner/repo.");
