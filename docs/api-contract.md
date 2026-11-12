@@ -55,6 +55,7 @@ Both Python and Spring Boot read the same file: `config/weights.json`. Neither s
   "minCoChangeSupport": 5,
   "reasonThreshold": 0.8,
   "ownershipReasonShare": 0.5,
+  "maxFilesReturned": 200,
   "excluded": {
     "sourceExtensions": [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".go", ".rb", ".rs",
                          ".c", ".cc", ".cpp", ".h", ".hpp", ".cs", ".php", ".swift", ".scala"],
@@ -80,6 +81,7 @@ Settings:
 | `minCoChangeSupport` | Two files count as coupled only after changing together in at least this many commits. |
 | `reasonThreshold` | A normalized churn or coupling signal at or above this value adds a human-readable reason. |
 | `ownershipReasonShare` | When the top owner's share of commits is at least this value, the reason "Top owner has N% of commits" is added. |
+| `maxFilesReturned` | The frontend response (section 4) returns at most this many files, highest risk first. The `summary` object still covers every scored file. |
 | `excluded.sourceExtensions` | Only files with one of these extensions are scored (docs, changelogs, configs, lockfiles drop out here). |
 | `excluded.dirs` | A file is skipped if any directory in its path has one of these names (tests, docs, examples, vendored code, build output). |
 | `excluded.filePrefixes` | Files whose name starts with one of these are skipped (test files). |
@@ -263,6 +265,15 @@ The single payload the UI renders for one analyzed repo. `risk.py --frontend-jso
 {
   "repo": "pallets/flask",
   "analyzedAt": "2026-10-27T08:41:03Z",
+  "summary": {
+    "filesScored": 24,
+    "filesReturned": 24,
+    "high": 4,
+    "medium": 9,
+    "low": 11,
+    "unreliable": 1,
+    "averageRisk": 44.8
+  },
   "files": [
     {
       "path": "src/flask/sansio/app.py",
@@ -297,6 +308,20 @@ The single payload the UI renders for one analyzed repo. `risk.py --frontend-jso
 ```
 
 Real values from the full-history Flask run (`flask_frontend.json`), shortened where marked.
+
+`files` is sorted by `riskScore` descending, then `churn` descending, then path ascending (Unicode code-point order, case-sensitive; see `scoring-method.md` 8.3) and holds at most `maxFilesReturned` entries (section 2). For repos with more scored files than that, the lowest-risk files are left out.
+
+`summary` is computed over **every scored file, before that cut**, so the UI can show whole-repo totals even when `files` is capped:
+
+| Field | Meaning |
+|---|---|
+| `filesScored` | Number of files that were scored |
+| `filesReturned` | Number of entries in `files` (`min(filesScored, maxFilesReturned)`); if smaller than `filesScored`, the list was capped |
+| `high`, `medium`, `low` | Count of scored files at each risk level (`high + medium + low = filesScored`) |
+| `unreliable` | Count of scored files with `reliable: false` |
+| `averageRisk` | Mean of the unrounded risk over all scored files, rounded to one decimal (`0.0` if none) |
+
+Scores, levels and the per-file fields are not affected by the cap.
 
 A file with limited history (real values from `requests_frontend.json`; `churnHistory` shortened). It has two owners, so there is no "Others", and no co-changing partners, so `coChanged` is `[]`:
 

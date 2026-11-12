@@ -208,10 +208,69 @@ Each `files[]` entry:
 ### 8.3 `--frontend-json PATH [--months N]` (API contract section 4)
 
 ```
-{ "repo", "analyzedAt", "files": [ ... ] }
+{ "repo", "analyzedAt", "summary": { ... }, "files": [ ... ] }
 ```
 
-`repo` as above; `analyzedAt` is the run time (UTC, seconds). Each file, in the same order:
+`repo` as above; `analyzedAt` is the run time (UTC, seconds).
+
+**Order and cap.** `files` is sorted by the 1-decimal `riskScore` descending, then `churn` descending,
+then `path` ascending, and cut to the first `maxFilesReturned` (200) entries. (This differs from
+the `(−risk, path)` order of 8.1 and 8.2 only for equal risks with different churn.)
+
+**Path comparison.** `path` ascending means: compare by Unicode code point, case-sensitive, with
+no locale, collation or Unicode normalization. Paths are taken exactly as git reports them (read with
+`-z`, so never quoted or escaped whatever `core.quotepath` says), decoded as UTF-8, and compared
+as they are, so `"Z.py" < "a.py"` and `"a_b.py" < "ab.py"` (`_` is U+005F, before `b`).
+Python's `str` comparison does exactly this. A Java implementation must compare by code point
+(for example with `codePoints()`) or by UTF-8 bytes, which give the same order. Do **not** use
+`String.compareTo`, which compares UTF-16 code units and orders characters above U+FFFF
+(such as emoji) *before* U+E000 to U+FFFF, unlike Python; and do not use `Collator` or
+`compareToIgnoreCase`.
+
+*Non-ASCII paths (fixed 2026-10-28):* `extract_commits.py` and `risk.py` read every path from git
+with `-z` (NUL-separated, so git never quotes or octal-escapes a name, whatever `core.quotepath`
+says) and decode the bytes as UTF-8 explicitly, not with the platform default (cp1252 on
+Windows). `risk.py` parses the `-z` rename stream by position (status, then old and new path for
+`R`), so odd names cannot be misread. Before the fix, a non-ASCII path was written to the CSV
+quoted and escaped (`"src/naÃ¯ve.py"`) and then dropped as "not at HEAD", and the HEAD
+file list was mis-decoded on Windows. `tests/test_nonascii_paths.py` builds a temp repo with
+non-ASCII, uppercase and renamed paths and checks all of this.
+
+Express is the one sample repo with non-ASCII paths, for example `test/fixtures/snow ☃/.gitkeep`
+and `examples/downloads/files/utf-8 한中日.txt`. They sit under `test/` and `examples/`, which
+are excluded from scoring, so they do not appear in any output, and the express scores are the
+same before and after the fix. Only the commits CSV changed: eight rows now hold the real UTF-8
+path instead of the escaped form. The flask, requests and black samples contain only ASCII paths.
+
+**Example: a tie at the cutoff.** With `maxFilesReturned = 3` and these scored files:
+
+| path | riskScore | churn |
+|---|---|---|
+| `src/b.py` | 61.2 | 40 |
+| `src/Z.py` | 52.0 | 30 |
+| `src/a.py` | 52.0 | 30 |
+| `src/c.py` | 52.0 | 12 |
+| `src/d.py` | 30.4 | 90 |
+
+`b.py` is first on risk. Three files tie at 52.0, so churn decides: `Z.py` and `a.py` (30) come
+before `c.py` (12). `Z.py` and `a.py` tie again, so the path decides, by code point: `Z` (U+005A)
+is before `a` (U+0061), so `Z.py` then `a.py`. The returned list is `b.py`, `Z.py`, `a.py`, and
+`c.py` and `d.py` are cut, even though `d.py` has the most commits. A locale-aware or
+case-insensitive sort would put `a.py` before `Z.py`, which is exactly the parity failure to
+test. `summary` still reports `filesScored: 5` and `filesReturned: 3`, with `averageRisk` taken
+over all five files.
+
+**Summary.** Computed over **every scored file, before the cut**:
+
+| Field | Value |
+|---|---|
+| `filesScored` | number of scored files |
+| `filesReturned` | `min(filesScored, maxFilesReturned)`, the length of `files` |
+| `high`, `medium`, `low` | exact counts by `riskLevel`, using the rounded risk (they sum to `filesScored`) |
+| `unreliable` | exact count of scored files with `reliable: false` |
+| `averageRisk` | mean of the **unrounded** risk over all scored files, rounded to 1 decimal (`0.0` if none), using the rounding rule above |
+
+Each file, in the order above:
 
 | Field | Value |
 |---|---|

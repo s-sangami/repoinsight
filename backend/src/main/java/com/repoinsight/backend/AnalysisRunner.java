@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -33,12 +34,14 @@ public class AnalysisRunner {
     private final AnalysisProperties props;
     private final ProcessRunner processes;
     private final JsonMapper json;
+    private final JavaScorer javaScorer;
     private final Map<String, ReentrantLock> repoLocks = new ConcurrentHashMap<>();
 
-    public AnalysisRunner(AnalysisProperties props, ProcessRunner processes, JsonMapper json) {
+    public AnalysisRunner(AnalysisProperties props, ProcessRunner processes, JsonMapper json, JavaScorer javaScorer) {
         this.props = props;
         this.processes = processes;
         this.json = json;
+        this.javaScorer = javaScorer;
     }
 
     public JsonNode run(AnalysisJob job) throws InterruptedException {
@@ -51,8 +54,9 @@ public class AnalysisRunner {
         if (!cloneDir.startsWith(reposDir)) {
             throw new AnalysisException(ErrorCode.BAD_PARAMETER, "Invalid repository.");
         }
-        Path riskScript = script(props.riskScript(), "analysis.risk-script");
-        Path extractScript = script(props.extractScript(), "analysis.extract-script");
+        boolean java = props.scorer() == AnalysisProperties.Scorer.JAVA;
+        Path riskScript = java ? null : script(props.riskScript(), "analysis.risk-script");
+        Path extractScript = java ? null : script(props.extractScript(), "analysis.extract-script");
 
         ReentrantLock lock = repoLocks.computeIfAbsent(repo.lockKey(), k -> new ReentrantLock());
         try {
@@ -63,7 +67,9 @@ public class AnalysisRunner {
             try {
                 prepareClone(repo, cloneDir, jobDir, deadline);
                 checkCommitCount(repo, cloneDir, jobDir, deadline);
-                return analyze(repo, cloneDir, jobDir, extractScript, riskScript, deadline);
+                return java
+                        ? analyzeInJava(repo, cloneDir, jobDir, deadline)
+                        : analyze(repo, cloneDir, jobDir, extractScript, riskScript, deadline);
             } finally {
                 lock.unlock();
             }
@@ -171,6 +177,38 @@ public class AnalysisRunner {
             log.warn("risk.py wrote invalid JSON for {}: {}", repo.key(), e.getMessage());
             throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "The analysis produced invalid output.");
         }
+    }
+
+    /** analysis.scorer=java: read the history with git and score it in-process instead of running risk.py. */
+    private JsonNode analyzeInJava(RepoUrl repo, Path cloneDir, Path jobDir, Instant deadline)
+            throws InterruptedException {
+        GitCliHistorySource source = new GitCliHistorySource((args, label) -> {
+            List<String> command = new ArrayList<>();
+            command.add(props.gitPath());
+            command.addAll(args);
+            ProcessRunner.Result result = exec(command, cloneDir, jobDir, label, deadline);
+            if (result.exitCode() != 0) {
+                log.warn("git {} failed for {} (exit {}): {}", label, repo.key(), result.exitCode(), result.stderrTail());
+                throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Reading the commit history failed.");
+            }
+            return ProcessRunner.outputFile(jobDir.resolve(label));
+        });
+        JsonNode result;
+        try {
+            result = javaScorer.score(repo, source);
+        } catch (AnalysisException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            log.error("Java scoring failed for {}", repo.key(), e);
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Scoring the repository failed.");
+        }
+        remaining(deadline); // throws the timeout error if scoring ran past the deadline
+        int bytes = json.writeValueAsBytes(result).length;
+        if (bytes > props.maxResultBytes()) {
+            log.warn("Result for {} is {} bytes, over the limit of {}", repo.key(), bytes, props.maxResultBytes());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "The analysis result is too large.");
+        }
+        return result;
     }
 
     private ProcessRunner.Result exec(List<String> command, Path cwd, Path jobDir, String label, Instant deadline)

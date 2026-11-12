@@ -1,0 +1,465 @@
+{
+  "repo": null,
+  "analyzedAt": "2026-10-28T10:06:36Z",
+  "summary": {
+    "filesScored": 6,
+    "filesReturned": 6,
+    "high": 6,
+    "medium": 0,
+    "low": 0,
+    "unreliable": 6,
+    "averageRisk": 79.5
+  },
+  "files": [
+    {
+      "path": "src/naïve.py",
+      "riskScore": 82.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 8 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 8 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 8
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/Z.py",
+        "src/a.py",
+        "src/é.py",
+        "src/ｚ.py",
+        "src/😀.py"
+      ]
+    },
+    {
+      "path": "src/Z.py",
+      "riskScore": 79.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/a.py",
+        "src/é.py",
+        "src/ｚ.py",
+        "src/😀.py",
+        "src/naïve.py"
+      ]
+    },
+    {
+      "path": "src/a.py",
+      "riskScore": 79.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/Z.py",
+        "src/é.py",
+        "src/ｚ.py",
+        "src/😀.py",
+        "src/naïve.py"
+      ]
+    },
+    {
+      "path": "src/é.py",
+      "riskScore": 79.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/Z.py",
+        "src/a.py",
+        "src/ｚ.py",
+        "src/😀.py",
+        "src/naïve.py"
+      ]
+    },
+    {
+      "path": "src/ｚ.py",
+      "riskScore": 79.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/Z.py",
+        "src/a.py",
+        "src/é.py",
+        "src/😀.py",
+        "src/naïve.py"
+      ]
+    },
+    {
+      "path": "src/😀.py",
+      "riskScore": 79.0,
+      "riskLevel": "high",
+      "reliable": false,
+      "reasons": [
+        "High churn: 6 commits",
+        "Top owner has 100% of commits",
+        "Changes with 5 other files",
+        "Limited history: 6 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-11",
+          "commits": 0
+        },
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        }
+      ],
+      "ownership": [
+        {
+          "author": "T",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": [
+        "src/Z.py",
+        "src/a.py",
+        "src/é.py",
+        "src/ｚ.py",
+        "src/naïve.py"
+      ]
+    }
+  ]
+}
