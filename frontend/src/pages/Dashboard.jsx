@@ -59,12 +59,21 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <Link
-          to="/onboarding"
-          className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
-        >
-          View onboarding guide →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to={`/settings/${data.repo}?repo=${encodeURIComponent(data.repo)}`}
+            className="border border-blue-600 text-blue-600 px-4 py-2 rounded text-sm hover:bg-blue-50"
+          >
+            Repository Settings
+          </Link>
+
+          <Link
+            to="/onboarding"
+            className="bg-blue-600 text-white px-4 py-2 rounded text-sm hover:bg-blue-700"
+          >
+            View onboarding guide →
+          </Link>
+        </div>
       </div>
 
       {files.length < 10 && (

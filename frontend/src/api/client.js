@@ -12,6 +12,16 @@ const API_BASE_URL = 'http://localhost:8080'
 const POLL_INTERVAL = 2000
 const MAX_POLLS = 120
 
+// Shared Axios instance
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+// Mock repository samples
 const mockSamples = {
   flask: flaskSample,
   requests: requestsSample,
@@ -19,6 +29,59 @@ const mockSamples = {
   express: expressSample,
 }
 
+// Default repository settings
+const DEFAULT_SETTINGS = {
+  highThreshold: 65,
+  mutedFiles: [],
+}
+
+// Temporary settings storage for mock mode
+const mockSettings = {}
+
+// Get repository settings
+export async function getRepoSettings(repoId) {
+  if (USE_MOCK) {
+    return mockSettings[repoId] || { ...DEFAULT_SETTINGS }
+  }
+
+  try {
+    const response = await api.get(
+      `/api/settings/${encodeURIComponent(repoId)}`
+    )
+
+    return response.data
+  } catch (error) {
+    if (error.response?.status === 404) {
+      return { ...DEFAULT_SETTINGS }
+    }
+
+    throw error
+  }
+}
+
+// Save repository settings
+export async function saveRepoSettings(repoId, settings) {
+  if (USE_MOCK) {
+    mockSettings[repoId] = {
+      ...settings,
+      mutedFiles: [...settings.mutedFiles],
+    }
+
+    return mockSettings[repoId]
+  }
+
+  const response = await api.post(
+    `/api/settings/${encodeURIComponent(repoId)}`,
+    {
+      highThreshold: settings.highThreshold,
+      mutedFiles: settings.mutedFiles,
+    }
+  )
+
+  return response.data
+}
+
+// Generate onboarding guide
 function buildGuide(name, files) {
   const top = [...files]
     .sort((a, b) => b.riskScore - a.riskScore)
@@ -53,10 +116,12 @@ Risk scores are indicative signals, not proof of bugs.
 `
 }
 
+// Wait helper for analysis polling
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+// Get repository analysis
 export async function getAnalysis(repoUrl) {
   if (USE_MOCK) {
     await wait(700)
@@ -85,6 +150,7 @@ export async function getAnalysis(repoUrl) {
     }
 
     const selectedAnalysis = sample || analysis
+
     const name = cleanUrl
       ? cleanUrl.replace(/^https?:\/\/github\.com\//i, '')
       : selectedAnalysis.repo
@@ -99,29 +165,35 @@ export async function getAnalysis(repoUrl) {
     }
   }
 
-  const startResponse = await axios.post(
-    `${API_BASE_URL}/api/analyze`,
+  // Start backend analysis
+  const startResponse = await api.post(
+    '/api/analyze',
     { repoUrl }
   )
 
   const { jobId } = startResponse.data
 
   if (!jobId) {
-    throw new Error('The backend did not return an analysis job ID.')
+    throw new Error(
+      'The backend did not return an analysis job ID.'
+    )
   }
 
+  // Poll analysis status
   for (let attempt = 0; attempt < MAX_POLLS; attempt++) {
     await wait(POLL_INTERVAL)
 
-    const response = await axios.get(
-      `${API_BASE_URL}/api/analyze/${jobId}`
+    const response = await api.get(
+      `/api/analyze/${jobId}`
     )
 
     const job = response.data
 
     if (job.status === 'done') {
       if (!job.result) {
-        throw new Error('Analysis finished without a result.')
+        throw new Error(
+          'Analysis finished without a result.'
+        )
       }
 
       return {
@@ -140,7 +212,9 @@ export async function getAnalysis(repoUrl) {
     }
 
     if (!['queued', 'running'].includes(job.status)) {
-      throw new Error(`Unexpected analysis status: ${job.status}`)
+      throw new Error(
+        `Unexpected analysis status: ${job.status}`
+      )
     }
   }
 
