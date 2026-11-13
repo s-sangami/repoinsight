@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,6 +37,7 @@ public class SettingsController {
     private final FixedWindowLimiter reads;
     private final FixedWindowLimiter writes;
 
+    @Autowired
     public SettingsController(AuthTokens tokens, RepoSettingsService settings,
                               @Value("${app.cors.allowed-origins:http://localhost:5173}") String[] allowedOrigins,
                               @Value("${app.settings.reads-per-minute:60}") int readsPerMinute,
