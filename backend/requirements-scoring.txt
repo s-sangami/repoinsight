@@ -8,3 +8,8 @@
 GitPython==3.2.1
 gitdb==4.0.12
 smmap==5.0.3
+
+# Week 4 semantic search (embed.py, search.py). sentence-transformers pulls in torch
+# (2.15.0, CPU build) and transformers; the all-MiniLM-L6-v2 model downloads on first run.
+sentence-transformers==6.3.0
+numpy==2.4.6
