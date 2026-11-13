@@ -16,6 +16,9 @@ import org.springframework.stereotype.Component;
  * settings session (repo-scoped, with the admin flag decided once at the callback). Both are
  * HMAC-SHA256 signed with keys derived from the OAuth client secret and checked in constant time.
  * Neither contains the GitHub user token, which is never kept.
+ *
+ * <p>The repo-list sign-in has a third signed value, the user session: a random id that names a
+ * server-side snapshot of the user's installations. It is signed with a key of its own.
  */
 @Component
 public class AuthTokens {
@@ -26,6 +29,11 @@ public class AuthTokens {
     public record State(String repo, long installationId, String nonce) {}
 
     public record Session(String repo, boolean admin, Instant expiresAt) {}
+
+    /** The repo-list sign-in: only a random id that names the server-side snapshot, never a repo or a token. */
+    public record UserSession(String sessionId, Instant expiresAt) {}
+
+    private static final int MAX_SESSION_ID_LENGTH = 64;
 
     private static final Base64.Encoder B64 = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder B64D = Base64.getUrlDecoder();
@@ -79,6 +87,38 @@ public class AuthTokens {
         } catch (IllegalArgumentException e) {
             throw expiredSession();
         }
+    }
+
+    /**
+     * The repo-list session: {@code u1.<sessionId>.<expiry>.<mac>}, signed with its own key so it can
+     * never verify as a settings session (or the other way round). The id must be base64url text.
+     */
+    public String signUserSession(String sessionId, Instant expiresAt) {
+        if (!validSessionId(sessionId)) {
+            throw new IllegalArgumentException("sessionId must be 1-" + MAX_SESSION_ID_LENGTH + " base64url characters");
+        }
+        String body = "u1." + sessionId + "." + expiresAt.getEpochSecond();
+        return body + "." + mac("usersession", body);
+    }
+
+    /** The user session if its signature and expiry check out, else UNAUTHORIZED. */
+    public UserSession verifyUserSession(String value) {
+        String[] p = verified("usersession", value, "u1", 4);
+        try {
+            Instant expires = Instant.ofEpochSecond(Long.parseLong(p[2]));
+            if (expires.isBefore(clock.instant()) || !validSessionId(p[1])) {
+                throw expiredSession();
+            }
+            return new UserSession(p[1], expires);
+        } catch (IllegalArgumentException e) {
+            throw expiredSession();
+        }
+    }
+
+    private static boolean validSessionId(String id) {
+        return id != null && !id.isEmpty() && id.length() <= MAX_SESSION_ID_LENGTH
+                && id.chars().allMatch(c -> (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                        || (c >= '0' && c <= '9') || c == '-' || c == '_');
     }
 
     private String[] verified(String purpose, String value, String version, int parts) {

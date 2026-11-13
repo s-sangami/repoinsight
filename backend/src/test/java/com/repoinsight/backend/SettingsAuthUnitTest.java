@@ -142,6 +142,76 @@ class SettingsAuthUnitTest {
         assertEquals(ErrorCode.INTERNAL_ERROR, e.code());
     }
 
+    // ---- repo-list user session
+
+    @Test
+    void userSessionRoundTripsAndCarriesOnlyTheIdAndExpiry() {
+        AuthTokens tokens = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW));
+        Instant expires = NOW.plus(Duration.ofMinutes(30));
+
+        String cookie = tokens.signUserSession("Abc_123-xyz", expires);
+
+        assertTrue(cookie.startsWith("u1.Abc_123-xyz."));
+        assertEquals(new AuthTokens.UserSession("Abc_123-xyz", expires), tokens.verifyUserSession(cookie));
+    }
+
+    @Test
+    void expiredTamperedAndMalformedUserSessionsAreUnauthorized() {
+        AuthTokens tokens = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW));
+        String cookie = tokens.signUserSession("session1", NOW.plusSeconds(60));
+        String otherId = cookie.replace("session1", "session2");
+        String longerLife = cookie.replaceFirst("\\." + NOW.plusSeconds(60).getEpochSecond() + "\\.",
+                "." + NOW.plusSeconds(99999).getEpochSecond() + ".");
+
+        AuthTokens later = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW.plusSeconds(120)));
+        assertEquals(ErrorCode.UNAUTHORIZED, assertThrows(AnalysisException.class, () -> later.verifyUserSession(cookie)).code());
+        for (String bad : new String[] {null, "", "junk", "u1.a.b", cookie + "A", otherId, longerLife,
+                cookie.replace("u1.", "u2.")}) {
+            AnalysisException e = assertThrows(AnalysisException.class, () -> tokens.verifyUserSession(bad));
+            assertEquals(ErrorCode.UNAUTHORIZED, e.code());
+        }
+        assertNotEquals(cookie, otherId);
+        assertNotEquals(cookie, longerLife);
+    }
+
+    @Test
+    void aUserSessionAndASettingsSessionNeverVerifyAsEachOther() {
+        AuthTokens tokens = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW));
+        Instant expires = NOW.plusSeconds(60);
+        String user = tokens.signUserSession("session1", expires);
+        String settings = tokens.signSession("a/b", true, expires);
+
+        assertThrows(AnalysisException.class, () -> tokens.verifySession(user));
+        assertThrows(AnalysisException.class, () -> tokens.verifyUserSession(settings));
+        assertThrows(AnalysisException.class, () -> tokens.verifyState(user));
+        // the same body signed with the settings key is not accepted as a user session
+        String body = "u1.session1." + expires.getEpochSecond();
+        String forged = body + "." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
+                GitHubOAuthCredentials.hmac(SettingsAuthTestSupport.credentials().signingKey("session"),
+                        body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertThrows(AnalysisException.class, () -> tokens.verifyUserSession(forged));
+    }
+
+    @Test
+    void aUserSessionSignedWithAnotherSecretIsRejected() {
+        AuthTokens tokens = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW));
+        Map<String, String> env = new HashMap<>(SettingsAuthTestSupport.env());
+        env.put(GitHubOAuthCredentials.CLIENT_SECRET_VARIABLE, "a-different-secret");
+        AuthTokens other = new AuthTokens(new GitHubOAuthCredentials(env::get), at(NOW));
+
+        String foreign = other.signUserSession("session1", NOW.plusSeconds(60));
+
+        assertEquals(ErrorCode.UNAUTHORIZED, assertThrows(AnalysisException.class, () -> tokens.verifyUserSession(foreign)).code());
+    }
+
+    @Test
+    void onlyBase64UrlSessionIdsCanBeSigned() {
+        AuthTokens tokens = new AuthTokens(SettingsAuthTestSupport.credentials(), at(NOW));
+        for (String bad : new String[] {null, "", "has.dot", "has space", "a".repeat(65)}) {
+            assertThrows(IllegalArgumentException.class, () -> tokens.signUserSession(bad, NOW.plusSeconds(60)));
+        }
+    }
+
     // ---- limiter
 
     @Test
