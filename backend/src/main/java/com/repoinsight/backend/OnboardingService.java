@@ -22,10 +22,12 @@ public class OnboardingService {
 
     private final IndexStatusStore status;
     private final ScoredResultService scoredResults;
+    private final SettingsProvider settings;
 
-    public OnboardingService(IndexStatusStore status, ScoredResultService scoredResults) {
+    public OnboardingService(IndexStatusStore status, ScoredResultService scoredResults, SettingsProvider settings) {
         this.status = status;
         this.scoredResults = scoredResults;
+        this.settings = settings;
     }
 
     public OnboardingResponse guide(RepoUrl repo) {
@@ -58,8 +60,12 @@ public class OnboardingService {
         JsonNode result = scored.map(ScoredResultService.ScoredResult::result).orElse(null);
         String scoredSha = scored.map(ScoredResultService.ScoredResult::commitSha).orElse(indexed.commitSha());
 
-        List<OnboardingResponse.RiskyFile> files = result == null
-                ? List.of() : OnboardingGuideBuilder.riskyFiles(result, OnboardingGuideBuilder.MAX_RISKY_FILES);
+        // the repo's muted files are left out, as in the PR check
+        List<OnboardingResponse.RiskyFile> files = result == null ? List.of()
+                : OnboardingGuideBuilder.riskyFiles(result, OnboardingGuideBuilder.MAX_RISKY_FILES,
+                        settings.forRepo(repo.fullName()).mutedFiles());
+        // sanitised again on the way out, so rows stored before the sanitiser existed are covered too
+        String overview = OverviewSanitizer.clean(indexed.overview());
         List<OnboardingResponse.WhoToAsk> ask = OnboardingGuideBuilder.whoToAsk(files, OnboardingGuideBuilder.MAX_ASK);
         OnboardingResponse.IndexInfo info = info(newest);
 
@@ -68,11 +74,11 @@ public class OnboardingService {
                 scoredSha,
                 result == null || !scoredSha.equals(info.commitSha()),
                 info,
-                indexed.overview(),
-                indexed.overviewModel(),
+                overview,
+                overview == null ? null : indexed.overviewModel(),
                 files,
                 ask,
-                OnboardingGuideBuilder.markdown(repo.fullName(), indexed.overview(), files, ask),
+                OnboardingGuideBuilder.markdown(repo.fullName(), overview, files, ask),
                 OnboardingGuideBuilder.NOTE);
     }
 

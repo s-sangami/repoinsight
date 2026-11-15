@@ -27,10 +27,18 @@ final class OnboardingGuideBuilder {
 
     /** The top files by risk, highest first. Ties keep the order of the stored result. */
     static List<OnboardingResponse.RiskyFile> riskyFiles(JsonNode result, int limit) {
+        return riskyFiles(result, limit, java.util.Set.of());
+    }
+
+    /**
+     * As above, leaving out the repo's muted files (exact paths, the same setting the PR check uses),
+     * both as entries and as co-changed partners.
+     */
+    static List<OnboardingResponse.RiskyFile> riskyFiles(JsonNode result, int limit, java.util.Set<String> muted) {
         List<OnboardingResponse.RiskyFile> files = new ArrayList<>();
         for (JsonNode f : result.path("files")) {
             String path = f.path("path").asString("");
-            if (path.isEmpty() || !f.path("riskScore").isNumber()) {
+            if (path.isEmpty() || muted.contains(path) || !f.path("riskScore").isNumber()) {
                 continue;
             }
             files.add(new OnboardingResponse.RiskyFile(
@@ -41,7 +49,7 @@ final class OnboardingGuideBuilder {
                     strings(f.path("reasons")),
                     RepoChunker.topOwner(f),
                     owners(f.path("ownership")),
-                    strings(f.path("coChanged"))));
+                    strings(f.path("coChanged")).stream().filter(c -> !muted.contains(c)).toList()));
         }
         files.sort(Comparator.comparingDouble(OnboardingResponse.RiskyFile::riskScore).reversed()); // stable
         return List.copyOf(files.subList(0, Math.min(limit, files.size())));
