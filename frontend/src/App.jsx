@@ -4,13 +4,13 @@ import Navbar from './components/Navbar'
 import InputPage from './pages/InputPage'
 import Dashboard from './pages/Dashboard'
 import FileDetail from './pages/FileDetail'
-import Onboarding from './pages/Onboarding'
 import Settings from './pages/Settings'
 
 function NotFound() {
   return (
     <div className="text-center p-16">
       <h1 className="text-3xl font-bold">Page not found</h1>
+
       <Link
         to="/"
         className="text-blue-600 hover:underline mt-4 inline-block"
@@ -31,11 +31,12 @@ export default function App() {
           <Route path="/" element={<InputPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/file" element={<FileDetail />} />
-          <Route path="/onboarding" element={<Onboarding />} />
+
           <Route
             path="/settings/:owner/:repo"
             element={<Settings />}
           />
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

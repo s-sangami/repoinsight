@@ -32,7 +32,7 @@ export default function Settings() {
         setLoading(true)
         setError('')
 
-        const settings = await getRepoSettings(repoId)
+        const settings = await getRepoSettings(owner, repo)
 
         if (active) {
           setHighThreshold(settings.highThreshold ?? 65)
@@ -56,7 +56,7 @@ export default function Settings() {
     return () => {
       active = false
     }
-  }, [repoId])
+  }, [owner, repo])
 
   // Add or remove a muted file
   function toggleMutedFile(path) {
@@ -74,7 +74,7 @@ export default function Settings() {
       setMessage('')
       setError('')
 
-      await saveRepoSettings(repoId, {
+      await saveRepoSettings(owner, repo, {
         highThreshold,
         mutedFiles,
       })
@@ -143,7 +143,7 @@ export default function Settings() {
         </h2>
 
         {summary ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
               <p className="text-sm text-gray-500">Files Scored</p>
               <p className="text-2xl font-bold">
@@ -171,10 +171,17 @@ export default function Settings() {
                 {summary.low ?? 0}
               </p>
             </div>
+
+            <div>
+              <p className="text-sm text-gray-500">Average Risk</p>
+              <p className="text-2xl font-bold">
+                {summary.averageRisk ?? 0}
+              </p>
+            </div>
           </div>
         ) : (
           <p className="text-sm text-gray-500">
-            Risk summary will be displayed when the backend provides analysis summary data.
+            Risk summary will be displayed when analysis summary data is available.
           </p>
         )}
       </section>

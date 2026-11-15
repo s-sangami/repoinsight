@@ -7,10 +7,12 @@ import requestsSample from '../mock/requests_frontend.json'
 import blackSample from '../mock/black_frontend.json'
 import expressSample from '../mock/express_frontend.json'
 
-const USE_MOCK = true // Change to false when backend is ready
+const USE_MOCK = true // Keep true until backend is ready
 const API_BASE_URL = 'http://localhost:8080'
 const POLL_INTERVAL = 2000
 const MAX_POLLS = 120
+
+const SETTINGS_STORAGE_KEY = 'repoinsight_settings'
 
 // Shared Axios instance
 const api = axios.create({
@@ -35,85 +37,120 @@ const DEFAULT_SETTINGS = {
   mutedFiles: [],
 }
 
-// Temporary settings storage for mock mode
+// Fallback storage if localStorage is unavailable
 const mockSettings = {}
 
+// Get settings from localStorage
+function getStoredSettings(repoId) {
+  const storageKey = `${SETTINGS_STORAGE_KEY}_${repoId}`
+
+  try {
+    const storedSettings = localStorage.getItem(storageKey)
+
+    if (storedSettings) {
+      return JSON.parse(storedSettings)
+    }
+  } catch (error) {
+    console.warn('Could not read saved mock settings:', error)
+  }
+
+  return mockSettings[repoId] || DEFAULT_SETTINGS
+}
+
+// Save settings to localStorage
+function storeSettings(repoId, settings) {
+  const storageKey = `${SETTINGS_STORAGE_KEY}_${repoId}`
+
+  const savedSettings = {
+    ...settings,
+    mutedFiles: [...(settings.mutedFiles || [])],
+  }
+
+  mockSettings[repoId] = savedSettings
+
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(savedSettings)
+    )
+  } catch (error) {
+    console.warn('Could not save mock settings:', error)
+  }
+
+  return savedSettings
+}
+
+// Convert API errors into readable errors
+function parseError(error) {
+  const data = error.response?.data
+
+  const parsedError = new Error(
+    data?.message || error.message || 'Something went wrong.'
+  )
+
+  parsedError.code = data?.code || 'UNKNOWN_ERROR'
+  parsedError.status = error.response?.status || null
+  parsedError.retryAfter =
+    error.response?.headers?.['retry-after'] || null
+
+  return parsedError
+}
+
 // Get repository settings
-export async function getRepoSettings(repoId) {
+export async function getRepoSettings(owner, repo) {
+  const repoId = `${owner}/${repo}`
+
   if (USE_MOCK) {
-    return mockSettings[repoId] || { ...DEFAULT_SETTINGS }
+    const settings = getStoredSettings(repoId)
+
+    return {
+      ...settings,
+      mutedFiles: [...(settings.mutedFiles || [])],
+    }
   }
 
   try {
     const response = await api.get(
-      `/api/settings/${encodeURIComponent(repoId)}`
+      `/api/settings/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
     )
 
     return response.data
   } catch (error) {
-    if (error.response?.status === 404) {
-      return { ...DEFAULT_SETTINGS }
+    if (
+      error.response?.status === 404 &&
+      error.response?.data?.code === 'SETTINGS_NOT_FOUND'
+    ) {
+      return {
+        ...DEFAULT_SETTINGS,
+        mutedFiles: [],
+      }
     }
 
-    throw error
+    throw parseError(error)
   }
 }
 
 // Save repository settings
-export async function saveRepoSettings(repoId, settings) {
-  if (USE_MOCK) {
-    mockSettings[repoId] = {
-      ...settings,
-      mutedFiles: [...settings.mutedFiles],
-    }
+export async function saveRepoSettings(owner, repo, settings) {
+  const repoId = `${owner}/${repo}`
 
-    return mockSettings[repoId]
+  if (USE_MOCK) {
+    return storeSettings(repoId, settings)
   }
 
-  const response = await api.post(
-    `/api/settings/${encodeURIComponent(repoId)}`,
-    {
-      highThreshold: settings.highThreshold,
-      mutedFiles: settings.mutedFiles,
-    }
-  )
+  try {
+    const response = await api.post(
+      `/api/settings/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        highThreshold: settings.highThreshold,
+        mutedFiles: settings.mutedFiles,
+      }
+    )
 
-  return response.data
-}
-
-// Generate onboarding guide
-function buildGuide(name, files) {
-  const top = [...files]
-    .sort((a, b) => b.riskScore - a.riskScore)
-    .slice(0, 5)
-
-  const high = files.filter(
-    (f) => f.riskLevel === 'high'
-  ).length
-
-  return `# Welcome to ${name}
-
-This guide covers ${files.length} analyzed files, ${high} of them flagged as high potential risk.
-
-## Where to start
-
-1. Read the README and the main entry point.
-2. Review the files listed below before making changes.
-3. Check who owns each file and ask them questions.
-
-## Files that need extra care
-
-${top
-  .map(
-    (f) =>
-      `- \`${f.path}\`: risk score ${f.riskScore}. ${f.reasons?.[0] || ''}`
-  )
-  .join('\n')}
-
-## Important note
-
-Risk scores are indicative signals, not proof of bugs.
-`
+    return response.data
+  } catch (error) {
+    throw parseError(error)
+  }
 }
 
 // Wait helper for analysis polling
@@ -158,10 +195,6 @@ export async function getAnalysis(repoUrl) {
     return {
       ...selectedAnalysis,
       repo: name,
-      onboardingGuide: buildGuide(
-        name,
-        selectedAnalysis.files || []
-      ),
     }
   }
 
@@ -196,13 +229,7 @@ export async function getAnalysis(repoUrl) {
         )
       }
 
-      return {
-        ...job.result,
-        onboardingGuide: buildGuide(
-          job.result.repo,
-          job.result.files || []
-        ),
-      }
+      return job.result
     }
 
     if (job.status === 'failed') {
