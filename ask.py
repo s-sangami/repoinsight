@@ -20,7 +20,8 @@ Needs: pip install anthropic  (anthropic provider only), plus embed.py's package
 
 Usage:
     python ask.py "how are fixtures resolved" [--index pytest_embeddings.json] [-k 5] [--dry-run]
-                  [--provider anthropic|openai] [--model NAME]
+                  [--provider anthropic|openai] [--model NAME] [--include-tests]
+Answers use temperature 0.1. Test code is left out of retrieval unless --include-tests is given.
 """
 import argparse
 import json
@@ -33,6 +34,7 @@ from search import retrieve
 
 CLAUDE_MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 16000
+TEMPERATURE = 0.1                 # factual answers about code (chatbot-settings.md section 4)
 OMNIROUTE_BASE_URL = "http://localhost:20128/v1"
 OPENAI_MAX_TOKENS = 4096          # free routed models often cap output lower than Claude
 OPENAI_TIMEOUT = 180              # seconds; free models can be slow
@@ -84,7 +86,7 @@ def call_claude(system, user, model=CLAUDE_MODEL):
     client = anthropic.Anthropic()       # reads ANTHROPIC_API_KEY itself
     try:
         response = client.messages.create(
-            model=model, max_tokens=MAX_TOKENS, system=system,
+            model=model, max_tokens=MAX_TOKENS, temperature=TEMPERATURE, system=system,
             messages=[{"role": "user", "content": user}],
         )
     except anthropic.AuthenticationError:
@@ -113,7 +115,7 @@ def call_openai_compatible(system, user, model):
     if key:
         headers["Authorization"] = f"Bearer {key}"
     body = json.dumps({
-        "model": model, "max_tokens": OPENAI_MAX_TOKENS, "stream": False,
+        "model": model, "max_tokens": OPENAI_MAX_TOKENS, "temperature": TEMPERATURE, "stream": False,
         "messages": [{"role": "system", "content": system},
                      {"role": "user", "content": user}],
     }).encode("utf-8")
@@ -160,6 +162,8 @@ def main():
     ap.add_argument("question")
     ap.add_argument("--index", default="pytest_embeddings.json")
     ap.add_argument("-k", type=int, default=5)
+    ap.add_argument("--include-tests", action="store_true",
+                    help="also retrieve test code (testing/, tests/, test_*.py); off by default")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the prompt and a token estimate without calling the API")
     ap.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic")
@@ -174,7 +178,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    hits, _ = retrieve(a.question, a.index, a.k)
+    hits, _ = retrieve(a.question, a.index, a.k, a.include_tests)
     chunks = [c for c, _ in hits]
     user = build_user_message(a.question, chunks)
 

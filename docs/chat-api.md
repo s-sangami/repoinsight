@@ -13,7 +13,7 @@ Answers one question about a repo from its indexed code chunks. Each call stands
 Flow:
 
 1. Embed the question with `all-MiniLM-L6-v2`, normalised (the same model as the chunks).
-2. Take the top `k` chunks of the repo by cosine similarity (`k` = 5, server config `app.chat.top-k`). Ties keep index order.
+2. Take the top `k` chunks of the repo by cosine similarity (`k` = 5, server config `app.chat.top-k`). Ties keep index order. Test code is left out: chunks whose path starts with `testing/` or `tests/`, or whose file name contains `test_` (`search.is_test_path`; `--include-tests` turns this off in the Python tools).
 3. Build the prompt from those chunks (section 4) and call the LLM once.
 4. Return the answer and the `k` chunks as `sources`, in the order they were numbered in the prompt.
 
@@ -107,7 +107,7 @@ A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`.
 | Messages | One system message, one user message. No history |
 | Max output tokens | 16000 for Claude; 4096 for OpenAI-compatible endpoints (free routed models cap output lower) |
 | Timeout | 180 s for OpenAI-compatible endpoints |
-| Temperature | Not set (provider default) |
+| Temperature | 0.1 |
 | Providers | Anthropic API (default model `claude-haiku-4-5`), or any OpenAI-compatible `/chat/completions` endpoint such as a local OmniRoute (`http://localhost:20128/v1`) |
 | Keys | From environment variables only (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`); never logged, stored or returned |
 
@@ -175,24 +175,23 @@ For scale: pytest at `fc9a7ef67` is 5431 chunks from 265 files.
 
 ## 7. Retrieval baseline
 
-`eval_retrieval.py` with `eval/pytest_questions.json` (20 questions, each with the file or files that should be retrieved) measures retrieval before any tuning. A question hits when at least one expected file is among the top-5 chunks' files.
+`eval_retrieval.py` with `eval/pytest_questions.json` (20 questions, each with the file or files that should be retrieved) measures retrieval. A question hits when at least one expected file is among the top-5 chunks' files. Index `pytest_embeddings.json`, k = 5.
 
-| Setting | Value |
-|---|---|
-| Index | `pytest_embeddings.json`, 5431 chunks |
-| k | 5 |
-| Hit rate | 18/20 (90%) |
-| Misses | q04 stdout/stderr capture (`capture.py`): top 5 are `_py/path.py` and test files. q16 `pytest.warns` (`recwarn.py`): top 5 are `hookspec.py`, `terminal.py` and test files |
+| Run | Chunks searched | Hit rate @5 | Misses |
+|---|---|---|---|
+| Baseline, tests included (`--include-tests`) | 5431 | 18/20 (90%) | q04 stdout/stderr capture (`capture.py`): top 5 are `_py/path.py` and test files. q16 `pytest.warns` (`recwarn.py`): top 5 are `hookspec.py`, `terminal.py` and test files |
+| Tests excluded (default) | 1948 | 20/20 (100%) | None |
 
-Both misses are pulled towards files under `testing/`, which are indexed alongside the source. Changes are measured against this baseline one at a time (`chatbot-settings.md` section 8).
+Excluding test code drops 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`); no `src/` file is affected. No question got worse: q04 now hits at rank 2 and q16 at rank 4, and q02, q09, q11, q17 and q18 move up to rank 1. Every other question keeps its rank.
+
+20/20 means the set no longer separates settings at k = 5; harder questions are needed before tuning k or chunk size. Changes are measured one at a time (`chatbot-settings.md` section 8).
 
 ---
 
 ## Open items
 
 - `REPO_NOT_INDEXED` and `LLM_UNAVAILABLE` are new codes; add them to `api-contract.md` section 5. That section currently says 503 reuses `INTERNAL_ERROR`.
-- `chatbot-settings.md` proposes a different not-found phrase ("I don't know based on the retrieved files"), temperature 0.1 and about 500 answer tokens. This contract follows `ask.py`; agree on one set and update the other document.
-- `chatbot-settings.md` section 1 says to skip test files, but the current index includes `testing/` (150 of 265 files) and both baseline misses come from test files outranking the source.
+- Test code is filtered at query time but still chunked and embedded. Skipping it at chunking time (`chatbot-settings.md` section 1) would shrink the pytest index from 5431 to 1948 chunks; the filter would then only matter for older indexes.
 - Post-answer checks (`chatbot-settings.md` section 6) are not in `ask.py` yet, so the response has no field for their result.
 - Whether the Ollama fallback is tried before returning `LLM_UNAVAILABLE`.
 - Auth: whether chat needs the signed-in cookie or is open for analysed public repos.

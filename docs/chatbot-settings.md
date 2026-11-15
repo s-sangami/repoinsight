@@ -51,7 +51,7 @@ Why: the chatbot can answer "who owns this?" and "what changes with it?" from me
 | LLM | Claude via the Anthropic API. The model is configurable |
 | Fallback | Local Ollama model when the API is unavailable |
 | Temperature | 0.1 (factual answers about code, not creative ones) |
-| Max answer length | About 500 tokens for chat answers. The onboarding guide may be longer |
+| Max answer length | 16000 output tokens for Claude; 4096 for OpenAI-compatible endpoints such as OmniRoute, whose free routed models cap output lower (`ask.py`). The onboarding guide may be longer |
 | Output format | Markdown. Inline code for paths and identifiers |
 
 ### API key
@@ -63,7 +63,7 @@ The Anthropic API key is read from an environment variable only. It is never wri
 The system prompt must say, in plain words:
 1. Answer only from the retrieved context. Don't use outside knowledge about the repo.
 2. Cite the file path (and lines) for every claim about the code.
-3. If the context doesn't contain the answer, say "I don't know based on the retrieved files". Never guess.
+3. If the context doesn't contain the answer, or only part of it, say "not in the retrieved context" for the missing part. Never guess.
 4. Never invent file paths, function names, owners or scores.
 5. Risk scores show potential areas of concern, not guaranteed bugs. Say so when discussing them.
 6. Don't claim to understand the whole codebase. Only the retrieved parts.
