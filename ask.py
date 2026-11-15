@@ -208,7 +208,7 @@ def main():
     ap.add_argument("--index", default="pytest_embeddings.json")
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--include-tests", action="store_true",
-                    help="also retrieve test code (testing/, tests/, test_*.py); off by default")
+                    help="also retrieve test code (see is_test_path in search.py); off by default")
     ap.add_argument("--max-per-file", type=int, default=DEFAULT_MAX_PER_FILE,
                     help=f"most chunks of one file in the top k, 0 = no cap (default "
                          f"{DEFAULT_MAX_PER_FILE})")

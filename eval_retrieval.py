@@ -83,7 +83,7 @@ def main():
     ap.add_argument("--index", help="embeddings file (default: the question file's 'index')")
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--include-tests", action="store_true",
-                    help="also search test code (testing/, tests/, test_*.py); off by default")
+                    help="also search test code (see is_test_path in search.py); off by default")
     ap.add_argument("--max-per-file", default=str(DEFAULT_MAX_PER_FILE),
                     help="most chunks of one file in the top k, 0 = no cap; one value or a "
                          f"comma-separated list (default {DEFAULT_MAX_PER_FILE})")

@@ -13,12 +13,14 @@ no cap), so one big file cannot fill all the slots.
 Usage:
     python search.py "how are fixtures resolved" [--index pytest_embeddings.json] [-k 5]
                      [--include-tests] [--max-per-file 2] [--bm25-weight 0.0]
-Test code (paths under testing/ or tests/, or a file name containing test_) is left out of
-the search unless --include-tests is given.
+Test code (is_test_path: a folder named test, tests, testing or __tests__, a file name that
+starts with test_ or ends in _test.py, .test.ts and similar, or conftest.py; the same rule as
+risk.in_scope) is left out of the search unless --include-tests is given.
 """
 import argparse
 import json
 import math
+import os
 import re
 import sys
 from collections import Counter
@@ -27,6 +29,7 @@ import numpy as np
 
 from embed import MODEL
 
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "weights.json")
 SNIPPET_LINES = 6
 SNIPPET_WIDTH = 100
 DEFAULT_MAX_PER_FILE = 2          # chunks of one file kept in the top k; 0 = no cap
@@ -50,9 +53,31 @@ def load_index(path):
     return chunks, mat
 
 
+def _load_test_rules():
+    """The test-code part of the scope rules in config/weights.json, the same lists that
+    risk.in_scope() and the Java FileScorer.inScope() read: folder names (the test-like ones:
+    test, tests, testing, __tests__, testsuite, testing_utils), file-name prefixes and
+    suffixes, and exact file names (conftest.py). docs, vendor, build and similar folders
+    are scoring exclusions, not test code, so they are not part of this rule."""
+    with open(CONFIG_PATH, encoding="utf-8") as f:
+        excl = json.load(f)["excluded"]
+    dirs = frozenset(d for d in excl["dirs"] if d.startswith("test") or d == "__tests__")
+    return (dirs, tuple(excl["filePrefixes"]), tuple(excl["fileSuffixes"]),
+            frozenset(excl["fileNames"]))
+
+
+TEST_DIRS, TEST_PREFIXES, TEST_SUFFIXES, TEST_NAMES = _load_test_rules()
+
+
 def is_test_path(path):
-    """Test code: under testing/ or tests/ at the repo root, or a file name containing test_."""
-    return path.startswith(("testing/", "tests/")) or "test_" in path.rsplit("/", 1)[-1]
+    """Test code, by the same rule as risk.in_scope(): any folder in the path is named like
+    TEST_DIRS (any depth, any case), or the lower-cased file name starts with a TEST_PREFIXES
+    entry, ends with a TEST_SUFFIXES entry, or is one of TEST_NAMES. Whole names only:
+    latest_util.py and a folder called tests_helpers are not test code."""
+    parts = path.lower().split("/")
+    base = parts[-1]
+    return (any(p in TEST_DIRS for p in parts[:-1]) or base.startswith(TEST_PREFIXES)
+            or base.endswith(TEST_SUFFIXES) or base in TEST_NAMES)
 
 
 def drop_tests(chunks, mat):
@@ -159,7 +184,7 @@ def main():
     ap.add_argument("--index", default="pytest_embeddings.json")
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--include-tests", action="store_true",
-                    help="also search test code (testing/, tests/, test_*.py); off by default")
+                    help="also search test code (see is_test_path in search.py); off by default")
     ap.add_argument("--max-per-file", type=int, default=DEFAULT_MAX_PER_FILE,
                     help="most chunks of one file in the top k; 0 = no cap "
                          f"(default {DEFAULT_MAX_PER_FILE})")
