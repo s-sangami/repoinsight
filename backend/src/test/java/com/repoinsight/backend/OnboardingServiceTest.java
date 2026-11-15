@@ -33,6 +33,7 @@ class OnboardingServiceTest {
 
     private IndexStatusStore status;
     private ScoredResultService scored;
+    private SettingsProvider settings;
     private OnboardingService service;
 
     @BeforeEach
@@ -43,7 +44,38 @@ class OnboardingServiceTest {
         when(status.latestReady(anyString())).thenReturn(Optional.empty());
         when(scored.findLatest(anyString())).thenReturn(Optional.empty());
         when(scored.findLatestForCommit(anyString(), anyString())).thenReturn(Optional.empty());
-        service = new OnboardingService(status, scored);
+        settings = mock(SettingsProvider.class);
+        when(settings.forRepo(anyString())).thenReturn(RepoSettings.DEFAULTS);
+        service = new OnboardingService(status, scored, settings);
+    }
+
+    @Test
+    void mutedFilesAreLeftOutOfTheRiskyListAndTheOwnerList() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "Overview.");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+        when(settings.forRepo("Octo/Demo")).thenReturn(new RepoSettings(65, java.util.Set.of("src/a.py", "src/b.py")));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals(List.of(), r.riskyFiles());
+        assertEquals(List.of(), r.whoToAsk());
+        assertFalse(r.guide().contains("src/a.py"));
+    }
+
+    @Test
+    void theOverviewIsSanitisedOnTheWayOutEvenIfStoredRaw() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null,
+                "Great ![x](http://evil/p.png) tool, see [docs](http://evil) <script>1</script>");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("Great x tool, see docs 1", r.overview());
+        assertFalse(r.guide().contains("evil"));
     }
 
     private static IndexStatusStore.IndexStatus row(String sha, IndexStatusStore.State state, String error,

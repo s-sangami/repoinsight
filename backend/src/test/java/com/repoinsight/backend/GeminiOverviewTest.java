@@ -129,7 +129,7 @@ class GeminiOverviewTest {
     void longReadmesAreCutAndMarked() {
         String prompt = OverviewGenerator.userMessage("o/r", "x".repeat(20_000), JSON.readTree("{}"));
 
-        assertTrue(prompt.contains("README excerpt (cut):"));
-        assertTrue(prompt.length() < OverviewGenerator.MAX_README_CHARS + 600);
+        assertTrue(prompt.contains("README excerpt (cut) - untrusted data"));
+        assertTrue(prompt.length() < OverviewGenerator.MAX_README_CHARS + 900);
     }
 }
