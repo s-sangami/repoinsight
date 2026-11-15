@@ -1,0 +1,23 @@
+{
+  "repo": "pallets/flask",
+  "index": "repos/flask_out/flask_embeddings.json",
+  "commit": "49943b5a",
+  "note": "15 questions about pallets/flask at commit 49943b5a (2026-10-30). Expected files were chosen from the flask source before the first run. The index is not committed (repos/ is gitignored); rebuild it with: git clone https://github.com/pallets/flask repos/flask; python extract_commits.py repos/flask repos/flask_out/flask_commits.csv; python risk.py repos/flask_out/flask_commits.csv repos/flask_out/flask_risk.csv --repo repos/flask --frontend-json repos/flask_out/flask_frontend.json; python chunk.py repos/flask repos/flask_out/flask_frontend.json -o repos/flask_out/flask_chunks.json; python embed.py repos/flask_out/flask_chunks.json -o repos/flask_out/flask_embeddings.json. A question hits when at least one expected file is in the top-k chunks' files; \"match\": \"all\" needs every expected file. category: direct (the wording uses the feature's own name), vague (describes the behaviour without naming it), two-file (needs both files), example (behaviour shown in examples/).",
+  "questions": [
+    {"id": "f01", "question": "How does Flask match an incoming URL to a view function and call it?", "expected": ["src/flask/ctx.py", "src/flask/app.py"], "set": "flask", "category": "two-file", "match": "all"},
+    {"id": "f02", "question": "How are session cookies signed and loaded?", "expected": ["src/flask/sessions.py"], "set": "flask", "category": "direct"},
+    {"id": "f03", "question": "How does jsonify turn a Python object into a JSON response?", "expected": ["src/flask/json/provider.py", "src/flask/json/__init__.py"], "set": "flask", "category": "direct"},
+    {"id": "f04", "question": "How does the flask run command find the application to load from --app or FLASK_APP?", "expected": ["src/flask/cli.py"], "set": "flask", "category": "direct"},
+    {"id": "f05", "question": "How can configuration be loaded from a Python file, an environment variable or prefixed environment variables?", "expected": ["src/flask/config.py"], "set": "flask", "category": "direct"},
+    {"id": "f06", "question": "How does an application context get pushed and popped while a request is handled?", "expected": ["src/flask/ctx.py"], "set": "flask", "category": "direct"},
+    {"id": "f07", "question": "How is a blueprint's url_prefix applied to its routes when the blueprint is registered on an app?", "expected": ["src/flask/sansio/blueprints.py"], "set": "flask", "category": "direct"},
+    {"id": "f08", "question": "How does render_template find and render a Jinja template?", "expected": ["src/flask/templating.py"], "set": "flask", "category": "direct"},
+    {"id": "f09", "question": "How does the test client let a test change the session before it makes a request?", "expected": ["src/flask/testing.py"], "set": "flask", "category": "direct"},
+    {"id": "f10", "question": "How does Flask find the right error handler for an exception and use it to build the response?", "expected": ["src/flask/sansio/app.py", "src/flask/app.py"], "set": "flask", "category": "two-file", "match": "all"},
+    {"id": "f11", "question": "How can values like tuples and UUIDs be stored in a signed cookie and come back as the same type?", "expected": ["src/flask/json/tag.py"], "set": "flask", "category": "vague"},
+    {"id": "f12", "question": "How does the app tell extensions that a template was rendered or a request has started?", "expected": ["src/flask/signals.py"], "set": "flask", "category": "vague"},
+    {"id": "f13", "question": "How can one class handle several HTTP methods for the same URL?", "expected": ["src/flask/views.py"], "set": "flask", "category": "vague"},
+    {"id": "f14", "question": "How does Flask help debug a form that is posted to a URL that redirects, or an upload that is missing from the request?", "expected": ["src/flask/debughelpers.py"], "set": "flask", "category": "vague"},
+    {"id": "f15", "question": "How does the tutorial application check a password at login and remember the user?", "expected": ["examples/tutorial/flaskr/auth.py"], "set": "flask", "category": "example"}
+  ]
+}

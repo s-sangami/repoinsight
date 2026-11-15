@@ -1,0 +1,18 @@
+{
+  "repo": "pytest-dev/pytest",
+  "index": "pytest_embeddings.json",
+  "commit": "fc9a7ef67",
+  "note": "Holdout set: 10 questions written after all retrieval settings were fixed, none of them in pytest_questions.json and none about the topics tuned on there. Expected files were chosen from the pytest source before the first run. Settings must not be changed on the strength of this set; it exists to give an honest hit rate. category: direct (the wording uses the feature's own name) or vague (describes the behaviour without naming it).",
+  "questions": [
+    {"id": "h01", "question": "How does pytest upload the output of failed tests to a paste service?", "expected": ["src/_pytest/pastebin.py"], "set": "holdout", "category": "direct"},
+    {"id": "h02", "question": "What prints the Python traceback when a test hangs or the interpreter crashes?", "expected": ["src/_pytest/faulthandler.py"], "set": "holdout", "category": "vague"},
+    {"id": "h03", "question": "How does the --setup-show option print each fixture setup and teardown step?", "expected": ["src/_pytest/setuponly.py", "src/_pytest/setupplan.py"], "set": "holdout", "category": "direct"},
+    {"id": "h04", "question": "How are errors that happen inside background threads noticed and reported?", "expected": ["src/_pytest/threadexception.py"], "set": "holdout", "category": "vague"},
+    {"id": "h05", "question": "How is the on-screen width of wide characters, such as Chinese text, worked out when formatting terminal output?", "expected": ["src/_pytest/_io/wcwidth.py"], "set": "holdout", "category": "vague"},
+    {"id": "h06", "question": "How do pytest.skip, pytest.fail and pytest.exit stop a test or the whole run?", "expected": ["src/_pytest/outcomes.py"], "set": "holdout", "category": "direct"},
+    {"id": "h07", "question": "How does a plugin author run pytest inside a test, in the same process or in a subprocess?", "expected": ["src/_pytest/pytester.py"], "set": "holdout", "category": "direct"},
+    {"id": "h08", "question": "How does pytest provide shell tab completion for its command line options?", "expected": ["src/_pytest/_argcomplete.py", "src/_pytest/config/argparsing.py"], "set": "holdout", "category": "vague"},
+    {"id": "h09", "question": "How are the older tmpdir and testdir fixtures that return py.path objects kept working?", "expected": ["src/_pytest/legacypath.py"], "set": "holdout", "category": "vague"},
+    {"id": "h10", "question": "How is a test's id such as path::Class::method[param] represented and split into parts?", "expected": ["src/_pytest/nodeid.py"], "set": "holdout", "category": "direct"}
+  ]
+}
