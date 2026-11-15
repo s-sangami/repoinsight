@@ -1,0 +1,225 @@
+package com.repoinsight.backend;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+class OnboardingServiceTest {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final RepoUrl REPO = new RepoUrl("Octo", "Demo");
+    private static final String KEY = "octo/demo";
+    private static final String SHA1 = "1".repeat(40);
+    private static final String SHA2 = "2".repeat(40);
+    private static final Instant T = Instant.parse("2026-11-15T10:00:00.789Z");
+
+    private IndexStatusStore status;
+    private ScoredResultService scored;
+    private OnboardingService service;
+
+    @BeforeEach
+    void setUp() {
+        status = mock(IndexStatusStore.class);
+        scored = mock(ScoredResultService.class);
+        when(status.latest(anyString())).thenReturn(Optional.empty());
+        when(status.latestReady(anyString())).thenReturn(Optional.empty());
+        when(scored.findLatest(anyString())).thenReturn(Optional.empty());
+        when(scored.findLatestForCommit(anyString(), anyString())).thenReturn(Optional.empty());
+        service = new OnboardingService(status, scored);
+    }
+
+    private static IndexStatusStore.IndexStatus row(String sha, IndexStatusStore.State state, String error,
+                                                    String overview) {
+        return new IndexStatusStore.IndexStatus(KEY, sha, state, 104, 1957, "all-MiniLM-L6-v2", error, overview,
+                overview == null ? null : "gemini-3.8-flash", T, T);
+    }
+
+    private static ScoredResultService.ScoredResult result(String sha) {
+        JsonNode r = JSON.readTree("""
+                {"files":[{"path":"src/a.py","riskScore":81.2,"riskLevel":"high","reliable":true,"reasons":["r"],
+                  "ownership":[{"author":"Ann","percent":62}],"coChanged":["src/b.py"]}]}""");
+        return new ScoredResultService.ScoredResult(KEY, sha, "weights-v0.1", T, r);
+    }
+
+    @Test
+    void readyGuideComesFromStoredDataAndIsNotStale() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "A demo project.");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("Octo/Demo", r.repo());
+        assertEquals(SHA1, r.commitSha());
+        assertFalse(r.resultStale());
+        assertEquals("ready", r.indexStatus().state());
+        assertEquals(104, r.indexStatus().fileCount());
+        assertEquals(1957, r.indexStatus().chunkCount());
+        assertEquals("2026-11-15T10:00:00Z", r.indexStatus().updatedAt()); // whole seconds
+        assertEquals("A demo project.", r.overview());
+        assertEquals("gemini-3.8-flash", r.overviewModel());
+        assertEquals("src/a.py", r.riskyFiles().get(0).path());
+        assertEquals("Ann", r.whoToAsk().get(0).author());
+        assertTrue(r.guide().contains("A demo project."));
+        assertTrue(r.guide().contains("`src/a.py` - risk 81.2 (high)"));
+        assertNotNull(r.note());
+        verify(scored, never()).findLatest(anyString()); // the commit's own result was found
+    }
+
+    @Test
+    void aReadyIndexWithoutAnOverviewStillGivesTheGuide() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, null);
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertNull(r.overview());
+        assertNull(r.overviewModel());
+        assertTrue(r.guide().contains("_No overview is available for this repository yet._"));
+        assertEquals(1, r.riskyFiles().size());
+    }
+
+    @Test
+    void anEvictedResultFallsBackToTheNewestOneAndIsMarkedStale() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "Overview.");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatest(KEY)).thenReturn(Optional.of(result(SHA2))); // SHA1's result was evicted
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals(SHA2, r.commitSha()); // the data really is from SHA2
+        assertEquals(SHA1, r.indexStatus().commitSha());
+        assertTrue(r.resultStale());
+        assertEquals(1, r.riskyFiles().size());
+    }
+
+    @Test
+    void aNewerCommitStillIndexingKeepsServingTheReadyGuideButMarksItStale() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "Overview.");
+        IndexStatusStore.IndexStatus pending = row(SHA2, IndexStatusStore.State.PENDING, null, null);
+        when(status.latest(KEY)).thenReturn(Optional.of(pending));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("pending", r.indexStatus().state()); // the newest row, so the UI can say "updating"
+        assertEquals(SHA2, r.indexStatus().commitSha());
+        assertEquals(SHA1, r.commitSha());
+        assertTrue(r.resultStale());
+        assertNotNull(r.guide());
+        assertEquals("Overview.", r.overview());
+    }
+
+    @Test
+    void aNewerFailedIndexAlsoMarksTheOlderReadyGuideStale() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "Overview.");
+        IndexStatusStore.IndexStatus failed = row(SHA2, IndexStatusStore.State.FAILED, "Indexing failed unexpectedly.", null);
+        when(status.latest(KEY)).thenReturn(Optional.of(failed));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("failed", r.indexStatus().state());
+        assertEquals("Indexing failed unexpectedly.", r.indexStatus().error());
+        assertTrue(r.resultStale());
+        assertNotNull(r.guide());
+    }
+
+    @Test
+    void aReadyIndexWhoseResultsAreAllGoneGivesAnEmptyStaleGuide() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, "Overview.");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals(List.of(), r.riskyFiles());
+        assertEquals(List.of(), r.whoToAsk());
+        assertTrue(r.resultStale());
+        assertEquals("Overview.", r.overview());
+    }
+
+    @Test
+    void pendingHasNoGuideButEmptyListsNotNulls() {
+        when(status.latest(KEY)).thenReturn(Optional.of(row(SHA1, IndexStatusStore.State.PENDING, null, null)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("pending", r.indexStatus().state());
+        assertEquals(SHA1, r.indexStatus().commitSha());
+        assertNull(r.guide());
+        assertNull(r.overview());
+        assertNull(r.commitSha());
+        assertFalse(r.resultStale());
+        assertEquals(List.of(), r.riskyFiles());
+        assertEquals(List.of(), r.whoToAsk());
+    }
+
+    @Test
+    void failedReportsTheStoredMessage() {
+        when(status.latest(KEY)).thenReturn(Optional.of(
+                row(SHA1, IndexStatusStore.State.FAILED, "No Python files or README were found to index.", null)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("failed", r.indexStatus().state());
+        assertEquals("No Python files or README were found to index.", r.indexStatus().error());
+        assertNull(r.guide());
+    }
+
+    @Test
+    void analysedButNeverIndexedIsNotIndexed() {
+        when(scored.findLatest(KEY)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("not_indexed", r.indexStatus().state());
+        assertNull(r.indexStatus().commitSha());
+        assertNull(r.guide());
+        assertEquals(List.of(), r.riskyFiles());
+    }
+
+    @Test
+    void aRepoThatWasNeverAnalysedIsNotFound() {
+        AnalysisException e = assertThrows(AnalysisException.class, () -> service.guide(REPO));
+
+        assertEquals(ErrorCode.REPO_NOT_FOUND, e.code());
+        assertTrue(e.getMessage().contains("Octo/Demo"));
+    }
+
+    @Test
+    void theRepoIsLookedUpCaseInsensitively() {
+        IndexStatusStore.IndexStatus pending = row(SHA1, IndexStatusStore.State.PENDING, null, null);
+        when(status.latest("octo/demo")).thenReturn(Optional.of(pending));
+
+        OnboardingResponse r = service.guide(new RepoUrl("OCTO", "DeMo"));
+
+        assertEquals("pending", r.indexStatus().state());
+        assertEquals("OCTO/DeMo", r.repo()); // echoed as asked, looked up lower-case
+        verify(status).latest("octo/demo");
+    }
+}

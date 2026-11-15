@@ -11,6 +11,12 @@ public interface ScoredResultRepository extends JpaRepository<ScoredResultEntity
 
     Optional<ScoredResultEntity> findByRepoAndCommitShaAndConfigVersion(String repo, String commitSha, String configVersion);
 
+    /** The newest stored result of a commit, whichever config version scored it. */
+    Optional<ScoredResultEntity> findFirstByRepoAndCommitShaOrderByScoredAtDescIdDesc(String repo, String commitSha);
+
+    /** The newest stored result of the repo. */
+    Optional<ScoredResultEntity> findFirstByRepoOrderByScoredAtDescIdDesc(String repo);
+
     /** The ids of a repo's stored results, newest first. */
     @Query("select r.id from ScoredResultEntity r where r.repo = :repo order by r.scoredAt desc, r.id desc")
     List<Long> findIdsNewestFirst(@Param("repo") String repo);
