@@ -51,6 +51,6 @@ class JavaScorerLazyConfigTest {
         assertEquals(ErrorCode.INTERNAL_ERROR, assertThrows(AnalysisException.class, scorer::configVersion).code());
 
         Files.copy(Path.of("../config/weights.json"), file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        assertEquals("weights-v0.1", scorer.configVersion());
+        assertEquals("weights-v0.2", scorer.configVersion());
     }
 }

@@ -1,0 +1,36 @@
+{
+  "rule": "A source file is out of scope when any folder in its path is named test, tests, testing or __tests__ (any depth, any case); or its lower-cased file name starts with test_, ends with _test.py, _tests.py, _test.go, .test.ts, .test.tsx, .test.js, .spec.ts or .spec.js, or equals conftest.py. Folder and file names must match whole: latest_util.py, contest_runner.py and a folder called tests_helpers are kept. The lists live in config/weights.json (excluded.dirs, filePrefixes, fileSuffixes, fileNames) and are read by risk.py in_scope() and the Java FileScorer.inScope().",
+  "expected": "skip = out of scope (test code), keep = stays in scope",
+  "cases": [
+    {"path": "src/foo/__tests__/x.js", "expected": "skip", "why": "folder __tests__"},
+    {"path": "testing/python/fixtures.py", "expected": "skip", "why": "folder testing"},
+    {"path": "a.test.ts", "expected": "skip", "why": "suffix .test.ts"},
+    {"path": "b_test.go", "expected": "skip", "why": "suffix _test.go"},
+    {"path": "latest_util.py", "expected": "keep", "why": "contains test_ in the middle only: latest_util"},
+
+    {"path": "tests/unit/helpers.py", "expected": "skip", "why": "folder tests"},
+    {"path": "pkg/test/helpers.py", "expected": "skip", "why": "folder test, any depth"},
+    {"path": "src/Tests/Foo.py", "expected": "skip", "why": "folder match ignores case"},
+    {"path": "src/foo/testing/x.py", "expected": "skip", "why": "folder testing at any depth"},
+    {"path": "test_utils.py", "expected": "skip", "why": "prefix test_"},
+    {"path": "src/x_test.py", "expected": "skip", "why": "suffix _test.py"},
+    {"path": "src/x_tests.py", "expected": "skip", "why": "suffix _tests.py"},
+    {"path": "conftest.py", "expected": "skip", "why": "file name conftest.py"},
+    {"path": "pkg/conftest.py", "expected": "skip", "why": "file name conftest.py in a folder"},
+    {"path": "web/button.test.tsx", "expected": "skip", "why": "suffix .test.tsx"},
+    {"path": "web/button.test.js", "expected": "skip", "why": "suffix .test.js"},
+    {"path": "web/button.spec.ts", "expected": "skip", "why": "suffix .spec.ts"},
+    {"path": "web/button.spec.js", "expected": "skip", "why": "suffix .spec.js"},
+
+    {"path": "src/contest_runner.py", "expected": "keep", "why": "contest_ is not test_"},
+    {"path": "src/mytest.py", "expected": "keep", "why": "does not end in _test.py"},
+    {"path": "src/testing_helpers.py", "expected": "keep", "why": "starts with testing_, not test_"},
+    {"path": "src/attest.py", "expected": "keep", "why": "test only at the end of the name"},
+    {"path": "src/tests_helpers/x.py", "expected": "keep", "why": "folder tests_helpers is not tests"},
+    {"path": "src/contests/main.py", "expected": "keep", "why": "folder contests is not tests"},
+    {"path": "src/latest/mod.py", "expected": "keep", "why": "folder latest is not test"},
+    {"path": "web/button.tsx", "expected": "keep", "why": "plain component, no test marker"},
+    {"path": "web/testimonial.ts", "expected": "keep", "why": "testimonial is not a test file"},
+    {"path": "src/flask/app.py", "expected": "keep", "why": "ordinary source file"}
+  ]
+}

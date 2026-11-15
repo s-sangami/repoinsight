@@ -83,10 +83,11 @@ A path is scored if all of these hold (`in_scope`, using `config/weights.json â†
 - the lower-cased file extension is in `sourceExtensions`
   (`.py .js .jsx .ts .tsx .java .kt .go .rb .rs .c .cc .cpp .h .hpp .cs .php .swift .scala`);
 - no **directory** component (not the file name) is in `dirs`
-  (`test tests testsuite testing_utils docs doc examples example packages vendor vendored third_party build dist`),
+  (`test tests testing __tests__ testsuite testing_utils docs doc examples example packages vendor vendored third_party build dist`),
   compared lower-case;
-- the lower-cased file name does not start with `test_`, does not end with `_test.py` or
-  `_tests.py`, and is not `conftest.py`;
+- the lower-cased file name does not start with `test_`, does not end with `_test.py`,
+  `_tests.py`, `_test.go`, `.test.ts`, `.test.tsx`, `.test.js`, `.spec.ts` or `.spec.js`, and is not
+  `conftest.py`;
 - it exists at HEAD, and has at least one commit in the history used;
 - optionally, for one run only: its first path component is not in `--exclude-dirs a,b,c`
   (lower-case, top-level folders only; root-level files are unaffected). The config file is never
@@ -186,7 +187,7 @@ coupling_score`.
 | `lastCommitUsed` | latest commit time among rows used, UTC, `YYYY-MM-DDTHH:MM:SSZ` |
 | `commitsUsed` | distinct commits among rows used |
 | `filesScored` | number of scored files |
-| `configVersion` | `version` from `config/weights.json` (`weights-v0.1`) |
+| `configVersion` | `version` from `config/weights.json` (`weights-v0.2`) |
 | `generatedAt` | run time, UTC, seconds |
 
 Each `files[]` entry:

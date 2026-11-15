@@ -45,7 +45,7 @@ Both Python and Spring Boot read the same file: `config/weights.json`. Neither s
 
 ```json
 {
-  "version": "weights-v0.1",
+  "version": "weights-v0.2",
   "weights": { "churn": 0.4, "ownership": 0.3, "coupling": 0.3 },
   "capPercentile": 95,
   "riskLevels": { "high": 65.0, "medium": 40.0 },
@@ -59,10 +59,11 @@ Both Python and Spring Boot read the same file: `config/weights.json`. Neither s
   "excluded": {
     "sourceExtensions": [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".go", ".rb", ".rs",
                          ".c", ".cc", ".cpp", ".h", ".hpp", ".cs", ".php", ".swift", ".scala"],
-    "dirs": ["test", "tests", "testsuite", "testing_utils", "docs", "doc", "examples", "example",
-             "packages", "vendor", "vendored", "third_party", "build", "dist"],
+    "dirs": ["test", "tests", "testing", "__tests__", "testsuite", "testing_utils", "docs", "doc",
+             "examples", "example", "packages", "vendor", "vendored", "third_party", "build", "dist"],
     "filePrefixes": ["test_"],
-    "fileSuffixes": ["_test.py", "_tests.py"],
+    "fileSuffixes": ["_test.py", "_tests.py", "_test.go", ".test.ts", ".test.tsx", ".test.js",
+                     ".spec.ts", ".spec.js"],
     "fileNames": ["conftest.py"]
   }
 }
