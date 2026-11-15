@@ -28,6 +28,16 @@ def load_index(path):
     return chunks, mat
 
 
+def retrieve(query, index="pytest_embeddings.json", k=5):
+    """Top-k chunks for query as (chunk, similarity) pairs, best first."""
+    from sentence_transformers import SentenceTransformer
+    chunks, mat = load_index(index)
+    q = SentenceTransformer(MODEL).encode([query], normalize_embeddings=True)[0]
+    scores = mat @ q.astype(np.float32)
+    top = np.argsort(-scores, kind="stable")[:k]
+    return [(chunks[i], float(scores[i])) for i in top], len(chunks)
+
+
 def snippet(text):
     lines = [l.rstrip() for l in text.strip("\n").splitlines() if l.strip()][:SNIPPET_LINES]
     return "\n".join("      " + (l if len(l) <= SNIPPET_WIDTH else l[:SNIPPET_WIDTH - 3] + "...")
@@ -43,17 +53,12 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")     # source text may hold non-ASCII
 
-    from sentence_transformers import SentenceTransformer
-    chunks, mat = load_index(a.index)
-    q = SentenceTransformer(MODEL).encode([a.query], normalize_embeddings=True)[0]
-    scores = mat @ q.astype(np.float32)
-    top = np.argsort(-scores, kind="stable")[:a.k]
+    hits, total = retrieve(a.query, a.index, a.k)
 
-    print(f'Top {len(top)} for "{a.query}" ({len(chunks)} chunks)\n')
-    for rank, i in enumerate(top, 1):
-        c = chunks[i]
+    print(f'Top {len(hits)} for "{a.query}" ({total} chunks)\n')
+    for rank, (c, score) in enumerate(hits, 1):
         print(f"{rank}. {c['file']}:{c['startLine']}-{c['endLine']}  "
-              f"risk {c.get('riskLevel') or 'n/a'}  (similarity {scores[i]:.3f})")
+              f"risk {c.get('riskLevel') or 'n/a'}  (similarity {score:.3f})")
         print(snippet(c["text"]) + "\n")
 
 
