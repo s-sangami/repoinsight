@@ -107,7 +107,7 @@ A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`.
 | Messages | One system message, one user message. No history |
 | Max output tokens | 16000 for Claude; 4096 for OpenAI-compatible endpoints (free routed models cap output lower) |
 | Timeout | 45 s without a response for OpenAI-compatible endpoints |
-| Fallback | The model setting is an ordered list (default `gemini/gemini-3.8-flash`, then `groq/openai/gpt-oss-120b`). The next model is tried when one answers 503, times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
+| Fallback | The model setting is an ordered list (default `groq/openai/gpt-oss-120b`, then `gemini/gemini-3.8-flash`). The next model is tried when one answers 503, times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
 | Temperature | 0.1 |
 | Providers | Anthropic API (default model `claude-haiku-4-5`), or any OpenAI-compatible `/chat/completions` endpoint such as a local OmniRoute (`http://localhost:20128/v1`) |
 | Keys | From environment variables only (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`); never logged, stored or returned |

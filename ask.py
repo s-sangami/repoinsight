@@ -15,7 +15,7 @@ Providers (--provider):
                        from OmniRoute's PORT setting). OPENAI_API_KEY is sent as a bearer token
                        when set (a local OmniRoute may not need one).
                        --model takes one name or a comma-separated list, tried in order (default:
-                       gemini/gemini-3.8-flash,groq/openai/gpt-oss-120b). The next model is tried
+                       groq/openai/gpt-oss-120b,gemini/gemini-3.8-flash). The next model is tried
                        when one answers 503, takes longer than 45 seconds, or returns a blank
                        answer; each skipped model is reported on stderr and the model that
                        answered is named at the end. Any other error stops immediately.
@@ -47,7 +47,7 @@ TEMPERATURE = 0.1                 # factual answers about code (chatbot-settings
 OMNIROUTE_BASE_URL = "http://localhost:20128/v1"
 OPENAI_MAX_TOKENS = 4096          # free routed models often cap output lower than Claude
 OPENAI_TIMEOUT = 45               # seconds without a response before the next model is tried
-DEFAULT_OPENAI_MODELS = "gemini/gemini-3.8-flash,groq/openai/gpt-oss-120b"
+DEFAULT_OPENAI_MODELS = "groq/openai/gpt-oss-120b,gemini/gemini-3.8-flash"
 NOT_FOUND = "not in the retrieved context"
 
 
