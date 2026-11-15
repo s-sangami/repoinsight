@@ -26,14 +26,21 @@ public class AnalysisJobService {
 
     private final AnalysisProperties props;
     private final AnalysisRunner runner;
+    private final ScoredResultService scoredResults;
+    private final JavaScorer scorer;
+    private final RepoIndexer indexer;
     private final ThreadPoolExecutor executor;
 
     private final Map<String, AnalysisJob> jobs = new ConcurrentHashMap<>();
     private final Map<String, String> activeByRepo = new HashMap<>(); // lockKey -> jobId, guarded by this
 
-    public AnalysisJobService(AnalysisProperties props, AnalysisRunner runner) {
+    public AnalysisJobService(AnalysisProperties props, AnalysisRunner runner, ScoredResultService scoredResults,
+                              JavaScorer scorer, RepoIndexer indexer) {
         this.props = props;
         this.runner = runner;
+        this.scoredResults = scoredResults;
+        this.scorer = scorer;
+        this.indexer = indexer;
         AtomicInteger n = new AtomicInteger();
         this.executor = new ThreadPoolExecutor(
                 props.maxConcurrentJobs(), props.maxConcurrentJobs(),
@@ -100,9 +107,13 @@ public class AnalysisJobService {
         job.markRunning();
         log.info("Analysis started for {} (job {})", job.repo().key(), job.id());
         try {
-            JsonNode result = runner.run(job);
-            job.markDone(result);
+            AnalysisRunner.Outcome outcome = runner.run(job);
+            boolean stored = persist(job, outcome);
+            job.markDone(outcome.result());
             log.info("Analysis finished for {} (job {})", job.repo().key(), job.id());
+            if (stored) {
+                indexer.requestIndex(job.repo(), outcome.headSha(), outcome.result());
+            }
         } catch (AnalysisException e) {
             job.markFailed(e.code(), e.getMessage());
             log.warn("Analysis failed for {} (job {}): {} - {}",
@@ -115,6 +126,22 @@ public class AnalysisJobService {
             job.markFailed(ErrorCode.INTERNAL_ERROR, "Analysis failed unexpectedly.");
         } finally {
             release(job);
+        }
+    }
+
+    /**
+     * Stores the scored result under (repo, commit, config version) so it outlives the in-memory job.
+     * Best effort: the caller still gets the result if the database is unavailable, and indexing is
+     * skipped because it reads the stored result's commit.
+     */
+    private boolean persist(AnalysisJob job, AnalysisRunner.Outcome outcome) {
+        try {
+            scoredResults.save(job.repo().fullName(), outcome.headSha(), scorer.configVersion(), outcome.result());
+            return true;
+        } catch (RuntimeException e) {
+            log.error("Could not store the scored result for {} (job {}); skipping indexing",
+                    job.repo().key(), job.id(), e);
+            return false;
         }
     }
 

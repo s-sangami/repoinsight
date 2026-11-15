@@ -65,6 +65,17 @@
             <version>1.86</version>
             <scope>test</scope>
         </dependency>
+        <!-- RAG index: all-MiniLM-L6-v2 embeddings in-process (ONNX, 384 dims) and pgvector parameter binding. -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
+            <version>1.23.0-beta33</version>
+        </dependency>
+        <dependency>
+            <groupId>com.pgvector</groupId>
+            <artifactId>pgvector</artifactId>
+            <version>0.1.6</version>
+        </dependency>
 
 	</dependencies>
 

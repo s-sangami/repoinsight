@@ -45,7 +45,10 @@ public class AnalysisRunner {
         this.javaScorer = javaScorer;
     }
 
-    public JsonNode run(AnalysisJob job) throws InterruptedException {
+    /** What {@link #run} returns: the scored result and the commit it was scored at. */
+    public record Outcome(JsonNode result, String headSha) {}
+
+    public Outcome run(AnalysisJob job) throws InterruptedException {
         RepoUrl repo = job.repo();
         Instant deadline = Instant.now().plus(props.jobTimeout());
 
@@ -64,9 +67,12 @@ public class AnalysisRunner {
             try {
                 prepareClone(repo, cloneDir, jobDir, deadline, false);
                 checkCommitCount(repo, cloneDir, jobDir, deadline);
-                return java
+                // Read under the lock, so it is the HEAD that is scored below and not a later fetch's.
+                String headSha = headSha(repo, cloneDir, jobDir, deadline);
+                JsonNode result = java
                         ? analyzeInJava(repo, cloneDir, jobDir, deadline)
                         : analyze(repo, cloneDir, jobDir, extractScript, riskScript, deadline);
+                return new Outcome(result, headSha);
             } finally {
                 lock.unlock();
             }
@@ -119,6 +125,83 @@ public class AnalysisRunner {
             throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Analysis failed unexpectedly.");
         } finally {
             deleteQuietly(jobDir);
+        }
+    }
+
+    @FunctionalInterface
+    public interface CheckoutAction<T> {
+        T apply(Path root) throws IOException, InterruptedException;
+    }
+
+    /**
+     * Runs the action on a private checkout of exactly {@code sha}, a git worktree of the cached clone.
+     * The repo lock is held only to create it, so the next analysis can fetch and reset the cache while
+     * the action reads files; the worktree is a separate directory and does not move. It is removed
+     * when the action returns or fails.
+     */
+    public <T> T withPinnedCheckout(RepoUrl repo, String sha, CheckoutAction<T> action) throws InterruptedException {
+        if (sha == null || !sha.matches("[0-9a-f]{40}([0-9a-f]{24})?")) {
+            throw new AnalysisException(ErrorCode.BAD_PARAMETER, "commit SHA must be a full hex object id.");
+        }
+        Instant deadline = Instant.now().plus(props.jobTimeout());
+        Path jobDir = Path.of(props.workDir()).toAbsolutePath().normalize().resolve(UUID.randomUUID().toString());
+        Path cloneDir = cloneDir(repo);
+        Path checkout = jobDir.resolve("checkout");
+        ReentrantLock lock = repoLocks.computeIfAbsent(repo.lockKey(), k -> new ReentrantLock());
+        boolean added = false;
+        try {
+            Files.createDirectories(jobDir);
+            if (!lock.tryLock(remaining(deadline).toMillis(), TimeUnit.MILLISECONDS)) {
+                throw timeout();
+            }
+            try {
+                ProcessRunner.Result add = exec(
+                        List.of(props.gitPath(), "worktree", "add", "--detach", "--quiet", checkout.toString(), sha),
+                        cloneDir, jobDir, "worktree-add", deadline);
+                if (add.exitCode() != 0) {
+                    log.warn("git worktree add failed for {} at {} (exit {}): {}",
+                            repo.key(), sha, add.exitCode(), add.stderrTail());
+                    throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Could not check out the repository.");
+                }
+                added = true;
+            } finally {
+                lock.unlock();
+            }
+            T result = action.apply(checkout);
+            remaining(deadline); // throws the timeout error if the action ran past the deadline
+            return result;
+        } catch (AnalysisException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            log.error("Checkout I/O error for {}: {}", repo.key(), e.toString());
+            throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Reading the repository failed unexpectedly.");
+        } finally {
+            if (added) {
+                removeWorktree(repo, cloneDir, checkout, jobDir, lock);
+            }
+            deleteQuietly(jobDir);
+        }
+    }
+
+    /** Best effort: a leftover worktree only costs disk and is pruned on the next call. */
+    private void removeWorktree(RepoUrl repo, Path cloneDir, Path checkout, Path jobDir, ReentrantLock lock) {
+        boolean locked = false;
+        try {
+            locked = lock.tryLock(60, TimeUnit.SECONDS);
+            if (locked) {
+                Instant cleanup = Instant.now().plusSeconds(60); // its own deadline: the job's may be spent
+                exec(List.of(props.gitPath(), "worktree", "remove", "--force", checkout.toString()),
+                        cloneDir, jobDir, "worktree-remove", cleanup);
+                exec(List.of(props.gitPath(), "worktree", "prune"), cloneDir, jobDir, "worktree-prune", cleanup);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (RuntimeException e) {
+            log.warn("Could not remove the checkout of {}: {}", repo.key(), e.toString());
+        } finally {
+            if (locked) {
+                lock.unlock();
+            }
         }
     }
 
