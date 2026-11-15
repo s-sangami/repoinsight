@@ -175,16 +175,39 @@ For scale: pytest at `fc9a7ef67` is 5431 chunks from 265 files.
 
 ## 7. Retrieval baseline
 
-`eval_retrieval.py` with `eval/pytest_questions.json` (20 questions, each with the file or files that should be retrieved) measures retrieval. A question hits when at least one expected file is among the top-5 chunks' files. Index `pytest_embeddings.json`, k = 5.
+`eval_retrieval.py` with `eval/pytest_questions.json` (40 questions) measures retrieval. Each question lists the file or files that should be retrieved, chosen by reading the pytest source before any search was run. A question hits when at least one expected file is among the top-5 chunks' files; a `"match": "all"` question needs every expected file there. Index `pytest_embeddings.json`, k = 5.
 
-| Run | Chunks searched | Hit rate @5 | Misses |
-|---|---|---|---|
-| Baseline, tests included (`--include-tests`) | 5431 | 18/20 (90%) | q04 stdout/stderr capture (`capture.py`): top 5 are `_py/path.py` and test files. q16 `pytest.warns` (`recwarn.py`): top 5 are `hookspec.py`, `terminal.py` and test files |
-| Tests excluded (default) | 1948 | 20/20 (100%) | None |
+The 40 questions are the 20 original ones (named after the code, `direct`) and 20 harder ones (`hard`):
 
-Excluding test code drops 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`); no `src/` file is affected. No question got worse: q04 now hits at rank 2 and q16 at rank 4, and q02, q09, q11, q17 and q18 move up to rank 1. Every other question keeps its rank.
+| Category | Count | What it asks |
+|---|---|---|
+| `direct` | 20 | Wording uses the code's own names (q01-q20) |
+| `vague` | 8 | No function or class names, e.g. "How does the tool decide to quit early after too many things have gone wrong?" (q21-q28) |
+| `two-file` | 6 | Needs two different files, both in the top 5 (q29-q34) |
+| `doc` | 3 | Behaviour shown in `doc/` examples (q35-q37) |
+| `tests` | 3 | Behaviour shown in test code (q38-q40). The default test filter removes these files, so they cannot hit unless `--include-tests` is given |
 
-20/20 means the set no longer separates settings at k = 5; harder questions are needed before tuning k or chunk size. Changes are measured one at a time (`chatbot-settings.md` section 8).
+Hit rate @5:
+
+| Questions | Tests excluded (default, 1948 chunks) | Tests included (`--include-tests`, 5431 chunks) |
+|---|---|---|
+| All 40 | 28/40 (70%) | 25/40 (62.5%) |
+| Original 20 | 20/20 (100%) | 18/20 (90%) |
+| New 20 | 8/20 (40%) | 7/20 (35%) |
+| New 20, without the 3 `tests` questions | 8/17 (47%) | 6/17 (35%) |
+| `vague` (8) | 4/8 | 3/8 |
+| `two-file` (6) | 2/6 | 1/6 |
+| `doc` (3) | 2/3 | 2/3 |
+| `tests` (3) | 0/3 | 1/3 |
+
+Excluding test code drops 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`); no `src/` file is affected.
+
+- **Misses with tests excluded (12).** Vague: q22 (resume after a failure, `stepwise.py`), q24 (quit early, `main.py`), q27 (final summary line, `terminal.py`), q28 (slowest tests, `runner.py`). Two-file: q29, q30, q31, q32. Doc: q37 (`xfail_demo.py`). Tests: q38, q39, q40.
+- **Two-file questions are the weakest.** One file often fills the top 5: all five chunks for q30 are `junitxml.py`, so `reports.py` never appears. A per-file cap or a diversity step would be the first thing to try.
+- **The filter helps and hurts.** It fixes q04, q16, q21 (colour output) and q33 (truncation). It makes q40 (last-failed tests) unreachable, because the only expected file is test code; that question hits with tests included. The 3 `tests` questions measure that cost, not retrieval quality.
+- **Only q40 gets worse.** It is the one question that hits with tests included (rank 2) and misses with them excluded; its only expected file is `testing/test_cacheprovider.py`.
+
+Changes are measured one at a time against these numbers (`chatbot-settings.md` section 8).
 
 ---
 
