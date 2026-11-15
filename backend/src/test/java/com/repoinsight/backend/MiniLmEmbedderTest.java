@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 class MiniLmEmbedderTest {
 
     /**
-     * The ONNX runtime is a native library. If it cannot load here (onnxruntime 1.23.2 fails to
-     * initialise on JDK 24 on Windows; it loads on JDK 17), the model tests are skipped with that
-     * reason rather than reported as code failures.
+     * The ONNX runtime is a native library. If it cannot load here the model tests are skipped with
+     * that reason rather than reported as code failures. On Windows the usual cause is a JDK that
+     * bundles a VC++ runtime older than 14.40 (bin\msvcp140.dll); use Temurin 21, see the README.
      */
     @BeforeAll
     static void requireNativeRuntime() {

@@ -54,3 +54,9 @@ Useful options: `--until 2024-01-01` scores using only earlier history; `--exclu
 
 - Backend: from `backend/`, run `./mvnw spring-boot:run`. Settings, including the database and the paths to the Python scripts, are in `backend/src/main/resources/application.properties`.
 - Frontend: from `frontend/`, run `npm install` and `npm run dev`.
+
+### Java and the RAG index
+
+The backend needs **JDK 21** (JDK 17 cannot compile it). The RAG index embeds code with all-MiniLM-L6-v2 through onnxruntime, a native library, and the database must be the `pgvector/pgvector:pg16` image from `docker-compose.yml`.
+
+**Windows:** onnxruntime fails to load ("DLL initialization routine failed") when the JDK's own `bin\msvcp140.dll` is older than 14.40, because that copy shadows the system's. Tested: **Temurin 21.0.13** (`winget install EclipseAdoptium.Temurin.21.JDK`) bundles 14.40.33810 and works, with all backend tests passing and none skipped. IntelliJ's bundled JBR 21.0.9 (14.29) and JDK 24 (14.36) do not work. Check a JDK with `Get-Item "$env:JAVA_HOME\bin\msvcp140.dll" | % { $_.VersionInfo.ProductVersion }`. If the library cannot load, `MiniLmEmbedderTest` is skipped with that reason and the indexer marks the commit `failed` ("Indexing failed unexpectedly."), so the rest of the app still works. Not yet checked: Linux/Docker base images (glibc ones should work; Alpine/musl probably will not).
