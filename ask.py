@@ -13,14 +13,19 @@ Providers (--provider):
                        standard library: POST $OPENAI_BASE_URL/chat/completions. The base URL
                        defaults to the local OmniRoute server (http://localhost:20128/v1; port
                        from OmniRoute's PORT setting). OPENAI_API_KEY is sent as a bearer token
-                       when set (a local OmniRoute may not need one). --model is required.
+                       when set (a local OmniRoute may not need one).
+                       --model takes one name or a comma-separated list, tried in order (default:
+                       gemini/gemini-3.8-flash,groq/openai/gpt-oss-120b). The next model is tried
+                       when one answers 503, takes longer than 45 seconds, or returns a blank
+                       answer; each skipped model is reported on stderr and the model that
+                       answered is named at the end. Any other error stops immediately.
 Keys are only read from the environment; they are never printed, logged or stored.
 
 Needs: pip install anthropic  (anthropic provider only), plus embed.py's packages.
 
 Usage:
     python ask.py "how are fixtures resolved" [--index pytest_embeddings.json] [-k 5] [--dry-run]
-                  [--provider anthropic|openai] [--model NAME] [--include-tests]
+                  [--provider anthropic|openai] [--model NAME[,NAME...]] [--include-tests]
 Answers use temperature 0.1. Test code is left out of retrieval unless --include-tests is given.
 """
 import argparse
@@ -37,8 +42,13 @@ MAX_TOKENS = 16000
 TEMPERATURE = 0.1                 # factual answers about code (chatbot-settings.md section 4)
 OMNIROUTE_BASE_URL = "http://localhost:20128/v1"
 OPENAI_MAX_TOKENS = 4096          # free routed models often cap output lower than Claude
-OPENAI_TIMEOUT = 180              # seconds; free models can be slow
+OPENAI_TIMEOUT = 45               # seconds without a response before the next model is tried
+DEFAULT_OPENAI_MODELS = "gemini/gemini-3.8-flash,groq/openai/gpt-oss-120b"
 NOT_FOUND = "not in the retrieved context"
+
+
+class ModelFailed(Exception):
+    """A model failed in a way that is worth retrying with the next one: 503, timeout, blank answer."""
 
 SYSTEM = f"""You are RepoInsight's codebase assistant. You answer questions about a software \
 repository using only the code excerpts provided in the user's message.
@@ -129,12 +139,16 @@ def call_openai_compatible(system, user, model):
         if e.code in (401, 403):
             hint = "set OPENAI_API_KEY" if not key else "OPENAI_API_KEY was rejected"
             sys.exit(f"{url} returned {e.code} ({hint}): {detail}")
+        if e.code == 503:
+            raise ModelFailed(f"503 from {url}: {detail}")
         sys.exit(f"{url} returned {e.code}: {detail}")
     except urllib.error.URLError as e:
+        if isinstance(e.reason, TimeoutError):           # connect timeout
+            raise ModelFailed(f"no answer within {OPENAI_TIMEOUT}s")
         sys.exit(f"Could not reach {url} ({e.reason}). Is the server running "
                  f"(OmniRoute: omniroute serve)? Set OPENAI_BASE_URL for another endpoint.")
     except TimeoutError:
-        sys.exit(f"{url} did not answer within {OPENAI_TIMEOUT}s.")
+        raise ModelFailed(f"no answer within {OPENAI_TIMEOUT}s")
     except json.JSONDecodeError:
         sys.exit(f"{url} returned a response that is not JSON.")
 
@@ -147,7 +161,7 @@ def call_openai_compatible(system, user, model):
     except (KeyError, IndexError, TypeError, AttributeError):
         sys.exit("Unexpected response shape (no choices[0].message).")
     if not text.strip():
-        sys.exit(f"{model} returned an empty answer (finish_reason: {choice.get('finish_reason')}).")
+        raise ModelFailed(f"empty answer (finish_reason: {choice.get('finish_reason')})")
     if choice.get("finish_reason") == "length":
         text += "\n\n[answer cut off at the max_tokens limit]"
     served = data.get("model")
@@ -155,6 +169,25 @@ def call_openai_compatible(system, user, model):
         text += f"\n\n[served by {served}]"
     usage = data.get("usage") or {}
     return text, (usage.get("prompt_tokens", "?"), usage.get("completion_tokens", "?"))
+
+
+def call_with_fallback(system, user, models):
+    """Try each model in order; returns (text, usage, model that answered).
+
+    Only ModelFailed (503, timeout, blank answer) moves on to the next model; each skipped
+    model is reported on stderr. Any other error exits straight from call_openai_compatible.
+    If every model fails, exits with one line per model.
+    """
+    failures = []
+    for i, model in enumerate(models):
+        try:
+            text, usage = call_openai_compatible(system, user, model)
+            return text, usage, model
+        except ModelFailed as e:
+            failures.append(f"{model}: {e}")
+            more = f", trying {models[i + 1]}" if i + 1 < len(models) else ""
+            print(f"{model} failed ({e}){more}", file=sys.stderr, flush=True)
+    sys.exit("All models failed:\n  " + "\n  ".join(failures))
 
 
 def main():
@@ -167,14 +200,18 @@ def main():
     ap.add_argument("--dry-run", action="store_true",
                     help="print the prompt and a token estimate without calling the API")
     ap.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic")
-    ap.add_argument("--model", help=f"model name (anthropic default: {CLAUDE_MODEL}; "
-                                    "required for openai)")
+    ap.add_argument("--model", help=f"model name (anthropic default: {CLAUDE_MODEL}). With "
+                                    "--provider openai a comma-separated list, tried in order "
+                                    f"(default: {DEFAULT_OPENAI_MODELS})")
     a = ap.parse_args()
     if a.k < 1:
         ap.error("-k must be at least 1")
-    if a.provider == "openai" and not a.model:
-        ap.error("--provider openai needs --model (e.g. a model listed by `omniroute models`)")
-    model = a.model or CLAUDE_MODEL
+    models = [m.strip() for m in (a.model or "").split(",") if m.strip()]
+    if a.provider == "openai":
+        models = models or DEFAULT_OPENAI_MODELS.split(",")
+    elif len(models) > 1:
+        ap.error("--model takes a list only with --provider openai")
+    model = ", ".join(models) if a.provider == "openai" else (models[0] if models else CLAUDE_MODEL)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
@@ -190,14 +227,14 @@ def main():
         return
 
     if a.provider == "openai":
-        answer, (tin, tout) = call_openai_compatible(SYSTEM, user, model)
+        answer, (tin, tout), model = call_with_fallback(SYSTEM, user, models)
     else:
         answer, (tin, tout) = call_claude(SYSTEM, user, model)
     print(answer)
     print("\nSources:")
     for n, c in enumerate(chunks, 1):
         print(f"  [{n}] {c['file']}:{c['startLine']}-{c['endLine']} (risk: {c.get('riskLevel') or 'n/a'})")
-    print(f"\n({tin} input / {tout} output tokens, {a.provider}: {model})")
+    print(f"\nAnswered by {model} ({tin} input / {tout} output tokens, {a.provider})")
 
 
 if __name__ == "__main__":
