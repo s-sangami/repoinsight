@@ -13,7 +13,7 @@ Answers one question about a repo from its indexed code chunks. Each call stands
 Flow:
 
 1. Embed the question with `all-MiniLM-L6-v2`, normalised (the same model as the chunks).
-2. Take the top `k` chunks of the repo by cosine similarity (`k` = 5, server config `app.chat.top-k`). Ties keep index order. Test code is left out: chunks whose path starts with `testing/` or `tests/`, or whose file name contains `test_` (`search.is_test_path`; `--include-tests` turns this off in the Python tools).
+2. Score every chunk of the repo as `(1 - w) * cosine + w * bm25 / max(bm25)`, where `cosine` is the embedding similarity and `bm25` is a keyword score over the chunk text and its file path (identifiers split on snake_case and camelCase, common question words ignored). `w` is 0.5 (`app.chat.bm25-weight`). Take the top `k` chunks (`k` = 5, `app.chat.top-k`), at most 2 per file (`app.chat.max-per-file`; 0 = no cap). Ties keep index order. Test code is left out: chunks whose path starts with `testing/` or `tests/`, or whose file name contains `test_` (`search.is_test_path`; `--include-tests` turns this off in the Python tools).
 3. Build the prompt from those chunks (section 4) and call the LLM once.
 4. Return the answer and the `k` chunks as `sources`, in the order they were numbered in the prompt.
 
@@ -174,7 +174,7 @@ The HNSW index is approximate. The Python reference does an exact search, so for
 
 For scale: pytest at `fc9a7ef67` is 5431 chunks from 265 files.
 
-## 7. Retrieval baseline
+## 7. Retrieval evaluation
 
 `eval_retrieval.py` with `eval/pytest_questions.json` (40 questions) measures retrieval. Each question lists the file or files that should be retrieved, chosen by reading the pytest source before any search was run. A question hits when at least one expected file is among the top-5 chunks' files; a `"match": "all"` question needs every expected file there. Index `pytest_embeddings.json`, k = 5.
 
@@ -188,27 +188,34 @@ The 40 questions are the 20 original ones (named after the code, `direct`) and 2
 | `doc` | 3 | Behaviour shown in `doc/` examples (q35-q37) |
 | `tests` | 3 | Behaviour shown in test code (q38-q40). The default test filter removes these files, so they cannot hit unless `--include-tests` is given |
 
-Hit rate @5:
+Test code is left out of the search by default: 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`), leaving 1948 chunks. No `src/` file is affected.
 
-| Questions | Tests excluded (default, 1948 chunks) | Tests included (`--include-tests`, 5431 chunks) |
-|---|---|---|
-| All 40 | 28/40 (70%) | 25/40 (62.5%) |
-| Original 20 | 20/20 (100%) | 18/20 (90%) |
-| New 20 | 8/20 (40%) | 7/20 (35%) |
-| New 20, without the 3 `tests` questions | 8/17 (47%) | 6/17 (35%) |
-| `vague` (8) | 4/8 | 3/8 |
-| `two-file` (6) | 2/6 | 1/6 |
-| `doc` (3) | 2/3 | 2/3 |
-| `tests` (3) | 0/3 | 1/3 |
+### Settings compared (tests excluded)
 
-Excluding test code drops 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`); no `src/` file is affected.
+Hit rate @5. `max/file` is `--max-per-file` (0 = no cap) and `bm25` is `--bm25-weight` (0 = embeddings only).
 
-- **Misses with tests excluded (12).** Vague: q22 (resume after a failure, `stepwise.py`), q24 (quit early, `main.py`), q27 (final summary line, `terminal.py`), q28 (slowest tests, `runner.py`). Two-file: q29, q30, q31, q32. Doc: q37 (`xfail_demo.py`). Tests: q38, q39, q40.
-- **Two-file questions are the weakest.** One file often fills the top 5: all five chunks for q30 are `junitxml.py`, so `reports.py` never appears. A per-file cap or a diversity step would be the first thing to try.
-- **The filter helps and hurts.** It fixes q04, q16, q21 (colour output) and q33 (truncation). It makes q40 (last-failed tests) unreachable, because the only expected file is test code; that question hits with tests included. The 3 `tests` questions measure that cost, not retrieval quality.
-- **Only q40 gets worse.** It is the one question that hits with tests included (rank 2) and misses with them excluded; its only expected file is `testing/test_cacheprovider.py`.
+| max/file | bm25 | All 40 | Original 20 | New 20 | vague (8) | two-file (6) | doc (3) | tests (3) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 28/40 (70%) | 20/20 | 8/20 | 4/8 | 2/6 | 2/3 | 0/3 |
+| 0 | 0.3 | 27/40 (68%) | 20/20 | 7/20 | 5/8 | 0/6 | 2/3 | 0/3 |
+| 2 | 0 | 28/40 (70%) | 20/20 | 8/20 | 4/8 | 2/6 | 2/3 | 0/3 |
+| 2 | 0.3 | 28/40 (70%) | 20/20 | 8/20 | 5/8 | 1/6 | 2/3 | 0/3 |
+| **2** | **0.5 (default)** | **29/40 (72%)** | **20/20** | **9/20** | **5/8** | **2/6** | **2/3** | **0/3** |
+| 2 | 0.7 | 29/40 (72%) | 20/20 | 9/20 | 5/8 | 2/6 | 2/3 | 0/3 |
+| 1 | 0 | 29/40 (72%) | 20/20 | 9/20 | 5/8 | 2/6 | 2/3 | 0/3 |
+| 1 | 0.3 | 32/40 (80%) | 20/20 | 12/20 | 6/8 | 4/6 | 2/3 | 0/3 |
 
-Changes are measured one at a time against these numbers (`chatbot-settings.md` section 8).
+- **A cap of 2 alone changes nothing** (28/40, the same as no cap). BM25 alone, with no cap, is slightly worse (27/40): it pulls more chunks from the file that already dominates, and the two-file questions drop to 0/6.
+- **The best score is 1 chunk per file with BM25 at 0.2-0.35 (32/40, 80%).** The 0.2, 0.25, 0.3 and 0.35 weights all gave 32/40 with identical category results. It is not the default: with one chunk per file the model gets 5 chunks from 5 different files, and for a question such as "how are fixtures resolved" that means a single `fixtures.py` chunk plus unrelated files. The hit rate only checks which file was found, so it cannot show that loss. Cap 2 with BM25 at 0.5 keeps more depth per file and scores 29/40.
+- **With tests included** (`--include-tests`, 5431 chunks) the defaults score 28/40 (70%): original 18/20, new 10/20, vague 6/8, two-file 0/6, doc 2/3, tests 2/3. Before the cap and BM25 existed the same setting scored 25/40 (62.5%).
+
+### Defaults (cap 2, BM25 0.5, tests excluded)
+
+Compared with no cap and no BM25 (28/40): q28 (slowest tests), q29 (marker and keyword expressions) and q31 (debugger and capture) now hit; q33 (assertion truncation) and q34 (ini options) now miss. The 11 misses are q22, q24, q27 (vague), q30, q32, q33, q34 (two-file), q37 (doc) and q38, q39, q40 (tests, unreachable with tests excluded). Without the 3 `tests` questions the new 20 score 9/17 (53%).
+
+**These numbers are optimistic.** The cap, the BM25 weight and the test filter were all chosen on these same 40 questions, about 30 combinations in total, and the 20 harder questions were written by the same person who then tuned the settings. A different question set, or another repo, will probably score lower. Treat the table as a comparison between settings, not as the expected hit rate, and measure on fresh questions before relying on it.
+
+Two-file questions remain the weakest. When one file fills the top 5, its partner never appears (all five chunks for q30 were `junitxml.py` before the cap).
 
 ---
 

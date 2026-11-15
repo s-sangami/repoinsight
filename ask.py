@@ -26,16 +26,20 @@ Needs: pip install anthropic  (anthropic provider only), plus embed.py's package
 Usage:
     python ask.py "how are fixtures resolved" [--index pytest_embeddings.json] [-k 5] [--dry-run]
                   [--provider anthropic|openai] [--model NAME[,NAME...]] [--include-tests]
+                  [--max-per-file N] [--bm25-weight W]
 Answers use temperature 0.1. Test code is left out of retrieval unless --include-tests is given.
+Retrieval defaults (search.py): at most 2 chunks per file, 0.5 weight on BM25 keyword matching.
+Citations the model writes as 【n】 are rewritten to [n].
 """
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
 
-from search import retrieve
+from search import DEFAULT_BM25_WEIGHT, DEFAULT_MAX_PER_FILE, retrieve
 
 CLAUDE_MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 16000
@@ -79,6 +83,14 @@ def build_user_message(question, chunks):
               f"Answer using only the excerpts above and cite them as [n]. If they do not "
               f'contain the answer, say "{NOT_FOUND}".']
     return "\n".join(parts)
+
+
+CITATION_BRACKETS = re.compile(r"【\s*(\d+)\s*】")     # some models cite as 【2】
+
+
+def normalize_citations(text):
+    """Turn full-width 【n】 citations into the [n] the prompt asks for."""
+    return CITATION_BRACKETS.sub(r"[\1]", text)
 
 
 def estimate_tokens(text):
@@ -197,6 +209,11 @@ def main():
     ap.add_argument("-k", type=int, default=5)
     ap.add_argument("--include-tests", action="store_true",
                     help="also retrieve test code (testing/, tests/, test_*.py); off by default")
+    ap.add_argument("--max-per-file", type=int, default=DEFAULT_MAX_PER_FILE,
+                    help=f"most chunks of one file in the top k, 0 = no cap (default "
+                         f"{DEFAULT_MAX_PER_FILE})")
+    ap.add_argument("--bm25-weight", type=float, default=DEFAULT_BM25_WEIGHT,
+                    help=f"weight 0..1 of BM25 keyword matching (default {DEFAULT_BM25_WEIGHT})")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the prompt and a token estimate without calling the API")
     ap.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic")
@@ -206,6 +223,8 @@ def main():
     a = ap.parse_args()
     if a.k < 1:
         ap.error("-k must be at least 1")
+    if a.max_per_file < 0 or not 0 <= a.bm25_weight <= 1:
+        ap.error("--max-per-file must be 0 or more and --bm25-weight between 0 and 1")
     models = [m.strip() for m in (a.model or "").split(",") if m.strip()]
     if a.provider == "openai":
         models = models or DEFAULT_OPENAI_MODELS.split(",")
@@ -215,7 +234,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    hits, _ = retrieve(a.question, a.index, a.k, a.include_tests)
+    hits, _ = retrieve(a.question, a.index, a.k, a.include_tests, a.max_per_file, a.bm25_weight)
     chunks = [c for c, _ in hits]
     user = build_user_message(a.question, chunks)
 
@@ -230,7 +249,7 @@ def main():
         answer, (tin, tout), model = call_with_fallback(SYSTEM, user, models)
     else:
         answer, (tin, tout) = call_claude(SYSTEM, user, model)
-    print(answer)
+    print(normalize_citations(answer))
     print("\nSources:")
     for n, c in enumerate(chunks, 1):
         print(f"  [{n}] {c['file']}:{c['startLine']}-{c['endLine']} (risk: {c.get('riskLevel') or 'n/a'})")
