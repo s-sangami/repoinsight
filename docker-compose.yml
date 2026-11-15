@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    container_name: repoinsight-db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: repoinsight
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - repoinsight-data:/var/lib/postgresql/data
+volumes:
+  repoinsight-data:
