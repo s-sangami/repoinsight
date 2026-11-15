@@ -74,6 +74,12 @@ public class IndexStatusStore {
         return Boolean.TRUE.equals(found);
     }
 
+    /** The newest row of the repo in any state: what the onboarding endpoint reports as the index status. */
+    public Optional<IndexStatus> latest(String repo) {
+        return jdbc.query(SELECT + " WHERE repo = ? ORDER BY requested_at DESC, commit_sha LIMIT 1",
+                this::map, repo).stream().findFirst();
+    }
+
     /** The newest commit of the repo whose index is ready: what retrieval reads. */
     public Optional<IndexStatus> latestReady(String repo) {
         return jdbc.query(SELECT + " WHERE repo = ? AND status = 'ready' ORDER BY requested_at DESC, commit_sha LIMIT 1",
