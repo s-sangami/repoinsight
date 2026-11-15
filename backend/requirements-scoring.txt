@@ -2,9 +2,15 @@
 # ownership.py, churn.py). Exact versions as installed when the reference numbers were made.
 # Python 3.11.9
 #
-# Only extract_commits.py needs a third-party package (GitPython, plus its dependencies).
+# Only extract_commits.py, embed.py and search.py need third-party packages (GitPython for
+# the first, sentence-transformers and numpy for the other two, plus their dependencies).
 # risk.py, cochange.py, ownership.py and churn.py use the standard library only.
 # The backend machine also needs the `git` command on its PATH.
 GitPython==3.2.1
 gitdb==4.0.12
 smmap==5.0.3
+
+# Week 4 semantic search (embed.py, search.py). sentence-transformers pulls in torch
+# (2.15.0, CPU build) and transformers; the all-MiniLM-L6-v2 model downloads on first run.
+sentence-transformers==6.3.0
+numpy==2.4.6

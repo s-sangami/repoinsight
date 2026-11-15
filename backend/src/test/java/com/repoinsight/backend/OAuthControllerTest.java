@@ -45,6 +45,7 @@ class OAuthControllerTest {
     private GitHubOAuthClient oauth;
     private GitHubUserClient users;
     private GitHubAppAuth app;
+    private InstallationSnapshotStore snapshots;
     private MockMvc mvc;
     private Logger logger;
     private ListAppender<ILoggingEvent> logs;
@@ -54,6 +55,7 @@ class OAuthControllerTest {
         oauth = mock(GitHubOAuthClient.class);
         users = mock(GitHubUserClient.class);
         app = mock(GitHubAppAuth.class);
+        snapshots = new InstallationSnapshotStore(50);
         mvc = mvcFor(credentials);
 
         logger = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
@@ -71,8 +73,8 @@ class OAuthControllerTest {
 
     private MockMvc mvcFor(GitHubOAuthCredentials creds) {
         AuthTokens t = creds == credentials ? tokens : new AuthTokens(creds);
-        OAuthController controller = new OAuthController(creds, oauth, users, app, t, java.time.Clock.systemUTC(),
-                FRONTEND + "/", Duration.ofMinutes(30), true, "Strict");
+        OAuthController controller = new OAuthController(creds, oauth, users, app, t, snapshots,
+                java.time.Clock.systemUTC(), FRONTEND + "/", "installed", Duration.ofMinutes(30), true, "Strict");
         return MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiExceptionHandler(), new AnalyzeApiExceptionHandler())
                 .build();
@@ -294,6 +296,122 @@ class OAuthControllerTest {
 
         assertEquals(400, r.getResponse().getStatus());
         verify(oauth, never()).exchange(anyString());
+    }
+
+    // ---- repo-list mode (login without a repo)
+
+    private static final GitHubUserClient.InstallationList LIST = new GitHubUserClient.InstallationList(
+            List.of(new GitHubUserClient.Installation(123, "s-sangami", List.of("s-sangami/repoinsight"))), false);
+
+    private String listState(long installationId) {
+        return tokens.signState("", installationId, NONCE);
+    }
+
+    private static String cookieValue(String setCookie) {
+        return setCookie.substring(setCookie.indexOf('=') + 1, setCookie.indexOf(';'));
+    }
+
+    @Test
+    void loginWithoutARepoStartsTheRepoListFlowWithAStateThatNamesNoRepo() throws Exception {
+        MvcResult r = mvc.perform(get("/auth/github/login").param("installationId", "77"))
+                .andExpect(status().isFound()).andReturn();
+
+        String location = r.getResponse().getHeader("Location");
+        assertTrue(location.startsWith("https://github.com/login/oauth/authorize?client_id=Iv1.testclientid"));
+        String state = URLDecoder.decode(location.substring(location.indexOf("state=") + 6), StandardCharsets.UTF_8);
+        AuthTokens.State verified = tokens.verifyState(state);
+        assertEquals("", verified.repo());
+        assertEquals(77, verified.installationId());
+        assertTrue(setCookie(r, OAuthController.STATE_COOKIE).startsWith(OAuthController.STATE_COOKIE + "=" + verified.nonce() + ";"));
+
+        mvc.perform(get("/auth/github/login")).andExpect(status().isFound());
+        mvc.perform(get("/auth/github/login").param("installationId", "0")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aBlankOrBadRepoIsStillRejectedAndIsNotTheRepoListFlow() throws Exception {
+        mvc.perform(get("/auth/github/login").param("repo", ""))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("BAD_PARAMETER"));
+        mvc.perform(get("/auth/github/login").param("repo", "nonsense")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void theRepoListCallbackKeepsTheListServerSideAndSetsOnlyAnIdCookie() throws Exception {
+        when(oauth.exchange(SettingsAuthTestSupport.CODE))
+                .thenReturn(new GitHubOAuthClient.UserToken(SettingsAuthTestSupport.USER_TOKEN, null));
+        when(users.listInstallations(SettingsAuthTestSupport.USER_TOKEN)).thenReturn(LIST);
+
+        MvcResult r = callback(listState(0), NONCE, SettingsAuthTestSupport.CODE);
+
+        assertEquals(302, r.getResponse().getStatus());
+        assertEquals(FRONTEND + "/installed", r.getResponse().getHeader("Location"));
+        String cookie = setCookie(r, InstallationsController.USER_SESSION_COOKIE);
+        assertTrue(cookie.contains("HttpOnly") && cookie.contains("Secure") && cookie.contains("SameSite=Strict"));
+        assertTrue(cookie.contains("Path=/api/installations") && cookie.contains("Max-Age=1800"));
+        AuthTokens.UserSession session = tokens.verifyUserSession(cookieValue(cookie));
+        assertEquals(LIST, snapshots.get(session.sessionId()).orElseThrow());
+        assertFalse(cookie.contains("s-sangami"), "the cookie carries an id, not the list");
+        assertEquals(null, setCookie(r, SettingsController.SESSION_COOKIE));
+        assertTrue(setCookie(r, OAuthController.STATE_COOKIE).contains("Max-Age=0"));
+        verify(users, never()).repoAccess(anyString(), any());
+        verify(app, never()).installationIdForRepo(anyString(), anyString());
+        assertNoSecretsLogged(r);
+    }
+
+    @Test
+    void eachRepoListSignInGetsItsOwnSessionId() throws Exception {
+        when(oauth.exchange(anyString()))
+                .thenReturn(new GitHubOAuthClient.UserToken(SettingsAuthTestSupport.USER_TOKEN, null));
+        when(users.listInstallations(anyString())).thenReturn(LIST);
+
+        String first = cookieValue(setCookie(callback(listState(0), NONCE, "c1"), InstallationsController.USER_SESSION_COOKIE));
+        String second = cookieValue(setCookie(callback(listState(0), NONCE, "c2"), InstallationsController.USER_SESSION_COOKIE));
+
+        assertFalse(tokens.verifyUserSession(first).sessionId().equals(tokens.verifyUserSession(second).sessionId()));
+    }
+
+    @Test
+    void theRepoListSessionNeverOutlivesTheGitHubTokenExpiry() throws Exception {
+        when(oauth.exchange(anyString())).thenReturn(new GitHubOAuthClient.UserToken(SettingsAuthTestSupport.USER_TOKEN, 120L));
+        when(users.listInstallations(anyString())).thenReturn(LIST);
+
+        MvcResult r = callback(listState(0), NONCE, SettingsAuthTestSupport.CODE);
+
+        String cookie = setCookie(r, InstallationsController.USER_SESSION_COOKIE);
+        assertTrue(cookie.contains("Max-Age=120"), cookie);
+        assertTrue(tokens.verifyUserSession(cookieValue(cookie)).expiresAt().isBefore(Instant.now().plusSeconds(125)));
+    }
+
+    @Test
+    void repoListFailuresRedirectWithTheErrorCodeAndSetNoSession() throws Exception {
+        when(oauth.exchange(anyString())).thenReturn(new GitHubOAuthClient.UserToken(SettingsAuthTestSupport.USER_TOKEN, null));
+        when(users.listInstallations(anyString()))
+                .thenThrow(new AnalysisException(ErrorCode.UNAUTHORIZED, "GitHub sign-in failed."))
+                .thenThrow(new GitHubRateLimitException(30));
+
+        MvcResult unauthorized = callback(listState(0), NONCE, SettingsAuthTestSupport.CODE);
+        MvcResult limited = callback(listState(0), NONCE, SettingsAuthTestSupport.CODE);
+        MvcResult declined = mvc.perform(get("/auth/github/callback").param("state", listState(0))
+                .param("error", "access_denied").cookie(new Cookie(OAuthController.STATE_COOKIE, NONCE))).andReturn();
+
+        assertEquals(FRONTEND + "/installed?error=UNAUTHORIZED", unauthorized.getResponse().getHeader("Location"));
+        assertEquals(FRONTEND + "/installed?error=RATE_LIMITED", limited.getResponse().getHeader("Location"));
+        assertEquals(FRONTEND + "/installed?error=UNAUTHORIZED", declined.getResponse().getHeader("Location"));
+        for (MvcResult r : new MvcResult[] {unauthorized, limited, declined}) {
+            assertEquals(null, setCookie(r, InstallationsController.USER_SESSION_COOKIE));
+            assertTrue(setCookie(r, OAuthController.STATE_COOKIE).contains("Max-Age=0"));
+        }
+        assertEquals(0, snapshots.size());
+        assertNoSecretsLogged(unauthorized, limited, declined);
+    }
+
+    @Test
+    void theRepoListCallbackStillChecksTheNonceCookieBeforeGoingToGitHub() throws Exception {
+        MvcResult wrongNonce = callback(listState(0), "someone-elses-nonce", SettingsAuthTestSupport.CODE);
+
+        assertEquals(400, wrongNonce.getResponse().getStatus());
+        verify(oauth, never()).exchange(anyString());
+        verify(users, never()).listInstallations(anyString());
     }
 
     @Test

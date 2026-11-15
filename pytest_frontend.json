@@ -1,0 +1,7154 @@
+{
+  "repo": "pytest-dev/pytest",
+  "analyzedAt": "2026-11-13T12:35:12Z",
+  "summary": {
+    "filesScored": 81,
+    "filesReturned": 81,
+    "high": 6,
+    "medium": 20,
+    "low": 55,
+    "unreliable": 17,
+    "averageRisk": 28.0
+  },
+  "files": [
+    {
+      "path": "src/_pytest/pytester.py",
+      "riskScore": 78.5,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 501 commits",
+        "Changes with 42 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 28.4
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 12.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 10.7
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 10.7
+        },
+        {
+          "author": "hpk",
+          "percent": 7.4
+        },
+        {
+          "author": "Others",
+          "percent": 30.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/main.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/python.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/cacheprovider.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/fixtures.py",
+      "riskScore": 78.4,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 466 commits",
+        "Changes with 42 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 7
+        },
+        {
+          "month": "2026-04",
+          "commits": 5
+        },
+        {
+          "month": "2026-05",
+          "commits": 5
+        },
+        {
+          "month": "2026-06",
+          "commits": 7
+        },
+        {
+          "month": "2026-07",
+          "commits": 7
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 7
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 37.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 16.3
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 7.2
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 5.0
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 4.8
+        },
+        {
+          "author": "Others",
+          "percent": 29.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/nodes.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/python.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/main.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/cacheprovider.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/python.py",
+      "riskScore": 78.3,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 973 commits",
+        "Changes with 43 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 3
+        },
+        {
+          "month": "2026-07",
+          "commits": 5
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        },
+        {
+          "month": "2026-11",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 27.8
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 14.3
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 11.9
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 8.2
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 3.8
+        },
+        {
+          "author": "Others",
+          "percent": 34.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/main.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/__init__.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/terminal.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/terminal.py",
+      "riskScore": 77.4,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 530 commits",
+        "Changes with 40 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 1
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 2
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 4
+        },
+        {
+          "month": "2026-08",
+          "commits": 3
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 4
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 24.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 13.9
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 10.7
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 9.7
+        },
+        {
+          "author": "hpk",
+          "percent": 8.4
+        },
+        {
+          "author": "Others",
+          "percent": 32.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/main.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/main.py",
+      "riskScore": 76.5,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 554 commits",
+        "Changes with 39 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 24.0
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.4
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 9.3
+        },
+        {
+          "author": "hpk",
+          "percent": 8.7
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 8.6
+        },
+        {
+          "author": "Others",
+          "percent": 33.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/python.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/skipping.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/config/__init__.py",
+      "riskScore": 75.8,
+      "riskLevel": "high",
+      "reliable": true,
+      "reasons": [
+        "High churn: 640 commits",
+        "Changes with 43 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 1
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 3
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 7
+        },
+        {
+          "month": "2026-08",
+          "commits": 3
+        },
+        {
+          "month": "2026-09",
+          "commits": 4
+        },
+        {
+          "month": "2026-10",
+          "commits": 5
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 19.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 17.0
+        },
+        {
+          "author": "holger krekel",
+          "percent": 16.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 6.8
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.3
+        },
+        {
+          "author": "Others",
+          "percent": 34.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/main.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/python.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/config/argparsing.py",
+        "src/_pytest/_code/code.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/runner.py",
+      "riskScore": 64.5,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 39 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 28.6
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 18.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 10.8
+        },
+        {
+          "author": "hpk",
+          "percent": 7.2
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.6
+        },
+        {
+          "author": "Others",
+          "percent": 28.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/main.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/python.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/_code/code.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/capture.py",
+      "riskScore": 59.7,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 35 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 31.4
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 14.9
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 8.8
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 7.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.1
+        },
+        {
+          "author": "Others",
+          "percent": 31.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/debugging.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/pastebin.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/assertion/rewrite.py",
+      "riskScore": 56.4,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 33 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 4
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Benjamin Peterson",
+          "percent": 16.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 15.2
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 9.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 4.3
+        },
+        {
+          "author": "Others",
+          "percent": 45.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/_code/source.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pathlib.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/assertion/util.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/nodes.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/__init__.py",
+      "riskScore": 54.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 79% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 79.0
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 10.9
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 7.4
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 0.8
+        },
+        {
+          "author": "Florian Bruhin",
+          "percent": 0.8
+        },
+        {
+          "author": "Others",
+          "percent": 1.2
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/python.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/main.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/assertion/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_code/code.py",
+      "riskScore": 54.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 36 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 1
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 9
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 4
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 29.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.3
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.4
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 7.6
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.3
+        },
+        {
+          "author": "Others",
+          "percent": 36.8
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/approx.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/_code/source.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/nodes.py",
+      "riskScore": 53.1,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 34 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 36.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 14.9
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 13.9
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 9.1
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.2
+        },
+        {
+          "author": "Others",
+          "percent": 19.7
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/python.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/main.py",
+        "src/_pytest/config/findpaths.py",
+        "src/_pytest/compat.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/hookspec.py",
+      "riskScore": 52.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 3
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 27.9
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 20.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 18.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 4.6
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 4.2
+        },
+        {
+          "author": "Others",
+          "percent": 24.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/terminal.py",
+        "src/_pytest/main.py",
+        "src/_pytest/warnings.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/python.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/skipping.py",
+      "riskScore": 48.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 32 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 26.8
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 13.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 11.6
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 11.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 4.0
+        },
+        {
+          "author": "Others",
+          "percent": 32.8
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/main.py",
+        "src/pytest/__init__.py",
+        "src/_pytest/junitxml.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/mark/__init__.py",
+      "riskScore": 47.9,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 32 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 26.9
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 18.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 12.7
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 7.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 4.1
+        },
+        {
+          "author": "Others",
+          "percent": 30.5
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/skipping.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/_argcomplete.py",
+        "src/_pytest/python.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/main.py",
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/nodes.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/approx.py",
+      "riskScore": 46.6,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 4
+        },
+        {
+          "month": "2026-06",
+          "commits": 8
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 3
+        },
+        {
+          "month": "2026-09",
+          "commits": 5
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 18.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 15.1
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 8.8
+        },
+        {
+          "author": "Kale Kundert",
+          "percent": 7.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 5.9
+        },
+        {
+          "author": "Others",
+          "percent": 44.5
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/recwarn.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/raises.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/doctest.py",
+      "riskScore": 46.1,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 20.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 10.4
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 5.7
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 4.7
+        },
+        {
+          "author": "Others",
+          "percent": 42.5
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/nodes.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/main.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/capture.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/cacheprovider.py",
+      "riskScore": 45.3,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [
+        "Changes with 34 other files"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 2
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 21.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 16.0
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 14.7
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 13.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.7
+        },
+        {
+          "author": "Others",
+          "percent": 27.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/logging.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/stepwise.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/mark/structures.py",
+      "riskScore": 44.8,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 3
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 3
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 3
+        },
+        {
+          "month": "2026-11",
+          "commits": 1
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 26.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 15.7
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 11.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 11.6
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 4.7
+        },
+        {
+          "author": "Others",
+          "percent": 29.7
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/nodes.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/approx.py",
+        "src/_pytest/_code/source.py",
+        "src/_pytest/deprecated.py",
+        "src/pytest/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/logging.py",
+      "riskScore": 44.1,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Thomas Hisch",
+          "percent": 22.1
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 21.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 12.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 7.5
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 5.0
+        },
+        {
+          "author": "Others",
+          "percent": 31.7
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/config/argparsing.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/faulthandler.py",
+        "src/_pytest/warnings.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/reports.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/debugging.py",
+      "riskScore": 44.0,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 24.6
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 16.2
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 10.8
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.0
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.6
+        },
+        {
+          "author": "Others",
+          "percent": 32.9
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/capture.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/pastebin.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/setuponly.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/helpconfig.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/unittest.py",
+      "riskScore": 43.5,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 32.6
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 17.9
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 15.8
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 10.3
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 4.3
+        },
+        {
+          "author": "Others",
+          "percent": 19.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/skipping.py",
+        "src/_pytest/python.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/pastebin.py",
+        "src/_pytest/main.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/nodes.py",
+        "src/pytest/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/junitxml.py",
+      "riskScore": 43.3,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 4
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 16.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 14.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 12.9
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 7.8
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 7.4
+        },
+        {
+          "author": "Others",
+          "percent": 41.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pastebin.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/faulthandler.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/capture.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/compat.py",
+      "riskScore": 42.9,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 19.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 17.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 13.9
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 12.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 7.0
+        },
+        {
+          "author": "Others",
+          "percent": 29.9
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/approx.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/python.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/reports.py",
+      "riskScore": 41.6,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 2
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 34.3
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 21.9
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.5
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 8.6
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 4.8
+        },
+        {
+          "author": "Others",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/_code/code.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/deprecated.py",
+      "riskScore": 40.8,
+      "riskLevel": "medium",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 3
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 5
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 6
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 5
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 39.0
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 23.2
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 14.7
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 4.5
+        },
+        {
+          "author": "Thomas Grainger",
+          "percent": 2.3
+        },
+        {
+          "author": "Others",
+          "percent": 16.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/hookspec.py",
+        "src/pytest/__init__.py",
+        "src/_pytest/warning_types.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/python.py",
+        "src/_pytest/recwarn.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/tmpdir.py",
+      "riskScore": 38.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 6
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 18.2
+        },
+        {
+          "author": "holger krekel",
+          "percent": 18.2
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.4
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 14.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 5.0
+        },
+        {
+          "author": "Others",
+          "percent": 27.7
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/pathlib.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/_argcomplete.py",
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/debugging.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/assertion/__init__.py",
+      "riskScore": 38.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 6
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 19.5
+        },
+        {
+          "author": "Benjamin Peterson",
+          "percent": 15.1
+        },
+        {
+          "author": "Floris Bruynooghe",
+          "percent": 13.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 10.7
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 10.1
+        },
+        {
+          "author": "Others",
+          "percent": 31.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/util.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/assertion/truncate.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pastebin.py",
+        "src/_pytest/reports.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/monkeypatch.py",
+      "riskScore": 37.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 2
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 25.6
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 11.3
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 10.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 8.3
+        },
+        {
+          "author": "Others",
+          "percent": 34.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/argparsing.py",
+        "src/_pytest/mark/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/recwarn.py",
+      "riskScore": 37.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 16.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 15.7
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 14.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 11.4
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 7.8
+        },
+        {
+          "author": "Others",
+          "percent": 34.3
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/approx.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/unittest.py"
+      ]
+    },
+    {
+      "path": "src/pytest/__init__.py",
+      "riskScore": 35.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 3
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 29.9
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 22.9
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 18.5
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 8.3
+        },
+        {
+          "author": "jakkdl",
+          "percent": 3.8
+        },
+        {
+          "author": "Others",
+          "percent": 16.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/warning_types.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/python.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/warnings.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/helpconfig.py",
+      "riskScore": 35.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 35.0
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 14.0
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 5.6
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 5.6
+        },
+        {
+          "author": "Others",
+          "percent": 30.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/argparsing.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/mark/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/config/argparsing.py",
+      "riskScore": 34.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 49.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 9.1
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 8.1
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 7.1
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 5.1
+        },
+        {
+          "author": "Others",
+          "percent": 21.2
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/config/findpaths.py",
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/logging.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/approx.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/warnings.py",
+      "riskScore": 31.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 42.9
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.3
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 7.1
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 6.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.1
+        },
+        {
+          "author": "Others",
+          "percent": 21.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/warning_types.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/cacheprovider.py",
+        "src/pytest/__init__.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/logging.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/deprecated.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/pastebin.py",
+      "riskScore": 30.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "holger krekel",
+          "percent": 30.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 18.1
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 11.1
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 9.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.9
+        },
+        {
+          "author": "Others",
+          "percent": 23.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/helpconfig.py",
+        "src/_pytest/faulthandler.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/assertion/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_code/source.py",
+      "riskScore": 29.7,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 27.3
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 15.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 14.1
+        },
+        {
+          "author": "Andras Tim",
+          "percent": 13.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 9.1
+        },
+        {
+          "author": "Others",
+          "percent": 21.2
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/_code/code.py",
+        "src/_pytest/_argcomplete.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/capture.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/assertion/util.py",
+      "riskScore": 26.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 3
+        },
+        {
+          "month": "2026-05",
+          "commits": 4
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 3
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 9.6
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 9.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 8.9
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 8.9
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 7.0
+        },
+        {
+          "author": "Others",
+          "percent": 56.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/assertion/_compare_any.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/assertion/truncate.py",
+        "src/_pytest/_io/saferepr.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/_code/source.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/main.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/outcomes.py",
+      "riskScore": 26.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 23.7
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 18.4
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.2
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 9.2
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 7.9
+        },
+        {
+          "author": "Others",
+          "percent": 31.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/reports.py",
+        "src/_pytest/approx.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/unittest.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/pathlib.py",
+      "riskScore": 26.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 2
+        },
+        {
+          "month": "2026-04",
+          "commits": 2
+        },
+        {
+          "month": "2026-05",
+          "commits": 3
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 2
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 23.8
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 23.8
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 11.9
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 4.8
+        },
+        {
+          "author": "Others",
+          "percent": 25.4
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/main.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/config/findpaths.py",
+      "riskScore": 24.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 30.4
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 20.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 11.6
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 5.8
+        },
+        {
+          "author": "Others",
+          "percent": 21.7
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/config/argparsing.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/terminal.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_io/terminalwriter.py",
+      "riskScore": 24.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 65% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 64.6
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 8.3
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 6.2
+        },
+        {
+          "author": "Benjamin Schubert",
+          "percent": 4.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 2.1
+        },
+        {
+          "author": "Others",
+          "percent": 14.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/terminal.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/raises.py",
+      "riskScore": 20.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 53% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 2
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 4
+        },
+        {
+          "month": "2026-05",
+          "commits": 4
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "jakkdl",
+          "percent": 52.8
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 11.1
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 11.1
+        },
+        {
+          "author": "dariomesic",
+          "percent": 8.3
+        },
+        {
+          "author": "Kadir Can Ozden",
+          "percent": 5.6
+        },
+        {
+          "author": "Others",
+          "percent": 11.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/approx.py",
+        "src/_pytest/_code/code.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_io/pprint.py",
+      "riskScore": 20.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 59% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Benjamin Schubert",
+          "percent": 59.3
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 22.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 7.4
+        },
+        {
+          "author": "DavidAG",
+          "percent": 3.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 3.7
+        },
+        {
+          "author": "Others",
+          "percent": 3.7
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/warning_types.py",
+      "riskScore": 20.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 1
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 29.6
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 22.2
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 11.1
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 9.3
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 7.4
+        },
+        {
+          "author": "Others",
+          "percent": 20.4
+        }
+      ],
+      "coChanged": [
+        "src/pytest/__init__.py",
+        "src/_pytest/warnings.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/faulthandler.py",
+      "riskScore": 18.2,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 37.9
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 27.6
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 6.9
+        },
+        {
+          "author": "Simon Blanchard",
+          "percent": 6.9
+        },
+        {
+          "author": "Andreas Motl",
+          "percent": 3.4
+        },
+        {
+          "author": "Others",
+          "percent": 17.2
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/skipping.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/logging.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/legacypath.py",
+      "riskScore": 18.0,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 52% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 51.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 16.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 6.5
+        },
+        {
+          "author": "Zac Hatfield-Dodds",
+          "percent": 6.5
+        },
+        {
+          "author": "Ezio Melotti",
+          "percent": 3.2
+        },
+        {
+          "author": "Others",
+          "percent": 16.1
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/_argcomplete.py",
+      "riskScore": 17.2,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 20.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 17.6
+        },
+        {
+          "author": "Andras Tim",
+          "percent": 11.8
+        },
+        {
+          "author": "Anthon van der Neut",
+          "percent": 11.8
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 11.8
+        },
+        {
+          "author": "Others",
+          "percent": 26.5
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/_code/source.py",
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/tmpdir.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/stepwise.py",
+      "riskScore": 16.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 29.4
+        },
+        {
+          "author": "David Szotten",
+          "percent": 14.7
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 11.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 8.8
+        },
+        {
+          "author": "Niclas Olofsson",
+          "percent": 8.8
+        },
+        {
+          "author": "Others",
+          "percent": 26.5
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/main.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/assertion/truncate.py",
+      "riskScore": 16.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 7
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 40.0
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 17.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 11.4
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 8.6
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 5.7
+        },
+        {
+          "author": "Others",
+          "percent": 17.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/__init__.py",
+        "src/_pytest/assertion/util.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_py/path.py",
+      "riskScore": 15.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 42.9
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 21.4
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 14.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 14.3
+        },
+        {
+          "author": "Daniel Scheffler",
+          "percent": 3.6
+        },
+        {
+          "author": "Others",
+          "percent": 3.6
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/setuponly.py",
+      "riskScore": 15.2,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 23.5
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 14.7
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 11.8
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 8.8
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 5.9
+        },
+        {
+          "author": "Others",
+          "percent": 35.3
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/setupplan.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/mark/expression.py",
+      "riskScore": 14.8,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 1
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 32.4
+        },
+        {
+          "author": "lovetheguitar",
+          "percent": 26.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 8.8
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 8.8
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 5.9
+        },
+        {
+          "author": "Others",
+          "percent": 17.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/mark/__init__.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/assertion/_compare_any.py",
+      "riskScore": 13.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 80% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 5
+        },
+        {
+          "month": "2026-06",
+          "commits": 3
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 80.0
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/util.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/stash.py",
+      "riskScore": 11.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [
+        "Top owner has 54% of commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 53.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 7.7
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 7.7
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 7.7
+        },
+        {
+          "author": "Miroslav Šedivý",
+          "percent": 7.7
+        },
+        {
+          "author": "Others",
+          "percent": 15.4
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/_io/saferepr.py",
+      "riskScore": 11.1,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 25.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 22.6
+        },
+        {
+          "author": "Benjamin Schubert",
+          "percent": 9.7
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 9.7
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 6.5
+        },
+        {
+          "author": "Others",
+          "percent": 25.8
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/assertion/util.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_code/__init__.py",
+      "riskScore": 9.7,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 27.8
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 22.2
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 22.2
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 11.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 11.1
+        },
+        {
+          "author": "Others",
+          "percent": 5.6
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/_code/code.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/setupplan.py",
+      "riskScore": 8.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 22.2
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 16.7
+        },
+        {
+          "author": "Danielle Jenkins",
+          "percent": 11.1
+        },
+        {
+          "author": "Steffen Allner",
+          "percent": 11.1
+        },
+        {
+          "author": "Others",
+          "percent": 22.2
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/setuponly.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/_py/error.py",
+      "riskScore": 8.5,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 45.5
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 27.3
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 18.2
+        },
+        {
+          "author": "Josh Soref",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/threadexception.py",
+      "riskScore": 7.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 36.4
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 18.2
+        },
+        {
+          "author": "Thomas Grainger",
+          "percent": 18.2
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 9.1
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 9.1
+        },
+        {
+          "author": "Others",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/unraisableexception.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/unraisableexception.py",
+      "riskScore": 7.9,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 33.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 25.0
+        },
+        {
+          "author": "Thomas Grainger",
+          "percent": 16.7
+        },
+        {
+          "author": "Mike Fiedler",
+          "percent": 8.3
+        },
+        {
+          "author": "Paul Zuradzki",
+          "percent": 8.3
+        },
+        {
+          "author": "Others",
+          "percent": 8.3
+        }
+      ],
+      "coChanged": [
+        "src/_pytest/threadexception.py"
+      ]
+    },
+    {
+      "path": "src/_pytest/freeze_support.py",
+      "riskScore": 7.6,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 22.2
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 22.2
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 16.7
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 11.1
+        },
+        {
+          "author": "Andras Tim",
+          "percent": 5.6
+        },
+        {
+          "author": "Others",
+          "percent": 22.2
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/_compare_mapping.py",
+      "riskScore": 6.4,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 80% of commits",
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 1
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 80.0
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 20.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/_typing.py",
+      "riskScore": 6.3,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 4 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/config/exceptions.py",
+      "riskScore": 5.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 27.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 27.3
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 18.2
+        },
+        {
+          "author": "Zac Hatfield-Dodds",
+          "percent": 9.1
+        },
+        {
+          "author": "jakkdl",
+          "percent": 9.1
+        },
+        {
+          "author": "Others",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/timing.py",
+      "riskScore": 5.4,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 27.3
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 27.3
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 27.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 9.1
+        },
+        {
+          "author": "Simon K",
+          "percent": 9.1
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/_io/__init__.py",
+      "riskScore": 5.3,
+      "riskLevel": "low",
+      "reliable": true,
+      "reasons": [],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 30.0
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 30.0
+        },
+        {
+          "author": "Anthony Sottile",
+          "percent": 10.0
+        },
+        {
+          "author": "Daniel Hahler",
+          "percent": 10.0
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 10.0
+        },
+        {
+          "author": "Others",
+          "percent": 10.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/subtests.py",
+      "riskScore": 5.1,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 7 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 1
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 2
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 1
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 50.0
+        },
+        {
+          "author": "Florian Bruhin",
+          "percent": 16.7
+        },
+        {
+          "author": "Randy Döring",
+          "percent": 16.7
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 16.7
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/_compare_sequence.py",
+      "riskScore": 4.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 75% of commits",
+        "Limited history: 4 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 2
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 75.0
+        },
+        {
+          "author": "lovetheguitar",
+          "percent": 25.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/compare_text.py",
+      "riskScore": 4.8,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 75% of commits",
+        "Limited history: 4 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 2
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 1
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 75.0
+        },
+        {
+          "author": "Aditya",
+          "percent": 25.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/_compare_set.py",
+      "riskScore": 4.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 3 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 2
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/pytester_assertions.py",
+      "riskScore": 3.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 8 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 1
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 25.0
+        },
+        {
+          "author": "Brian Okken",
+          "percent": 12.5
+        },
+        {
+          "author": "DavidAG",
+          "percent": 12.5
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 12.5
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 12.5
+        },
+        {
+          "author": "Others",
+          "percent": 25.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/scope.py",
+      "riskScore": 3.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 8 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 1
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 25.0
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 25.0
+        },
+        {
+          "author": "Julia Knaak",
+          "percent": 12.5
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 12.5
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 12.5
+        },
+        {
+          "author": "Others",
+          "percent": 12.5
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/pytest/__main__.py",
+      "riskScore": 3.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 7 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 28.6
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 28.6
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 28.6
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 14.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/terminalprogress.py",
+      "riskScore": 3.2,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Ran Benita",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/py.py",
+      "riskScore": 1.9,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 5 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 25.0
+        },
+        {
+          "author": "Bruno Oliveira",
+          "percent": 25.0
+        },
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 25.0
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 25.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/_io/wcwidth.py",
+      "riskScore": 1.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Limited history: 3 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 33.3
+        },
+        {
+          "author": "Ran Benita",
+          "percent": 33.3
+        },
+        {
+          "author": "Ronny Pfannschmidt",
+          "percent": 33.3
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/_guards.py",
+      "riskScore": 1.7,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 50% of commits",
+        "Limited history: 2 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 1
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 50.0
+        },
+        {
+          "author": "croc100",
+          "percent": 50.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/_py/__init__.py",
+      "riskScore": 1.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Anthony Sottile",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/assertion/highlight.py",
+      "riskScore": 1.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 1
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Pierre Sassoulas",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/nodeid.py",
+      "riskScore": 1.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 1
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Bruno Oliveira",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    },
+    {
+      "path": "src/_pytest/tracemalloc.py",
+      "riskScore": 1.6,
+      "riskLevel": "low",
+      "reliable": false,
+      "reasons": [
+        "Top owner has 100% of commits",
+        "Limited history: 1 commits"
+      ],
+      "churnHistory": [
+        {
+          "month": "2025-12",
+          "commits": 0
+        },
+        {
+          "month": "2026-01",
+          "commits": 0
+        },
+        {
+          "month": "2026-02",
+          "commits": 0
+        },
+        {
+          "month": "2026-03",
+          "commits": 0
+        },
+        {
+          "month": "2026-04",
+          "commits": 0
+        },
+        {
+          "month": "2026-05",
+          "commits": 0
+        },
+        {
+          "month": "2026-06",
+          "commits": 0
+        },
+        {
+          "month": "2026-07",
+          "commits": 0
+        },
+        {
+          "month": "2026-08",
+          "commits": 0
+        },
+        {
+          "month": "2026-09",
+          "commits": 0
+        },
+        {
+          "month": "2026-10",
+          "commits": 0
+        },
+        {
+          "month": "2026-11",
+          "commits": 0
+        }
+      ],
+      "ownership": [
+        {
+          "author": "Thomas Grainger",
+          "percent": 100.0
+        }
+      ],
+      "coChanged": []
+    }
+  ]
+}

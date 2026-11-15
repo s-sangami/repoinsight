@@ -125,6 +125,36 @@ Five screens:
 4. **Not-signed-in screen.**
 5. **Not-an-admin screen.**
 
+### Post-install repo list
+
+Screen 2 reads the repos from `GET /api/installations`, after a repo-less sign-in.
+
+**Sign-in.** Send the browser to `GET /auth/github/login` with no `repo` parameter (an optional `installationId` is accepted and carried in the state, but it does not filter the list). The callback lists everything the user can see: every installation of the App they can access (`GET /user/installations`) and each one's repositories (`GET /user/installations/{installation_id}/repositories`). It then discards the user token, keeps the list on the server under a new random session id, sets the `ri_user_session` cookie (httpOnly, `Secure`, SameSite per config, path `/api/installations`, valid as long as the settings session and never longer than the GitHub token), and redirects to `{app.frontend-url}{app.post-install-path}` (default `/installed`). On failure it redirects there with `?error=CODE` (`UNAUTHORIZED`, `FORBIDDEN`, `RATE_LIMITED` or `INTERNAL_ERROR`) and sets no cookie. With a `repo` parameter the login is the settings sign-in of section 7, unchanged.
+
+**Request.** `GET /api/installations`, no parameters and no body. Authentication is the `ri_user_session` cookie only; the frontend sends no header. It is a different cookie from the settings session, and neither is accepted in place of the other.
+
+**Response** (200, `Cache-Control: no-store`):
+
+```json
+{
+  "installations": [
+    { "installationId": 123, "account": "s-sangami", "repositories": ["s-sangami/repoinsight"] }
+  ],
+  "truncated": true
+}
+```
+
+`repositories` holds full names (`owner/name`). `truncated` is present, and `true`, only when a cap cut the list short; show "list incomplete" when it is set. The caps are 20 installations, 500 repositories per installation and 1000 repositories in all; an installation that no longer fits is still listed, with an empty `repositories`.
+
+**Errors.**
+
+| HTTP | `code` | When |
+|---|---|---|
+| 401 | `UNAUTHORIZED` | No cookie, a forged or expired cookie, or the server no longer holds the list (it expired, was evicted, or the server restarted). Send the user back to `GET /auth/github/login` |
+| 429 | `RATE_LIMITED` | More than 60 reads per minute for one session (`app.installations.reads-per-minute`) |
+
+The list is a snapshot taken at sign-in, held in memory by one server instance (at most `app.installations.max-snapshots`, default 200) and not refreshed. After installing another repo, sign in again. Behind several instances a request that reaches another instance gets a 401 and the user signs in again.
+
 The landing page is hosted on GitHub Pages at s-sangami.github.io/repoinsight. The privacy policy is a `privacy.md` on the same site (one paragraph: stores repo names, file paths and risk scores; no data sold; uninstall removes all data). The support URL is the GitHub Issues link on the repo.
 
 ## 6. Analyse on install
@@ -154,7 +184,7 @@ Flow:
 
 OAuth scope: `repo`. `GITHUB_CLIENT_SECRET` is the secret env var name.
 
-The user token is used only for steps 4-5 and is not stored beyond the session.
+The user token is used only for steps 4-5 and is not stored beyond the session. The repo-less sign-in of section 5 (post-install repo list) uses the token only to list the user's installations and repositories; the token is discarded before that list is stored, and only the list is kept.
 
 Error codes (flat error shape, `api-contract.md` section 5):
 

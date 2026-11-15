@@ -7,3 +7,5 @@ __pycache__/
 body.json
 *_commits.csv
 django_frontend.json
+*_embeddings.json
+pytest/

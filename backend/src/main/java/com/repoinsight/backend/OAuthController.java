@@ -34,6 +34,11 @@ import org.springframework.web.bind.annotation.RestController;
  * away and sets a short-lived, repo-scoped, signed session cookie. The dashboard never holds the
  * token. After the state is accepted, failures redirect to the dashboard with {@code ?error=CODE}
  * so it can show its not-signed-in and not-an-admin screens.
+ *
+ * <p>Without a {@code repo}, {@code /auth/github/login} starts the repo-list sign-in instead (section 5,
+ * the post-install screen): the state names no repo, and the callback lists the installations and
+ * repositories the user can see, discards the token, keeps only that list server side under a random
+ * session id, and sets a user session cookie that holds just the id.
  */
 @RestController
 public class OAuthController {
@@ -49,46 +54,55 @@ public class OAuthController {
     private final GitHubUserClient users;
     private final GitHubAppAuth app;
     private final AuthTokens tokens;
+    private final InstallationSnapshotStore snapshots;
     private final Clock clock;
     private final String frontendUrl;
+    private final String postInstallPath;
     private final Duration sessionTtl;
     private final boolean secure;
     private final String sameSite;
 
     @Autowired
     public OAuthController(GitHubOAuthCredentials credentials, GitHubOAuthClient oauth, GitHubUserClient users,
-                           GitHubAppAuth app, AuthTokens tokens,
+                           GitHubAppAuth app, AuthTokens tokens, InstallationSnapshotStore snapshots,
                            @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl,
+                           @Value("${app.post-install-path:/installed}") String postInstallPath,
                            @Value("${app.session.ttl:30m}") Duration sessionTtl,
                            @Value("${app.session.secure:true}") boolean secure,
                            @Value("${app.session.same-site:Strict}") String sameSite) {
-        this(credentials, oauth, users, app, tokens, Clock.systemUTC(), frontendUrl, sessionTtl, secure, sameSite);
+        this(credentials, oauth, users, app, tokens, snapshots, Clock.systemUTC(), frontendUrl, postInstallPath,
+                sessionTtl, secure, sameSite);
     }
 
     OAuthController(GitHubOAuthCredentials credentials, GitHubOAuthClient oauth, GitHubUserClient users,
-                    GitHubAppAuth app, AuthTokens tokens, Clock clock, String frontendUrl, Duration sessionTtl,
+                    GitHubAppAuth app, AuthTokens tokens, InstallationSnapshotStore snapshots, Clock clock,
+                    String frontendUrl, String postInstallPath, Duration sessionTtl,
                     boolean secure, String sameSite) {
         this.credentials = credentials;
         this.oauth = oauth;
         this.users = users;
         this.app = app;
         this.tokens = tokens;
+        this.snapshots = snapshots;
         this.clock = clock;
         this.frontendUrl = frontendUrl.endsWith("/") ? frontendUrl.substring(0, frontendUrl.length() - 1) : frontendUrl;
+        this.postInstallPath = postInstallPath.startsWith("/") ? postInstallPath : "/" + postInstallPath;
         this.sessionTtl = sessionTtl;
         this.secure = secure;
         this.sameSite = sameSite;
     }
 
+    /** With a {@code repo}: the settings sign-in. Without one: the repo-list sign-in (empty repo in the state). */
     @GetMapping("/auth/github/login")
-    public ResponseEntity<Void> login(@RequestParam String repo,
+    public ResponseEntity<Void> login(@RequestParam(required = false) String repo,
                                       @RequestParam(required = false) Long installationId) {
-        RepoUrl target = parseRepo(repo);
+        RepoUrl target = repo == null ? null : parseRepo(repo);
         if (installationId != null && installationId <= 0) {
             throw new AnalysisException(ErrorCode.BAD_PARAMETER, "installationId must be positive.");
         }
         String nonce = nonce();
-        String state = tokens.signState(target.fullName(), installationId == null ? 0 : installationId, nonce);
+        String state = tokens.signState(target == null ? "" : target.fullName(),
+                installationId == null ? 0 : installationId, nonce);
         String authorize = "https://github.com/login/oauth/authorize"
                 + "?client_id=" + encode(credentials.clientId())
                 + "&redirect_uri=" + encode(credentials.callbackUrl())
@@ -113,6 +127,9 @@ public class OAuthController {
             throw new AnalysisException(ErrorCode.BAD_PARAMETER,
                     "The sign-in request is invalid or has expired. Start again.");
         }
+        if (verified.repo().isEmpty()) {
+            return listCallback(code, error, clearState);
+        }
         RepoUrl target = parseRepo(verified.repo());
         try {
             if (error != null || code == null || code.isBlank() || code.length() > 256) {
@@ -130,8 +147,7 @@ public class OAuthController {
                 throw new AnalysisException(ErrorCode.FORBIDDEN,
                         "The RepoInsight app is not installed on this repository.");
             }
-            Duration ttl = token.expiresInSeconds() == null ? sessionTtl
-                    : min(sessionTtl, Duration.ofSeconds(token.expiresInSeconds()));
+            Duration ttl = lifetime(token);
             Instant expires = clock.instant().plus(ttl);
             String session = tokens.signSession(target.fullName(), access.admin(), expires);
             log.info("Settings sign-in for {} (admin={})", target.fullName(), access.admin());
@@ -144,6 +160,41 @@ public class OAuthController {
             log.info("Settings sign-in for {} failed: rate limited", target.fullName());
             return redirect(dashboardUrl(target) + "?error=" + ErrorCode.RATE_LIMITED.name(), clearState);
         }
+    }
+
+    /**
+     * The repo-list callback: list everything the user can see, drop the token, keep the list under a
+     * new random session id and hand the browser only a signed cookie carrying that id.
+     */
+    private ResponseEntity<Void> listCallback(String code, String error, ResponseCookie clearState) {
+        String destination = frontendUrl + postInstallPath;
+        try {
+            if (error != null || code == null || code.isBlank() || code.length() > 256) {
+                throw new AnalysisException(ErrorCode.UNAUTHORIZED, "GitHub sign-in failed.");
+            }
+            GitHubOAuthClient.UserToken token = oauth.exchange(code);
+            GitHubUserClient.InstallationList list = users.listInstallations(token.value()); // token ends here
+            Duration ttl = lifetime(token);
+            Instant expires = clock.instant().plus(ttl);
+            String sessionId = nonce(); // 144 random bits, not derived from anything about the user
+            snapshots.put(sessionId, list, expires);
+            String session = tokens.signUserSession(sessionId, expires);
+            log.info("Repo-list sign-in ({} installations, truncated={})", list.installations().size(), list.truncated());
+            return redirect(destination, clearState, cookie(InstallationsController.USER_SESSION_COOKIE, session,
+                    InstallationsController.USER_SESSION_COOKIE_PATH, sameSite, ttl));
+        } catch (AnalysisException e) {
+            log.info("Repo-list sign-in failed: {}", e.code());
+            return redirect(destination + "?error=" + e.code().name(), clearState);
+        } catch (GitHubRateLimitException e) {
+            log.info("Repo-list sign-in failed: rate limited");
+            return redirect(destination + "?error=" + ErrorCode.RATE_LIMITED.name(), clearState);
+        }
+    }
+
+    /** A session never outlives the GitHub token it was made from. */
+    private Duration lifetime(GitHubOAuthClient.UserToken token) {
+        return token.expiresInSeconds() == null ? sessionTtl
+                : min(sessionTtl, Duration.ofSeconds(token.expiresInSeconds()));
     }
 
     private String dashboardUrl(RepoUrl target) {

@@ -366,10 +366,13 @@ def main():
           f"Controlling for size, ρ = {m['partial'][0]:.2f}. The wide label set gives ρ = "
           f"{by_name(wide['preds'], 'risk')['rho']:.2f}.", "",
           "**Caveats:**", "",
-          f"- **~{100 * m['linked'] / m['found']:.0f}% linking** ({m['linked']}/{m['found']} = "
-          f"{100 * m['linked'] / m['found']:.1f}% for `{m['labels']}`): about "
-          f"{100 - 100 * m['linked'] / m['found']:.0f}% of bug issues have no merged PR we could find, so the "
-          "outcome is an undercount and may favour fixes that follow GitHub's linking conventions.",
+          (f"- **~{100 * m['linked'] / m['found']:.0f}% linking** ({m['linked']}/{m['found']} = "
+           f"{100 * m['linked'] / m['found']:.1f}% for `{m['labels']}`): about "
+           f"{100 - 100 * m['linked'] / m['found']:.0f}% of bug issues have no merged PR we could find, so the "
+           "outcome is an undercount and may favour fixes that follow GitHub's linking conventions."
+           if m["found"] else
+           f"- **Linking rate unknown**: no bug issues were found for `{m['labels']}` on "
+           f"`{a.repo_name}` after {a.cutoff}; check `--repo-name` (owner/repo) and the labels."),
           f"- **Small sample**: {n} files. Intervals are wide and the files are not independent "
           "(one fix often touches several).",
           "- **File splits are not tracked**: rename tracking follows moves, not splits, so code "
@@ -388,7 +391,8 @@ def main():
     for res in R:
         md += [f"### `{res['csv']}` (labels: {res['labels']})", "",
                f"- Bug issues found: {res['found']}; linked to a merged PR: {res['linked']} "
-               f"(**{100 * res['linked'] / res['found']:.1f}% linking rate**)",
+               + (f"(**{100 * res['linked'] / res['found']:.1f}% linking rate**)" if res["found"]
+                  else "(**linking rate n/a: no issues found**)"),
                f"- Fixes counted on these {n} files: {res['fixes']} (file × issue); "
                f"files with ≥ 1 fix: {res['k']} of {n}",
                f"- Random ranking: expected top-{TOP_N} hit rate {TOP_N * res['k'] / n:.1f}/{TOP_N}, "
