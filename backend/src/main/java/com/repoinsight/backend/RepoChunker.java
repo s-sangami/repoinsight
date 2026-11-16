@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Cuts a checked-out repo into the chunks that go into code_chunks: every non-test .py file
@@ -47,15 +48,54 @@ public class RepoChunker {
     private static final Pattern CODING = Pattern.compile("^[ \\t\\f]*#.*?coding[:=][ \\t]*([-\\w.]+)");
 
     private final IndexingProperties props;
+    private final AnalysisProperties analysisProps;
+    private final JsonMapper json;
+    private volatile ScoringConfig scoringConfig;
 
-    public RepoChunker(IndexingProperties props) {
+    public RepoChunker(IndexingProperties props, AnalysisProperties analysisProps, JsonMapper json) {
         this.props = props;
+        this.analysisProps = analysisProps;
+        this.json = json;
     }
 
-    /** search.py is_test_path: under testing/ or tests/ at the repo root, or a file name containing test_. */
-    static boolean isTestPath(String path) {
-        return path.startsWith("testing/") || path.startsWith("tests/")
-                || path.substring(path.lastIndexOf('/') + 1).contains("test_");
+    private ScoringConfig scoringConfig() {
+        ScoringConfig loaded = scoringConfig;
+        if (loaded != null) return loaded;
+        synchronized (this) {
+            if (scoringConfig == null) {
+                try {
+                    scoringConfig = ScoringConfig.load(
+                            Path.of(analysisProps.weightsConfig()).toAbsolutePath().normalize(), json);
+                } catch (IOException | RuntimeException e) {
+                    throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Scoring configuration is not available.");
+                }
+            }
+            return scoringConfig;
+        }
+    }
+
+    /**
+     * search.py is_test_path: a file is test code when any folder in its path is a test dir
+     * (from config/weights.json excluded.dirs, filtered to test-related ones), or its lower-cased
+     * file name starts with an excluded prefix, ends with an excluded suffix, or equals an excluded
+     * file name. Docs, vendor and build dirs are scoring exclusions, not test code.
+     */
+    static boolean isTestPath(String path, ScoringConfig cfg) {
+        String[] parts = path.toLowerCase(Locale.ROOT).split("/", -1);
+        String base = parts[parts.length - 1];
+        for (int i = 0; i < parts.length - 1; i++) {
+            String dir = parts[i];
+            if ((dir.startsWith("test") || dir.equals("__tests__")) && cfg.excludedDirs().contains(dir)) {
+                return true;
+            }
+        }
+        for (String prefix : cfg.excludedFilePrefixes()) {
+            if (base.startsWith(prefix)) return true;
+        }
+        for (String suffix : cfg.excludedFileSuffixes()) {
+            if (base.endsWith(suffix)) return true;
+        }
+        return cfg.excludedFileNames().contains(base);
     }
 
     static boolean isReadme(String path) {
@@ -64,6 +104,7 @@ public class RepoChunker {
 
     /** The files to index under root, repo-relative with forward slashes, sorted by code point. */
     List<String> listFiles(Path root) throws IOException {
+        ScoringConfig cfg = scoringConfig();
         List<String> out = new ArrayList<>();
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
@@ -78,7 +119,7 @@ public class RepoChunker {
                     return FileVisitResult.CONTINUE;
                 }
                 String rel = root.relativize(file).toString().replace('\\', '/');
-                if ((rel.endsWith(".py") && !isTestPath(rel)) || isReadme(rel)) {
+                if ((rel.endsWith(".py") && !isTestPath(rel, cfg)) || isReadme(rel)) {
                     out.add(rel);
                 }
                 return FileVisitResult.CONTINUE;

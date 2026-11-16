@@ -224,7 +224,7 @@ Two-file questions remain the weakest. When one file fills the top 5, its partne
 ## Open items
 
 - `REPO_NOT_INDEXED` and `LLM_UNAVAILABLE` are new codes; add them to `api-contract.md` section 5. That section currently says 503 reuses `INTERNAL_ERROR`.
-- `RepoChunker.isTestPath` (Java, `backend/`) still uses the old rule: `test_` anywhere in the file name, and `testing/` or `tests/` only at the repo root. It decides which files go into `code_chunks`, so it treats `latest_util.py` as a test and keeps `conftest.py`, `*_test.py` and nested `tests/` folders. It should use the `excluded` lists from `config/weights.json`, like `FileScorer.inScope`, and be checked against `eval/test_path_cases.json`.
+- ~~`RepoChunker.isTestPath`~~ Done: now reads excluded dirs, prefixes, suffixes and file names from `config/weights.json` (the same lists `FileScorer.inScope` uses), and all 28 `eval/test_path_cases.json` cases pass.
 - Test code is filtered at query time but still chunked and embedded. Skipping it at chunking time (`chatbot-settings.md` section 1) would shrink the pytest index from 5431 to 1940 chunks; the filter would then only matter for older indexes.
 - Post-answer checks (`chatbot-settings.md` section 6) are not in `ask.py` yet, so the response has no field for their result.
 - Whether the Ollama fallback is tried before returning `LLM_UNAVAILABLE`.

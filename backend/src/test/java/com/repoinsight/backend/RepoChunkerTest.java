@@ -1,7 +1,6 @@
 package com.repoinsight.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,11 +10,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -24,10 +26,16 @@ class RepoChunkerTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    private static final AnalysisProperties ANALYSIS_PROPS = new Binder(
+            new MapConfigurationPropertySource(Map.of("analysis.weights-config", "../config/weights.json")))
+            .bindOrCreate("analysis", AnalysisProperties.class);
+
     @TempDir Path root;
 
     private static RepoChunker chunker(long maxFileBytes) {
-        return new RepoChunker(new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32));
+        return new RepoChunker(
+                new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32),
+                ANALYSIS_PROPS, JSON);
     }
 
     private void write(String rel, String content) throws IOException {
@@ -50,7 +58,7 @@ class RepoChunkerTest {
         write("docs/README.md", "not the root readme\n");
         write("src/app.py", "def run():\n    return 1\n");
         write("src/test_util.py", "def test_x():\n    pass\n");
-        write("src/latest_util.py", "x = 1\n"); // "latest_util" contains "test_", so search.py's rule calls it a test file
+        write("src/latest_util.py", "x = 1\n"); // latest_util does NOT start with test_; kept by the config-driven rule
         write("tests/test_a.py", "x = 1\n");
         write("testing/b.py", "x = 1\n");
         write("web/index.js", "console.log(1)\n");
@@ -58,21 +66,24 @@ class RepoChunkerTest {
 
         RepoChunker.Chunked chunked = chunker(1_000_000).chunk(root, result("{\"files\":[]}"));
 
-        assertEquals(List.of("README.md", "src/app.py"), files(chunked));
-        assertEquals(2, chunked.fileCount());
+        assertEquals(List.of("README.md", "src/app.py", "src/latest_util.py"), files(chunked));
+        assertEquals(3, chunked.fileCount());
         assertEquals("# Demo\n\nA demo project.\n", chunked.readme());
     }
 
     @Test
-    void testPathRuleMatchesSearchPy() {
-        assertTrue(RepoChunker.isTestPath("testing/x.py"));
-        assertTrue(RepoChunker.isTestPath("tests/x.py"));
-        assertTrue(RepoChunker.isTestPath("src/test_x.py"));
-        assertTrue(RepoChunker.isTestPath("src/my_test_utils.py"));
-        assertTrue(RepoChunker.isTestPath("src/latest_util.py")); // substring match, as in search.py
-        // like search.py: only the repo root's testing/ and tests/ count, and conftest.py is not a test path
-        assertFalse(RepoChunker.isTestPath("src/tests/x.py"));
-        assertFalse(RepoChunker.isTestPath("conftest.py"));
+    void isTestPathMatchesAllSharedCases() throws IOException {
+        ScoringConfig cfg = ScoringConfig.load(Path.of("../config/weights.json"), JSON);
+        JsonNode cases = JSON.readTree(Path.of("../eval/test_path_cases.json"));
+        int count = 0;
+        for (JsonNode c : cases.path("cases")) {
+            String path = c.path("path").asString();
+            boolean expectedSkip = "skip".equals(c.path("expected").asString());
+            assertEquals(expectedSkip, RepoChunker.isTestPath(path, cfg),
+                    path + " (" + c.path("why").asString() + ")");
+            count++;
+        }
+        assertEquals(28, count);
     }
 
     @Test
