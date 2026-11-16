@@ -9,3 +9,4 @@ body.json
 django_frontend.json
 *_embeddings.json
 pytest/
+*.pem
