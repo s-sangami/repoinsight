@@ -74,7 +74,7 @@ class ScoringHelpersTest {
     @Test
     void realConfigLoads() throws IOException {
         ScoringConfig c = ScoringConfig.load(Path.of("../config/weights.json"), JSON);
-        assertEquals("weights-v0.1", c.version());
+        assertEquals("weights-v0.2", c.version());
         assertEquals(0.4, c.churnWeight());
         assertEquals(65.0, c.highRisk());
         assertEquals(200, c.maxFilesReturned());

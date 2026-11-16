@@ -13,7 +13,7 @@ Answers one question about a repo from its indexed code chunks. Each call stands
 Flow:
 
 1. Embed the question with `all-MiniLM-L6-v2`, normalised (the same model as the chunks).
-2. Take the top `k` chunks of the repo by cosine similarity (`k` = 5, server config `app.chat.top-k`). Ties keep index order. Test code is left out: chunks whose path starts with `testing/` or `tests/`, or whose file name contains `test_` (`search.is_test_path`; `--include-tests` turns this off in the Python tools).
+2. Score every chunk of the repo as `(1 - w) * cosine + w * bm25 / max(bm25)`, where `cosine` is the embedding similarity and `bm25` is a keyword score over the chunk text and its file path (identifiers split on snake_case and camelCase, common question words ignored). `w` is 0.5 (`app.chat.bm25-weight`). Take the top `k` chunks (`k` = 5, `app.chat.top-k`), at most 2 per file (`app.chat.max-per-file`; 0 = no cap). Ties keep index order. Test code is left out (`search.is_test_path`, the same rule as `risk.in_scope`: folders named `test`, `tests`, `testing` or `__tests__`, files named `test_*`, `*_test.py`, `*.test.ts` and similar, and `conftest.py`; `--include-tests` turns this off in the Python tools).
 3. Build the prompt from those chunks (section 4) and call the LLM once.
 4. Return the answer and the `k` chunks as `sources`, in the order they were numbered in the prompt.
 
@@ -107,7 +107,7 @@ A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`.
 | Messages | One system message, one user message. No history |
 | Max output tokens | 16000 for Claude; 4096 for OpenAI-compatible endpoints (free routed models cap output lower) |
 | Timeout | 45 s without a response for OpenAI-compatible endpoints |
-| Fallback | The model setting is an ordered list (default `gemini/gemini-3.8-flash`, then `groq/openai/gpt-oss-120b`). The next model is tried when one answers 503, times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
+| Fallback | The model setting is an ordered list (default `groq/openai/gpt-oss-120b`, then `gemini/gemini-3.8-flash`). The next model is tried when one answers 503, times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
 | Temperature | 0.1 |
 | Providers | Anthropic API (default model `claude-haiku-4-5`), or any OpenAI-compatible `/chat/completions` endpoint such as a local OmniRoute (`http://localhost:20128/v1`) |
 | Keys | From environment variables only (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`); never logged, stored or returned |
@@ -174,7 +174,7 @@ The HNSW index is approximate. The Python reference does an exact search, so for
 
 For scale: pytest at `fc9a7ef67` is 5431 chunks from 265 files.
 
-## 7. Retrieval baseline
+## 7. Retrieval evaluation
 
 `eval_retrieval.py` with `eval/pytest_questions.json` (40 questions) measures retrieval. Each question lists the file or files that should be retrieved, chosen by reading the pytest source before any search was run. A question hits when at least one expected file is among the top-5 chunks' files; a `"match": "all"` question needs every expected file there. Index `pytest_embeddings.json`, k = 5.
 
@@ -188,34 +188,44 @@ The 40 questions are the 20 original ones (named after the code, `direct`) and 2
 | `doc` | 3 | Behaviour shown in `doc/` examples (q35-q37) |
 | `tests` | 3 | Behaviour shown in test code (q38-q40). The default test filter removes these files, so they cannot hit unless `--include-tests` is given |
 
-Hit rate @5:
+Test code is left out of the search by default: 3491 chunks from 168 files, leaving 1940 chunks from 97 files. The rule is `search.is_test_path`, which reads the same lists in `config/weights.json` as `risk.in_scope` and the Java `FileScorer.inScope`: a folder named `test`, `tests`, `testing`, `__tests__` (any depth, any case), or a file name that starts with `test_`, ends in `_test.py`, `_tests.py`, `_test.go`, `.test.ts`, `.test.tsx`, `.test.js`, `.spec.ts` or `.spec.js`, or is `conftest.py`. Whole names only, so `latest_util.py` is kept. `eval/test_path_cases.json` (28 cases) and `tests/test_test_paths.py` check both functions against the same cases. No `src/` file is affected; `conftest.py` files and `bench/unit_test.py` are now excluded. An earlier rule matched `test_` anywhere in a file name and only `testing/` and `tests/` at the repo root.
 
-| Questions | Tests excluded (default, 1948 chunks) | Tests included (`--include-tests`, 5431 chunks) |
-|---|---|---|
-| All 40 | 28/40 (70%) | 25/40 (62.5%) |
-| Original 20 | 20/20 (100%) | 18/20 (90%) |
-| New 20 | 8/20 (40%) | 7/20 (35%) |
-| New 20, without the 3 `tests` questions | 8/17 (47%) | 6/17 (35%) |
-| `vague` (8) | 4/8 | 3/8 |
-| `two-file` (6) | 2/6 | 1/6 |
-| `doc` (3) | 2/3 | 2/3 |
-| `tests` (3) | 0/3 | 1/3 |
+**Two questions became unreachable with this rule.** q35 and q36 expect `conftest.py` files (the `doc/` examples for a JSON manifest directory and for YAML tests), which are now excluded, so they cannot hit unless `--include-tests` is given. They were not changed. With the 3 `tests` questions (q38-q40) that makes 5 of the 40 unreachable by default, so the by-default rates below are best read against 35 reachable questions.
 
-Excluding test code drops 3483 chunks from 162 files (all of `testing/` plus 12 `test_*.py` examples under `doc/`); no `src/` file is affected.
+### Settings compared (tests excluded)
 
-- **Misses with tests excluded (12).** Vague: q22 (resume after a failure, `stepwise.py`), q24 (quit early, `main.py`), q27 (final summary line, `terminal.py`), q28 (slowest tests, `runner.py`). Two-file: q29, q30, q31, q32. Doc: q37 (`xfail_demo.py`). Tests: q38, q39, q40.
-- **Two-file questions are the weakest.** One file often fills the top 5: all five chunks for q30 are `junitxml.py`, so `reports.py` never appears. A per-file cap or a diversity step would be the first thing to try.
-- **The filter helps and hurts.** It fixes q04, q16, q21 (colour output) and q33 (truncation). It makes q40 (last-failed tests) unreachable, because the only expected file is test code; that question hits with tests included. The 3 `tests` questions measure that cost, not retrieval quality.
-- **Only q40 gets worse.** It is the one question that hits with tests included (rank 2) and misses with them excluded; its only expected file is `testing/test_cacheprovider.py`.
+Hit rate @5. `max/file` is `--max-per-file` (0 = no cap) and `bm25` is `--bm25-weight` (0 = embeddings only).
 
-Changes are measured one at a time against these numbers (`chatbot-settings.md` section 8).
+| max/file | bm25 | All 40 | Original 20 | New 20 | vague (8) | two-file (6) | doc (3) | tests (3) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 26/40 (65%) | 20/20 | 6/20 | 4/8 | 2/6 | 0/3 | 0/3 |
+| 0 | 0.3 | 25/40 (62%) | 20/20 | 5/20 | 5/8 | 0/6 | 0/3 | 0/3 |
+| 2 | 0 | 26/40 (65%) | 20/20 | 6/20 | 4/8 | 2/6 | 0/3 | 0/3 |
+| 2 | 0.3 | 26/40 (65%) | 20/20 | 6/20 | 5/8 | 1/6 | 0/3 | 0/3 |
+| **2** | **0.5 (default)** | **27/40 (68%)** | **20/20** | **7/20** | **5/8** | **2/6** | **0/3** | **0/3** |
+| 2 | 0.7 | 26/40 (65%) | 20/20 | 6/20 | 4/8 | 2/6 | 0/3 | 0/3 |
+| 1 | 0 | 27/40 (68%) | 20/20 | 7/20 | 5/8 | 2/6 | 0/3 | 0/3 |
+| 1 | 0.3 | 30/40 (75%) | 20/20 | 10/20 | 6/8 | 4/6 | 0/3 | 0/3 |
+
+- **A cap of 2 alone changes nothing** (26/40, the same as no cap). BM25 alone, with no cap, is slightly worse (25/40 at 0.3): it pulls more chunks from the file that already dominates, and the two-file questions drop to 0/6.
+- **The best score is 1 chunk per file with BM25 at 0.2-0.3 (30/40, 75%).** The 0.2 and 0.3 weights gave 30/40 with identical category results; 0.5 gives 29/40. It is not the default: with one chunk per file the model gets 5 chunks from 5 different files, and for a question such as "how are fixtures resolved" that means a single `fixtures.py` chunk plus unrelated files. The hit rate only checks which file was found, so it cannot show that loss. Cap 2 with BM25 at 0.5 keeps more depth per file and scores 27/40.
+- **With tests included** (`--include-tests`, 5431 chunks) the defaults score 28/40 (70%): original 18/20, new 10/20, vague 6/8, two-file 0/6, doc 2/3, tests 2/3. Before the cap and BM25 existed the same setting scored 25/40 (62.5%).
+
+### Defaults (cap 2, BM25 0.5, tests excluded)
+
+27/40 (68%), or 27/35 (77%) on the questions that can be reached. Compared with no cap and no BM25 (26/40): q28 (slowest tests), q29 (marker and keyword expressions) and q31 (debugger and capture) now hit; q33 (assertion truncation) and q34 (ini options) now miss. The 13 misses are q22, q24, q27 (vague), q30, q32, q33, q34 (two-file), q37 (doc), q35, q36 (conftest files, unreachable) and q38, q39, q40 (tests, unreachable). Under the earlier test-path rule the same settings scored 29/40 (29/37 reachable, 78%); the 2-question drop is q35 and q36 becoming unreachable, not a retrieval change. With tests included nothing changes: 28/40.
+
+**These numbers are optimistic.** The cap, the BM25 weight and the test filter were all chosen on these same 40 questions, about 30 combinations in total, and the 20 harder questions were written by the same person who then tuned the settings. A different question set, or another repo, will probably score lower. Treat the table as a comparison between settings, not as the expected hit rate, and measure on fresh questions before relying on it.
+
+Two-file questions remain the weakest. When one file fills the top 5, its partner never appears (all five chunks for q30 were `junitxml.py` before the cap).
 
 ---
 
 ## Open items
 
 - `REPO_NOT_INDEXED` and `LLM_UNAVAILABLE` are new codes; add them to `api-contract.md` section 5. That section currently says 503 reuses `INTERNAL_ERROR`.
-- Test code is filtered at query time but still chunked and embedded. Skipping it at chunking time (`chatbot-settings.md` section 1) would shrink the pytest index from 5431 to 1948 chunks; the filter would then only matter for older indexes.
+- `RepoChunker.isTestPath` (Java, `backend/`) still uses the old rule: `test_` anywhere in the file name, and `testing/` or `tests/` only at the repo root. It decides which files go into `code_chunks`, so it treats `latest_util.py` as a test and keeps `conftest.py`, `*_test.py` and nested `tests/` folders. It should use the `excluded` lists from `config/weights.json`, like `FileScorer.inScope`, and be checked against `eval/test_path_cases.json`.
+- Test code is filtered at query time but still chunked and embedded. Skipping it at chunking time (`chatbot-settings.md` section 1) would shrink the pytest index from 5431 to 1940 chunks; the filter would then only matter for older indexes.
 - Post-answer checks (`chatbot-settings.md` section 6) are not in `ask.py` yet, so the response has no field for their result.
 - Whether the Ollama fallback is tried before returning `LLM_UNAVAILABLE`.
 - Auth: whether chat needs the signed-in cookie or is open for analysed public repos.

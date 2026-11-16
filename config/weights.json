@@ -1,5 +1,5 @@
 {
-  "version": "weights-v0.1",
+  "version": "weights-v0.2",
   "weights": {
     "churn": 0.4,
     "ownership": 0.3,
@@ -42,6 +42,8 @@
     "dirs": [
       "test",
       "tests",
+      "testing",
+      "__tests__",
       "testsuite",
       "testing_utils",
       "docs",
@@ -60,7 +62,13 @@
     ],
     "fileSuffixes": [
       "_test.py",
-      "_tests.py"
+      "_tests.py",
+      "_test.go",
+      ".test.ts",
+      ".test.tsx",
+      ".test.js",
+      ".spec.ts",
+      ".spec.js"
     ],
     "fileNames": [
       "conftest.py"

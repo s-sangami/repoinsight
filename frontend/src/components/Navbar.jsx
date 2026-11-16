@@ -1,10 +1,10 @@
+
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/dashboard', label: 'Dashboard' },
-  { to: '/onboarding', label: 'Onboarding' },
 ]
 
 const linkClass = ({ isActive }) =>
