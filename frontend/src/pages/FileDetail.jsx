@@ -58,6 +58,12 @@ export default function FileDetail() {
           <RiskBadge level={file.riskLevel} />
         </div>
 
+        {file.reliable === false && (
+          <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+            <strong>Limited history:</strong> This file’s risk analysis may be less reliable because there is not enough history.
+          </div>
+        )}
+
         <h2 className="font-semibold mt-4 mb-1">
           Why this file was flagged
         </h2>

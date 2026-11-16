@@ -16,15 +16,13 @@ const colors = {
 }
 
 export default function RiskDistribution({
-  files,
+  summary,
   activeLevel,
   onSelect,
 }) {
-  const data = ['low', 'medium', 'high'].map(level => ({
+  const data = ['low', 'medium', 'high'].map((level) => ({
     level,
-    count: files.filter(
-      file => file.riskLevel === level
-    ).length,
+    count: summary?.[level] ?? 0,
   }))
 
   return (
@@ -44,16 +42,19 @@ export default function RiskDistribution({
               dataKey="count"
               name="Files"
               cursor="pointer"
-              onClick={item => {
-                const level = item?.level
-                if (level) {
+              onClick={(item) => {
+                const selectedLevel = item?.level
+
+                if (selectedLevel) {
                   onSelect(
-                    activeLevel === level ? 'all' : level
+                    activeLevel === selectedLevel
+                      ? 'all'
+                      : selectedLevel
                   )
                 }
               }}
             >
-              {data.map(item => (
+              {data.map((item) => (
                 <Cell
                   key={item.level}
                   fill={colors[item.level]}

@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -11,10 +12,12 @@ export default function InputPage() {
   function handleSubmit(e) {
     e.preventDefault()
     const trimmed = url.trim()
+
     if (!GITHUB_URL.test(trimmed)) {
       setError('Enter a valid URL like https://github.com/owner/repo')
       return
     }
+
     setError('')
     navigate(`/dashboard?repo=${encodeURIComponent(trimmed)}`)
   }
@@ -22,9 +25,10 @@ export default function InputPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 md:py-20 text-center">
       <h1 className="text-3xl md:text-4xl font-bold">RepoInsight</h1>
+
       <p className="mt-3 text-gray-600">
-        Paste a GitHub repository to find potentially risky files and get an
-        AI-generated onboarding guide.
+        Paste a GitHub repository to identify potentially risky files and
+        understand code quality through AI-powered analysis.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -35,6 +39,7 @@ export default function InputPage() {
           placeholder="https://github.com/owner/repo"
           className="flex-1 border rounded px-4 py-3 bg-white"
         />
+
         <button
           type="submit"
           className="bg-blue-600 text-white rounded px-6 py-3 font-semibold hover:bg-blue-700"
