@@ -32,10 +32,14 @@ class RepoChunkerTest {
 
     @TempDir Path root;
 
-    private static RepoChunker chunker(long maxFileBytes) {
-        return new RepoChunker(
-                new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32),
-                ANALYSIS_PROPS, JSON);
+    private static final Path WEIGHTS = Path.of("../config/weights.json");
+
+    private static TestPathRule rule() throws IOException {
+        return TestPathRule.load(WEIGHTS, JSON);
+    }
+
+    private static RepoChunker chunker(long maxFileBytes) throws IOException {
+        return new RepoChunker(new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32), rule());
     }
 
     private void write(String rel, String content) throws IOException {
@@ -71,6 +75,7 @@ class RepoChunkerTest {
         assertEquals("# Demo\n\nA demo project.\n", chunked.readme());
     }
 
+    /** The same 28 cases search.py is_test_path is checked against (eval/test_path_cases.json). */
     @Test
     void isTestPathMatchesAllSharedCases() throws IOException {
         ScoringConfig cfg = ScoringConfig.load(Path.of("../config/weights.json"), JSON);
@@ -84,6 +89,20 @@ class RepoChunkerTest {
             count++;
         }
         assertEquals(28, count);
+    }
+
+    @Test
+    void testPathRuleMatchesTheSharedCases() throws Exception {
+        JsonNode cases = JSON.readTree(Files.readString(Path.of("../eval/test_path_cases.json")));
+        RepoChunker c = chunker(1_000_000);
+        int n = 0;
+        for (JsonNode k : cases.path("cases")) {
+            boolean skip = "skip".equals(k.path("expected").asString());
+            assertEquals(skip, c.isTestPath(k.path("path").asString()),
+                    k.path("path").asString() + ": " + k.path("why").asString());
+            n++;
+        }
+        assertEquals(28, n);
     }
 
     @Test

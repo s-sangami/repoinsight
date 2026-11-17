@@ -29,7 +29,7 @@ Usage:
                   [--max-per-file N] [--bm25-weight W]
 Answers use temperature 0.1. Test code is left out of retrieval unless --include-tests is given.
 Retrieval defaults (search.py): at most 2 chunks per file, 0.5 weight on BM25 keyword matching.
-Citations the model writes as 【n】 are rewritten to [n].
+Citations the model writes as 【n】 or 【n†...】 are rewritten to [n].
 """
 import argparse
 import json
@@ -64,10 +64,11 @@ to the answer.
 
 Rules:
 - Base every claim on the excerpts. Cite the excerpt that supports it as [n], e.g. [2] or [1][3].
+- Cite sources only as [n], and never add line numbers or ranges, because the line numbers come from the source list.
 - Do not use outside knowledge of the project to fill gaps.
 - If the excerpts do not contain the answer, or only part of it, say "{NOT_FOUND}" for the \
 missing part instead of guessing.
-- Be concise; refer to code by file and line range rather than repeating large blocks."""
+- Be concise; refer to code by file name rather than repeating large blocks."""
 
 
 def format_chunk(n, c):
@@ -85,12 +86,15 @@ def build_user_message(question, chunks):
     return "\n".join(parts)
 
 
-CITATION_BRACKETS = re.compile(r"【\s*(\d+)\s*】")     # some models cite as 【2】
+# Some models cite as 【2】 or 【2†L5-L9】 (full-width brackets, a dagger, then a line range they
+# invented); [2†L5-L9] with ordinary brackets is handled the same way.
+CITATION_BRACKETS = re.compile(r"【\s*(\d+)\s*(?:†[^】]*)?】|\[(\d+)†[^\]]*\]")
 
 
 def normalize_citations(text):
-    """Turn full-width 【n】 citations into the [n] the prompt asks for."""
-    return CITATION_BRACKETS.sub(r"[\1]", text)
+    """Turn 【n】 and 【n†...】 citations into the [n] the prompt asks for, dropping any text
+    after the dagger (the line range the model added)."""
+    return CITATION_BRACKETS.sub(lambda m: f"[{m.group(1) or m.group(2)}]", text)
 
 
 def estimate_tokens(text):

@@ -1,0 +1,104 @@
+{
+  "repo": "pytest-dev/pytest",
+  "index": "pytest_embeddings.json",
+  "commit": "fc9a7ef67",
+  "note": "Answer-quality set. a01-a10: answerable; each answer was checked by reading the retrieved chunks (default retrieval settings) before the first run. u01-u04: topics pytest does not cover. u05-u06: sound relevant but the answer is not in the code (a version number, a future feature).",
+  "questions": [
+    {
+      "id": "a01",
+      "question": "What does the --lf option do, and what does --last-failed-no-failures control?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a02",
+      "question": "How does monkeypatch.setenv treat a value that is not a string, and what does its prepend argument do?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a03",
+      "question": "What must the code inside a pytest.warns block do, and what happens to warnings that do not match?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a04",
+      "question": "What are the default values of tmp_path_retention_count and tmp_path_retention_policy?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a05",
+      "question": "What happens when a test uses a marker that is not registered, with and without strict_markers enabled?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a06",
+      "question": "What does the match argument of pytest.raises search, and what does the check argument do?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a07",
+      "question": "What are the default values of the junit_suite_name and junit_family settings?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a08",
+      "question": "Which strictness options does the strict setting turn on?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a09",
+      "question": "What is the difference between -x and --maxfail?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "a10",
+      "question": "What do the --sw-skip and --sw-reset options do, and what do they imply?",
+      "answerable": true,
+      "kind": "answerable"
+    },
+    {
+      "id": "u01",
+      "question": "How does pytest roll back Django ORM database transactions between tests?",
+      "answerable": false,
+      "kind": "off-topic"
+    },
+    {
+      "id": "u02",
+      "question": "How does pytest post failed test results to a Slack channel?",
+      "answerable": false,
+      "kind": "off-topic"
+    },
+    {
+      "id": "u03",
+      "question": "How does pytest measure GPU memory use of a CUDA kernel?",
+      "answerable": false,
+      "kind": "off-topic"
+    },
+    {
+      "id": "u04",
+      "question": "How does pytest pick a PostgreSQL connection pool size?",
+      "answerable": false,
+      "kind": "off-topic"
+    },
+    {
+      "id": "u05",
+      "question": "Which pytest release first added the --last-failed option?",
+      "answerable": false,
+      "kind": "sounds relevant: version number, not in the code"
+    },
+    {
+      "id": "u06",
+      "question": "Will pytest add built-in support for running tests in parallel across processes in a future release?",
+      "answerable": false,
+      "kind": "sounds relevant: future feature, not in the code"
+    }
+  ]
+}

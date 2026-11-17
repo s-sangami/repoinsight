@@ -51,11 +51,44 @@ public class RepoChunker {
     private final AnalysisProperties analysisProps;
     private final JsonMapper json;
     private volatile ScoringConfig scoringConfig;
+    private final java.util.function.Supplier<TestPathRule> testRule;
 
+    /** The test-path lists are read from analysis.weights-config on first use, so a bad file fails the index, not startup. */
+    @org.springframework.beans.factory.annotation.Autowired
     public RepoChunker(IndexingProperties props, AnalysisProperties analysisProps, JsonMapper json) {
         this.props = props;
         this.analysisProps = analysisProps;
         this.json = json;
+        this.testRule = new java.util.function.Supplier<>() {
+            private volatile TestPathRule rule;
+
+            @Override
+            public TestPathRule get() {
+                TestPathRule r = rule;
+                if (r == null) {
+                    synchronized (this) {
+                        if (rule == null) {
+                            try {
+                                rule = TestPathRule.load(
+                                        Path.of(analysisProps.weightsConfig()).toAbsolutePath().normalize(), json);
+                            } catch (IOException | RuntimeException e) {
+                                throw new IllegalStateException(
+                                        "Could not read the test-path lists from " + analysisProps.weightsConfig(), e);
+                            }
+                        }
+                        r = rule;
+                    }
+                }
+                return r;
+            }
+        };
+    }
+
+    RepoChunker(IndexingProperties props, TestPathRule rule) {
+        this.props = props;
+        this.analysisProps = null;
+        this.json = null;
+        this.testRule = () -> rule;
     }
 
     private ScoringConfig scoringConfig() {
@@ -96,6 +129,10 @@ public class RepoChunker {
             if (base.endsWith(suffix)) return true;
         }
         return cfg.excludedFileNames().contains(base);
+    }
+
+    boolean isTestPath(String path) {
+        return testRule.get().isTest(path);
     }
 
     static boolean isReadme(String path) {
