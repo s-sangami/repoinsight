@@ -76,9 +76,10 @@ Each excerpt is numbered [n] and labelled with its file, line range, risk level 
 
 Rules:
 - Base every claim on the excerpts. Cite the excerpt that supports it as [n], e.g. [2] or [1][3].
+- Cite sources only as [n], and never add line numbers or ranges, because the line numbers come from the source list.
 - Do not use outside knowledge of the project to fill gaps.
 - If the excerpts do not contain the answer, or only part of it, say "not in the retrieved context" for the missing part instead of guessing.
-- Be concise; refer to code by file and line range rather than repeating large blocks.
+- Be concise; refer to code by file name rather than repeating large blocks.
 ```
 
 **User message.** One block per chunk, numbered from 1 in similarity order, then the question:
@@ -97,6 +98,8 @@ Question: how are fixtures resolved
 
 Answer using only the excerpts above and cite them as [n]. If they do not contain the answer, say "not in the retrieved context".
 ````
+
+After the call, citations the model writes as `【n】` or `【n†...】` (full-width brackets, optionally a dagger and a line range) are rewritten to `[n]` (`ask.normalize_citations`), and the `[served by ...]` note some routers add is dropped from `answer` and used for `model`.
 
 A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`. Chunk text is sent with trailing whitespace stripped.
 
@@ -121,6 +124,8 @@ Flat error shape, `api-contract.md` section 5.
 | 400 | `BAD_PARAMETER` | `question` missing, not a string, empty or only whitespace (message: "question must not be empty"), or longer than 2000 characters |
 | 404 | `REPO_NOT_FOUND` | The repo has not been analysed |
 | 404 | `REPO_NOT_INDEXED` | The repo is analysed but has no chunks yet (chunking or embedding has not run, or failed) |
+| 413 | `REPO_TOO_LARGE` | The repo has more chunks than `app.chat.max-chunks` (section 6, memory guard) |
+| 429 | `RATE_LIMITED` | More than 10 chat requests a minute from one IP. `Retry-After` header and `retryAfterSeconds` are set |
 | 503 | `LLM_UNAVAILABLE` | The LLM could not answer: provider unreachable, timed out, returned an error status (401/403/429/5xx), a body that is not JSON, or an empty answer. `retryAfterSeconds` is set when the provider gave one (e.g. Gemini's "high demand" 503 with `retry_after: 24`) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
@@ -159,18 +164,13 @@ CREATE INDEX code_chunks_embedding ON code_chunks USING hnsw (embedding vector_c
 
 Field mapping to the chunk JSON: `startLine` → `start_line`, `endLine` → `end_line`, `riskScore` → `risk_score`, `riskLevel` → `risk_level`, `topOwner` → `top_owner`, `coChanged` → `co_changed`. The risk columns copy the file's values from the scoring output at chunking time; they are not recomputed per chunk.
 
-Retrieval reads only the newest `commit_sha` indexed for the repo:
+Retrieval reads only the newest `commit_sha` that `IndexStatusStore.latestReady(repo)` reports. It does not use the `embedding` column's HNSW index: the score in section 1, `(1 - w) * cosine + w * bm25 / max(bm25)`, divides by the maximum BM25 over **all** of the repo's chunks, so it cannot be computed from an approximate top-N. The service scores every chunk exactly, the way `search.py` does:
 
-```sql
-SELECT file, start_line, end_line, text, risk_level, top_owner,
-       1 - (embedding <=> :q) AS similarity
-FROM code_chunks
-WHERE repo = :repo AND commit_sha = :sha
-ORDER BY embedding <=> :q, id
-LIMIT :k;
-```
+1. Load the chunks of `(repo, newest commit_sha)` once: `file`, `chunk_id`, `start_line`, `end_line`, `text`, `risk_level`, `top_owner` and the embedding, ordered by `file, chunk_id` (the index order that breaks ties). Test code is not in the table (it is skipped when chunking), so the query-time test filter is a no-op for new indexes and is kept only for indexes built before the change.
+2. Keep them in an in-memory cache keyed by `(repo, commit_sha)`. A new commit gets a new key; entries for other commits of the same repo are dropped when the new one is loaded, and the cache holds at most `app.chat.cache-repos` repos (least recently used goes first).
+3. Per question: embed the question, take the dot product with every chunk's vector (vectors are L2-normalised), compute BM25 over the chunk texts and paths, combine, apply the per-file cap, take the top `k`.
 
-The HNSW index is approximate. The Python reference does an exact search, so for parity checks either run the query with `SET hnsw.ef_search` high enough to return exact results, or compare against an exact scan.
+**Memory guard.** A repo with more than `app.chat.max-chunks` chunks (default 20000) is not loaded. The endpoint answers 413 `REPO_TOO_LARGE` with a message saying the repo has too many chunks for chat, instead of running out of memory. A 384-float vector is 1.5 KB, so 20000 chunks is about 30 MB of vectors plus the text; the cache holds at most `app.chat.cache-repos` (default 3) repos.
 
 For scale: pytest at `fc9a7ef67` is 5431 chunks from 265 files.
 
