@@ -49,6 +49,15 @@ public class ApiExceptionHandler {
                 .body(response.getBody());
     }
 
+    @ExceptionHandler(ChatException.class)
+    public ResponseEntity<Map<String, Object>> chatError(ChatException e) {
+        return error(e.code(), e.getMessage(), null);
+    }
+
+    public ResponseEntity<Map<String, Object>> badParameter(String message) {
+        return error(ErrorCode.BAD_PARAMETER, message, null);
+    }
+
     static ResponseEntity<Map<String, Object>> error(ErrorCode code, String message, Long retryAfterSeconds) {
         return ResponseEntity.status(code.httpStatus()).body(body(code, message, retryAfterSeconds));
     }

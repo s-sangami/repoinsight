@@ -16,7 +16,11 @@ public enum ErrorCode {
     /** In the contract (section 5): signed in but not allowed, e.g. not a repo admin. */
     FORBIDDEN(403),
     /** NOT IN THE CONTRACT YET: the settings could not be saved, 500. Announce before merging. */
-    SETTINGS_SAVE_FAILED(500);
+    SETTINGS_SAVE_FAILED(500),
+    /** NOT IN THE CONTRACT YET: repo has no ready RAG index. */
+    REPO_NOT_INDEXED(404),
+    /** NOT IN THE CONTRACT YET: Gemini not configured or returned nothing. */
+    LLM_UNAVAILABLE(503);
 
     private final int httpStatus;
 
