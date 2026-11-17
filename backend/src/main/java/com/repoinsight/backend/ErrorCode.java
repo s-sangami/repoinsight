@@ -16,7 +16,11 @@ public enum ErrorCode {
     /** In the contract (section 5): signed in but not allowed, e.g. not a repo admin. */
     FORBIDDEN(403),
     /** NOT IN THE CONTRACT YET: the settings could not be saved, 500. Announce before merging. */
-    SETTINGS_SAVE_FAILED(500);
+    SETTINGS_SAVE_FAILED(500),
+    /** NOT IN api-contract.md YET (docs/chat-api.md section 5): the repo is analysed but has no ready chunk index. */
+    REPO_NOT_INDEXED(404),
+    /** NOT IN api-contract.md YET (docs/chat-api.md section 5): no language model could answer; 503 with retryAfterSeconds. */
+    LLM_UNAVAILABLE(503);
 
     private final int httpStatus;
 

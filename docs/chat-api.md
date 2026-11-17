@@ -46,7 +46,8 @@ Unknown fields are ignored. `k` and the model are server settings, not request f
     { "n": 5, "file": "src/_pytest/fixtures.py", "startLine": 450,  "endLine": 472,  "riskLevel": "HIGH" }
   ],
   "model": "gemini-3.8-flash",
-  "meta": { "repo": "pytest-dev/pytest", "...": "see api-contract.md section 1" }
+  "meta": { "repo": "pytest-dev/pytest", "commitSha": "fc9a7ef67...", "indexedAt": "2026-11-17T08:12:31Z", "chunksSearched": 1940 },
+  "checks": null
 }
 ```
 
@@ -59,7 +60,8 @@ Unknown fields are ignored. `k` and the model are server settings, not request f
 | `sources[].startLine`, `endLine` | 1-based, inclusive |
 | `sources[].riskLevel` | `HIGH`, `MEDIUM`, `LOW`, or `null` for files outside the scored set (tests, docs, excluded folders) |
 | `model` | The model that actually served the answer, as the provider reports it. A router (OmniRoute) may serve a different model than the one requested |
-| `meta` | The repo `meta` block (`api-contract.md` section 1) |
+| `meta` | Which index answered: `repo` (lower case), `commitSha` (the indexed commit), `indexedAt` (when that index became ready, UTC) and `chunksSearched`. This is not the scoring `meta` block of `api-contract.md` section 1: the stored scoring result carries no such block, and chat answers from an index, not from a score run |
+| `checks` | Reserved for the post-answer checks (`chatbot-settings.md` section 6). Always `null` for now; present so the field can be filled later without a contract change |
 
 The answer is returned as one JSON body; there is no streaming in v1.
 
@@ -112,8 +114,8 @@ A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`.
 | Timeout | 45 s without a response for OpenAI-compatible endpoints |
 | Fallback | The model setting is an ordered list (default `groq/openai/gpt-oss-120b`, then `gemini/gemini-3.8-flash`). The next model is tried when one answers 503, times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
 | Temperature | 0.1 |
-| Providers | Anthropic API (default model `claude-haiku-4-5`), or any OpenAI-compatible `/chat/completions` endpoint such as a local OmniRoute (`http://localhost:20128/v1`) |
-| Keys | From environment variables only (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`); never logged, stored or returned |
+| Providers | `ask.py` (the Python reference): Anthropic API (default model `claude-haiku-4-5`) or any OpenAI-compatible endpoint. The Java service: one OpenAI-compatible client. In production it calls Gemini's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/`) with the model list `gemini-3.8-flash`, then `gemini-3.8-flash-lite`; for local development set `app.chat.base-url` to OmniRoute (`http://localhost:20128/v1`) and list its model names (section 8) |
+| Keys | `ask.py`: `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. The Java service: `GEMINI_API_KEY`, from the environment only (in production injected from AWS Secrets Manager); never written to a file, logged, returned, or put in a test. Request headers are never logged. With chat enabled and the variable missing the service refuses to start |
 
 ## 5. Errors
 
@@ -128,6 +130,8 @@ Flat error shape, `api-contract.md` section 5.
 | 429 | `RATE_LIMITED` | More than 10 chat requests a minute from one IP. `Retry-After` header and `retryAfterSeconds` are set |
 | 503 | `LLM_UNAVAILABLE` | The LLM could not answer: provider unreachable, timed out, returned an error status (401/403/429/5xx), a body that is not JSON, or an empty answer. `retryAfterSeconds` is set when the provider gave one (e.g. Gemini's "high demand" 503 with `retry_after: 24`) |
 | 500 | `INTERNAL_ERROR` | Anything else |
+
+"Not analysed" is decided from the index rows: a repo with no row at all is `REPO_NOT_FOUND`; a repo with rows but none ready (still pending, or failed) is `REPO_NOT_INDEXED`. The rate limit is checked first, before the question is read, so a rejected request still counts toward it.
 
 Provider error text is logged but not copied into `message`, since it can carry account details. The message says which kind of failure it was, e.g. "The language model is busy; try again in 24 seconds."
 
@@ -221,11 +225,28 @@ Two-file questions remain the weakest. When one file fills the top 5, its partne
 
 ---
 
+## 8. Server settings (Spring Boot)
+
+| Property | Default | Meaning |
+|---|---|---|
+| `app.chat.enabled` | `false` | Turns the endpoint on. When `true`, `GEMINI_API_KEY` must be set or startup fails with a message naming it |
+| `app.chat.api-key` | `${GEMINI_API_KEY:}` | Read from the environment only; never put a key in a file |
+| `app.chat.base-url` | Gemini's OpenAI endpoint | Where `chat/completions` is called. Local development: OmniRoute, `http://localhost:20128/v1` (then `GEMINI_API_KEY` holds whatever OmniRoute accepts) |
+| `app.chat.models` | `gemini-3.8-flash,gemini-3.8-flash-lite` | Ordered list, with the fallback rule of section 4. The `-lite` name is unconfirmed: check it against the provider's model list before deploying |
+| `app.chat.timeout` | `45s` | Per model |
+| `app.chat.max-output-tokens` | `4096` | |
+| `app.chat.top-k`, `max-per-file`, `bm25-weight` | `5`, `2`, `0.5` | Retrieval (section 1) |
+| `app.chat.max-chunks` | `20000` | Larger repos get 413 `REPO_TOO_LARGE` (section 6) |
+| `app.chat.cache-repos` | `3` | Repos kept in memory |
+| `app.chat.requests-per-minute` | `10` | Per client IP, in memory per instance (several instances multiply it). Over it: 429 `RATE_LIMITED` with a `Retry-After` header. The IP is the one Tomcat sees; behind a load balancer set `server.forward-headers-strategy=native` so it is the client's, and only when the balancer is the sole way in, since otherwise a client can send its own `X-Forwarded-For` |
+
+---
+
 ## Open items
 
-- `REPO_NOT_INDEXED` and `LLM_UNAVAILABLE` are new codes; add them to `api-contract.md` section 5. That section currently says 503 reuses `INTERNAL_ERROR`.
-- `RepoChunker.isTestPath` (Java, `backend/`) still uses the old rule: `test_` anywhere in the file name, and `testing/` or `tests/` only at the repo root. It decides which files go into `code_chunks`, so it treats `latest_util.py` as a test and keeps `conftest.py`, `*_test.py` and nested `tests/` folders. It should use the `excluded` lists from `config/weights.json`, like `FileScorer.inScope`, and be checked against `eval/test_path_cases.json`.
-- Test code is filtered at query time but still chunked and embedded. Skipping it at chunking time (`chatbot-settings.md` section 1) would shrink the pytest index from 5431 to 1940 chunks; the filter would then only matter for older indexes.
-- Post-answer checks (`chatbot-settings.md` section 6) are not in `ask.py` yet, so the response has no field for their result.
-- Whether the Ollama fallback is tried before returning `LLM_UNAVAILABLE`.
-- Auth: whether chat needs the signed-in cookie or is open for analysed public repos.
+- `REPO_NOT_INDEXED` and `LLM_UNAVAILABLE` are new codes, and `REPO_TOO_LARGE` and `RATE_LIMITED` are used by chat; add them all to `api-contract.md` section 5. That section currently says 503 reuses `INTERNAL_ERROR`.
+- The chat `meta` block (section 3) is not the scoring `meta` of `api-contract.md` section 1; decide whether the contract should describe both.
+- Post-answer checks (`chatbot-settings.md` section 6) are not implemented; `checks` is always `null`.
+- Whether the Ollama fallback is tried before returning `LLM_UNAVAILABLE`. The Java service has no Anthropic or Ollama client in v1.
+- Auth: chat is open to anyone for analysed repos, limited only by the per-IP rate limit. Decide whether it needs the signed-in cookie.
+- `gemini-3.8-flash-lite` as the second model is an assumption; confirm the model names and that the free tier's limits cover 10 requests a minute per IP.

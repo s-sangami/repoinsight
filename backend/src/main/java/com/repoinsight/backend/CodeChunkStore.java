@@ -84,6 +84,34 @@ public class CodeChunkStore {
         return n == null ? 0 : n;
     }
 
+    /**
+     * Every chunk of (repo, sha) in index order: files by code point (COLLATE "C" compares UTF-8 bytes,
+     * which sorts like code points, as chunk.py and search.py do), then chunk_id. Search ties keep this order.
+     */
+    public List<ChunkSearcher.Chunk> load(String repo, String sha) {
+        return jdbc.query("""
+                SELECT file, chunk_id, start_line, end_line, text, risk_level, top_owner, embedding::text AS embedding
+                  FROM code_chunks WHERE repo = ? AND commit_sha = ?
+                 ORDER BY file COLLATE "C", chunk_id""", (rs, row) ->
+                new ChunkSearcher.Chunk(rs.getString("file"), rs.getInt("chunk_id"), rs.getInt("start_line"),
+                        rs.getInt("end_line"), rs.getString("text"), rs.getString("risk_level"),
+                        rs.getString("top_owner"), parseVector(rs.getString("embedding"))), repo, sha);
+    }
+
+    /** pgvector's text form, "[0.1,0.2,...]". */
+    static float[] parseVector(String text) {
+        String body = text.trim();
+        if (body.startsWith("[")) {
+            body = body.substring(1, body.length() - 1);
+        }
+        String[] parts = body.split(",");
+        float[] out = new float[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            out[i] = Float.parseFloat(parts[i].trim());
+        }
+        return out;
+    }
+
     /** Deletes the chunks of the given commits (the ones dropped by retention). */
     public void deleteCommits(String repo, List<String> shas) {
         for (String sha : shas) {

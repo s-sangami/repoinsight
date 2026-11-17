@@ -68,6 +68,12 @@ public class IndexStatusStore {
         return jdbc.query(SELECT + " WHERE repo = ? AND commit_sha = ?", this::map, repo, sha).stream().findFirst();
     }
 
+    /** True when the repo has any index row, ready or not (it has been analysed and indexing was at least requested). */
+    public boolean hasAny(String repo) {
+        Boolean found = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM repo_index_status WHERE repo = ?)", Boolean.class, repo);
+        return Boolean.TRUE.equals(found);
+    }
+
     /** The newest commit of the repo whose index is ready: what retrieval reads. */
     public Optional<IndexStatus> latestReady(String repo) {
         return jdbc.query(SELECT + " WHERE repo = ? AND status = 'ready' ORDER BY requested_at DESC, commit_sha LIMIT 1",
