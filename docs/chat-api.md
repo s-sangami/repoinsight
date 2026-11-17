@@ -240,6 +240,26 @@ Two-file questions remain the weakest. When one file fills the top 5, its partne
 | `app.chat.cache-repos` | `3` | Repos kept in memory |
 | `app.chat.requests-per-minute` | `10` | Per client IP, in memory per instance (several instances multiply it). Over it: 429 `RATE_LIMITED` with a `Retry-After` header. The IP is the one Tomcat sees; behind a load balancer set `server.forward-headers-strategy=native` so it is the client's, and only when the balancer is the sole way in, since otherwise a client can send its own `X-Forwarded-For` |
 
+## 9. Deployment
+
+- **Memory.** Run the JVM with `-Xmx1536m` on a `t3.medium` (2 vCPU, 4 GB). The heap holds the chat cache (a chunk costs about 1.5 KB of vector plus its text, so the `app.chat.max-chunks` limit of 20000 is about 30 MB of vectors and the code text on top, for up to `app.chat.cache-repos` repos), the ONNX embedding model and the analysis jobs. The rest of the 4 GB is for the OS, onnxruntime's native memory and `git` clones.
+- **Database.** Keep PostgreSQL with the pgvector extension off the app box: RDS, or a separate instance. Chat reads one commit's whole index into memory on first use, so the database can be restarted without restarting the app.
+- **Secrets.** `GEMINI_API_KEY` is injected from AWS Secrets Manager as an environment variable, with `app.chat.enabled=true`. It is not in `application.properties`, the repo, logs or tests.
+- **Client IP.** For the per-IP rate limit behind a load balancer, see the `app.chat.requests-per-minute` row in section 8.
+
+### Re-indexing a repo (for example pytest after the test-path rule change)
+
+`RepoChunker` now skips test code at chunking time with the `weights.json` lists, so an index built before that change still holds test chunks. An index for a commit that is already `pending` or `ready` is never rebuilt, so remove it first:
+
+1. Start the database (`docker compose up -d`, port 5433) and the backend.
+2. Delete the old index rows:
+   ```sql
+   DELETE FROM code_chunks        WHERE repo = 'pytest-dev/pytest';
+   DELETE FROM repo_index_status  WHERE repo = 'pytest-dev/pytest';
+   ```
+3. Analyse the repo again: `POST /api/analyze` with `{"repoUrl":"https://github.com/pytest-dev/pytest"}`, then poll `GET /api/analyze/{jobId}` until it is done. Indexing starts when the job ends and runs in the background.
+4. Wait until `SELECT status, file_count, chunk_count FROM repo_index_status WHERE repo = 'pytest-dev/pytest';` shows `ready` (the log says "Indexed pytest-dev/pytest at ..."). It indexes the repo's current HEAD, not `fc9a7ef67`, so the chunk count will differ from the 1940 in section 7.
+
 ---
 
 ## Open items
