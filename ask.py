@@ -68,7 +68,7 @@ Rules:
 - Do not use outside knowledge of the project to fill gaps.
 - If the excerpts do not contain the answer, or only part of it, say "{NOT_FOUND}" for the \
 missing part instead of guessing.
-- Be concise; refer to code by file and line range rather than repeating large blocks."""
+- Be concise; refer to code by file name rather than repeating large blocks."""
 
 
 def format_chunk(n, c):
