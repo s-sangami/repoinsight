@@ -10,3 +10,5 @@ django_frontend.json
 *_embeddings.json
 pytest/
 *.pem
+.vscode/
+eval/answer_results.json
