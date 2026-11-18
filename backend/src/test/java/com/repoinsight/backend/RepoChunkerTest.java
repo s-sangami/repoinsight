@@ -75,22 +75,6 @@ class RepoChunkerTest {
         assertEquals("# Demo\n\nA demo project.\n", chunked.readme());
     }
 
-    /** The same 28 cases search.py is_test_path is checked against (eval/test_path_cases.json). */
-    @Test
-    void isTestPathMatchesAllSharedCases() throws IOException {
-        ScoringConfig cfg = ScoringConfig.load(Path.of("../config/weights.json"), JSON);
-        JsonNode cases = JSON.readTree(Path.of("../eval/test_path_cases.json"));
-        int count = 0;
-        for (JsonNode c : cases.path("cases")) {
-            String path = c.path("path").asString();
-            boolean expectedSkip = "skip".equals(c.path("expected").asString());
-            assertEquals(expectedSkip, RepoChunker.isTestPath(path, cfg),
-                    path + " (" + c.path("why").asString() + ")");
-            count++;
-        }
-        assertEquals(28, count);
-    }
-
     @Test
     void testPathRuleMatchesTheSharedCases() throws Exception {
         JsonNode cases = JSON.readTree(Files.readString(Path.of("../eval/test_path_cases.json")));

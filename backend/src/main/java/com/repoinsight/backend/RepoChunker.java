@@ -50,7 +50,6 @@ public class RepoChunker {
     private final IndexingProperties props;
     private final AnalysisProperties analysisProps;
     private final JsonMapper json;
-    private volatile ScoringConfig scoringConfig;
     private final java.util.function.Supplier<TestPathRule> testRule;
 
     /** The test-path lists are read from analysis.weights-config on first use, so a bad file fails the index, not startup. */
@@ -91,46 +90,6 @@ public class RepoChunker {
         this.testRule = () -> rule;
     }
 
-    private ScoringConfig scoringConfig() {
-        ScoringConfig loaded = scoringConfig;
-        if (loaded != null) return loaded;
-        synchronized (this) {
-            if (scoringConfig == null) {
-                try {
-                    scoringConfig = ScoringConfig.load(
-                            Path.of(analysisProps.weightsConfig()).toAbsolutePath().normalize(), json);
-                } catch (IOException | RuntimeException e) {
-                    throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Scoring configuration is not available.");
-                }
-            }
-            return scoringConfig;
-        }
-    }
-
-    /**
-     * search.py is_test_path: a file is test code when any folder in its path is a test dir
-     * (from config/weights.json excluded.dirs, filtered to test-related ones), or its lower-cased
-     * file name starts with an excluded prefix, ends with an excluded suffix, or equals an excluded
-     * file name. Docs, vendor and build dirs are scoring exclusions, not test code.
-     */
-    static boolean isTestPath(String path, ScoringConfig cfg) {
-        String[] parts = path.toLowerCase(Locale.ROOT).split("/", -1);
-        String base = parts[parts.length - 1];
-        for (int i = 0; i < parts.length - 1; i++) {
-            String dir = parts[i];
-            if ((dir.startsWith("test") || dir.equals("__tests__")) && cfg.excludedDirs().contains(dir)) {
-                return true;
-            }
-        }
-        for (String prefix : cfg.excludedFilePrefixes()) {
-            if (base.startsWith(prefix)) return true;
-        }
-        for (String suffix : cfg.excludedFileSuffixes()) {
-            if (base.endsWith(suffix)) return true;
-        }
-        return cfg.excludedFileNames().contains(base);
-    }
-
     boolean isTestPath(String path) {
         return testRule.get().isTest(path);
     }
@@ -141,7 +100,6 @@ public class RepoChunker {
 
     /** The files to index under root, repo-relative with forward slashes, sorted by code point. */
     List<String> listFiles(Path root) throws IOException {
-        ScoringConfig cfg = scoringConfig();
         List<String> out = new ArrayList<>();
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
@@ -156,7 +114,7 @@ public class RepoChunker {
                     return FileVisitResult.CONTINUE;
                 }
                 String rel = root.relativize(file).toString().replace('\\', '/');
-                if ((rel.endsWith(".py") && !isTestPath(rel, cfg)) || isReadme(rel)) {
+                if ((rel.endsWith(".py") && !isTestPath(rel)) || isReadme(rel)) {
                     out.add(rel);
                 }
                 return FileVisitResult.CONTINUE;

@@ -1,12 +1,12 @@
 # --- Build stage ---
-FROM eclipse-temurin:24-jdk-alpine AS build
+FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
 RUN apk add --no-cache maven && mvn package -DskipTests -q
 
 # --- Run stage ---
-FROM eclipse-temurin:24-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Create non-root user for security
@@ -20,6 +20,6 @@ USER repoinsight
 EXPOSE 8080
 
 ENTRYPOINT ["java", \
-  "-Xms512m", "-Xmx2g", \
+  "-Xms512m", "-Xmx1536m", \
   "--enable-native-access=ALL-UNNAMED", \
   "-jar", "app.jar"]
