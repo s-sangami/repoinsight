@@ -55,40 +55,44 @@ export default function ChurnChart({ data }) {
   const chartData = fillMissingMonths(data)
 
   return (
-    <div className="bg-white rounded-lg shadow p-4">
-      <h2 className="text-lg font-semibold mb-2">
+    <div className="card p-5 md:p-6">
+      <h2 className="section-title mb-4">
         Commits per month (last 12 months)
       </h2>
 
       {!data || data.length === 0 ? (
-        <p className="text-sm text-gray-500">
+        <p className="page-sub">
           No change history available for this file.
         </p>
       ) : (
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="4 4" />
 
               <XAxis
                 dataKey="month"
                 tickFormatter={formatMonth}
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 11, fill: '#64748b' }}
+                tickLine={false}
+                axisLine={false}
                 interval={1}
               />
 
-              <YAxis allowDecimals={false} />
+              <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
 
               <Tooltip
                 labelFormatter={formatMonth}
+                contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0' }}
               />
 
               <Line
                 type="monotone"
                 dataKey="commits"
-                stroke="#ef4444"
-                strokeWidth={2}
+                stroke="#6366f1"
+                strokeWidth={2.5}
                 dot={false}
+                activeDot={{ r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>

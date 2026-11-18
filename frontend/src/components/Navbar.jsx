@@ -1,6 +1,6 @@
-
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { LogoMark } from './ui/icons'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -8,20 +8,25 @@ const links = [
 ]
 
 const linkClass = ({ isActive }) =>
-  `block px-3 py-2 rounded text-sm ${
-    isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
+  `block rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+    isActive
+      ? 'bg-brand-50 text-brand-700'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
   }`
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
 
   return (
-    <nav className="bg-white shadow">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <span className="font-bold text-lg">RepoInsight</span>
+    <nav className="sticky top-0 z-30 border-b border-line bg-white/80 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
+        <span className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+          <LogoMark />
+          RepoInsight
+        </span>
 
         {/* Desktop links */}
-        <div className="hidden md:flex gap-2">
+        <div className="hidden gap-1 md:flex">
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
               {l.label}
@@ -31,7 +36,7 @@ export default function Navbar() {
 
         {/* Mobile menu button */}
         <button
-          className="md:hidden border rounded px-3 py-1 text-sm"
+          className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-slate-700 md:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
         >
@@ -41,7 +46,7 @@ export default function Navbar() {
 
       {/* Mobile links */}
       {open && (
-        <div className="md:hidden px-4 pb-3 space-y-1">
+        <div className="space-y-1 px-4 pb-3 md:hidden">
           {links.map((l) => (
             <NavLink
               key={l.to}

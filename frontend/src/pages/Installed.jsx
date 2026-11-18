@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import Loader from '../components/Loader'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   API_BASE_URL,
@@ -57,29 +58,25 @@ export default function Installed() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <p className="text-gray-500">
-          Loading your GitHub repositories...
-        </p>
-      </div>
+      <Loader text="Loading your GitHub repositories..." />
     )
   }
 
   if (error?.status === 401) {
     return (
-      <div className="max-w-xl mx-auto text-center p-8 mt-12">
-        <h1 className="text-2xl font-bold mb-3">
+      <div className="card mx-auto mt-12 max-w-xl p-8 text-center">
+        <h1 className="text-2xl font-bold tracking-tight mb-3">
           Sign in required
         </h1>
 
-        <p className="text-gray-600 mb-6">
+        <p className="text-muted mb-6">
           Your GitHub session is missing or has expired.
           Please sign in again to view your repositories.
         </p>
 
         <a
           href={`${API_BASE_URL}/auth/github/login`}
-          className="inline-block bg-gray-900 text-white px-5 py-2.5 rounded-lg hover:bg-gray-800"
+          className="btn btn-dark"
         >
           Sign in with GitHub
         </a>
@@ -89,8 +86,8 @@ export default function Installed() {
 
   if (error) {
     return (
-      <div className="max-w-xl mx-auto text-center p-8 mt-12">
-        <h1 className="text-2xl font-bold mb-3">
+      <div className="card mx-auto mt-12 max-w-xl p-8 text-center">
+        <h1 className="text-2xl font-bold tracking-tight mb-3">
           Could not load repositories
         </h1>
 
@@ -100,7 +97,7 @@ export default function Installed() {
 
         <button
           onClick={() => window.location.reload()}
-          className="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700"
+          className="btn btn-primary"
         >
           Try again
         </button>
@@ -109,31 +106,31 @@ export default function Installed() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 md:px-6 md:py-10">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">
+        <h1 className="page-title mb-2">
           Your GitHub repositories
         </h1>
 
-        <p className="text-gray-600">
+        <p className="text-muted">
           Select a repository to open its RepoInsight settings.
         </p>
       </div>
 
       {installations.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border p-8 text-center">
+        <div className="card p-10 text-center">
           <h2 className="text-xl font-semibold mb-2">
             No installations found
           </h2>
 
-          <p className="text-gray-500 mb-5">
+          <p className="text-muted mb-5">
             No GitHub App installations or repositories were found
             for your account.
           </p>
 
           <Link
             to="/"
-            className="text-blue-600 hover:underline"
+            className="link"
           >
             Back to home
           </Link>
@@ -143,11 +140,11 @@ export default function Installed() {
           {installations.map((installation) => (
             <section
               key={installation.installationId}
-              className="bg-white rounded-xl border shadow-sm p-5 md:p-6"
+              className="card p-5 md:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">
+                  <p className="text-xs font-medium text-muted">
                     GitHub account
                   </p>
 
@@ -156,13 +153,13 @@ export default function Installed() {
                   </h2>
                 </div>
 
-                <span className="text-sm text-gray-500">
+                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
                   {installation.repositories.length} repositories
                 </span>
               </div>
 
               {installation.repositories.length === 0 ? (
-                <p className="text-gray-500 text-sm">
+                <p className="text-muted text-sm">
                   No repositories available under this installation.
                 </p>
               ) : (
@@ -170,21 +167,21 @@ export default function Installed() {
                   {installation.repositories.map((fullName) => (
                     <div
                       key={fullName}
-                      className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:border-blue-300 transition"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4 transition hover:border-brand-300 hover:bg-brand-50/40"
                     >
                       <div>
-                        <p className="font-medium text-gray-900">
+                        <p className="font-medium text-ink">
                           {fullName.split('/').slice(1).join('/')}
                         </p>
 
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-muted">
                           {fullName}
                         </p>
                       </div>
 
                       <button
                         onClick={() => openRepository(fullName)}
-                        className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700"
+                        className="btn btn-primary !py-2"
                       >
                         Open settings
                       </button>
