@@ -7,8 +7,9 @@ import requestsSample from '../mock/requests_frontend.json'
 import blackSample from '../mock/black_frontend.json'
 import expressSample from '../mock/express_frontend.json'
 
+export const API_BASE_URL = 'http://localhost:8080'
+
 const USE_MOCK = true // Keep true until backend is ready
-const API_BASE_URL = 'http://localhost:8080'
 const POLL_INTERVAL = 2000
 const MAX_POLLS = 120
 
@@ -96,11 +97,54 @@ function parseError(error) {
   return parsedError
 }
 
+// Get installed GitHub repositories
+export async function getInstallations() {
+  if (USE_MOCK) {
+    await wait(300)
+
+    return {
+      installations: [
+        {
+          installationId: 1,
+          account: 'demo-account',
+          repositories: [
+            'demo-account/sample-repo',
+            'demo-account/repoinsight-demo',
+            'demo-account/portfolio',
+          ],
+        },
+      ],
+      truncated: false,
+    }
+  }
+
+  try {
+    const response = await api.get('/api/installations')
+    return response.data
+  } catch (error) {
+    throw parseError(error)
+  }
+}
+
 // Get repository settings
 export async function getRepoSettings(owner, repo) {
   const repoId = `${owner}/${repo}`
 
   if (USE_MOCK) {
+    // Test 401 - User is not signed in
+    if (repo.toLowerCase() === 'unauthorized') {
+      const error = new Error('GitHub sign-in is required.')
+      error.status = 401
+      throw error
+    }
+
+    // Test 403 - User is not a repository admin
+    if (repo.toLowerCase() === 'forbidden') {
+      const error = new Error('You are not a repository admin.')
+      error.status = 403
+      throw error
+    }
+
     const settings = getStoredSettings(repoId)
 
     return {

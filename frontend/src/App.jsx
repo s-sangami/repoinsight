@@ -5,11 +5,14 @@ import InputPage from './pages/InputPage'
 import Dashboard from './pages/Dashboard'
 import FileDetail from './pages/FileDetail'
 import Settings from './pages/Settings'
+import Installed from './pages/Installed'
 
 function NotFound() {
   return (
     <div className="text-center p-16">
-      <h1 className="text-3xl font-bold">Page not found</h1>
+      <h1 className="text-3xl font-bold">
+        Page not found
+      </h1>
 
       <Link
         to="/"
@@ -29,8 +32,12 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<InputPage />} />
+
           <Route path="/dashboard" element={<Dashboard />} />
+
           <Route path="/file" element={<FileDetail />} />
+
+          <Route path="/installed" element={<Installed />} />
 
           <Route
             path="/settings/:owner/:repo"

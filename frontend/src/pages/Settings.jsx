@@ -1,9 +1,14 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getRepoSettings, saveRepoSettings } from '../api/client'
+import {
+  API_BASE_URL,
+  getRepoSettings,
+  saveRepoSettings,
+} from '../api/client'
 import useAnalysis from '../api/useAnalysis'
 import Loader from '../components/Loader'
+import { GITHUB_APP_INSTALL_URL } from '../config'
 
 const DEFAULT_SETTINGS = {
   highThreshold: 65,
@@ -22,6 +27,7 @@ export default function Settings() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [accessError, setAccessError] = useState(null)
 
   // Load saved repository settings
   useEffect(() => {
@@ -31,6 +37,7 @@ export default function Settings() {
       try {
         setLoading(true)
         setError('')
+        setAccessError(null)
 
         const settings = await getRepoSettings(owner, repo)
 
@@ -40,9 +47,13 @@ export default function Settings() {
         }
       } catch (err) {
         if (active) {
-          setError(
-            err.message || 'Could not load repository settings.'
-          )
+          if (err.status === 401 || err.status === 403) {
+            setAccessError(err.status)
+          } else {
+            setError(
+              err.message || 'Could not load repository settings.'
+            )
+          }
         }
       } finally {
         if (active) {
@@ -100,8 +111,63 @@ export default function Settings() {
   const files = data?.files || []
   const summary = data?.summary
 
+  // Show loading screen
   if (loading) {
-    return <Loader />
+    return <Loader text="Checking access..." />
+  }
+
+  // 401 - Sign in required
+  if (accessError === 401) {
+    return (
+      <div className="max-w-lg mx-auto p-6 mt-10 bg-white rounded-xl shadow text-center space-y-4">
+        <h1 className="text-xl font-bold">Sign in required</h1>
+
+        <p className="text-sm text-gray-600">
+          Sign in with GitHub to open the settings for{' '}
+          <span className="font-medium break-all">{repoId}</span>.
+        </p>
+
+        <a
+          href={`${API_BASE_URL}/auth/github/login?repo=${encodeURIComponent(repoId)}`}
+          className="bg-gray-900 text-white px-5 py-2.5 rounded-lg hover:bg-gray-800 inline-block"
+        >
+          Sign in with GitHub
+        </a>
+      </div>
+    )
+  }
+
+  // 403 - Not a repository admin
+  if (accessError === 403) {
+    return (
+      <div className="max-w-lg mx-auto p-6 mt-10 bg-white rounded-xl shadow text-center space-y-4">
+        <h1 className="text-xl font-bold">Not a repository admin</h1>
+
+        <p className="text-sm text-gray-600">
+          Only a repository admin who has installed the app can change
+          settings for{' '}
+          <span className="font-medium break-all">{repoId}</span>.
+        </p>
+
+        <div className="flex flex-wrap justify-center gap-3">
+          <a
+            href={GITHUB_APP_INSTALL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700"
+          >
+            Install RepoInsight
+          </a>
+
+          <Link
+            to="/"
+            className="border border-gray-300 px-5 py-2.5 rounded-lg hover:bg-gray-100"
+          >
+            Back to home
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
