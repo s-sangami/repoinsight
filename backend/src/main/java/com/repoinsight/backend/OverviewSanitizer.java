@@ -53,9 +53,10 @@ final class OverviewSanitizer {
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             String token = m.group().replaceAll("[.]+$", "");
+            String tail = m.group().substring(token.length()); // a sentence-ending dot stays
             boolean ok = allowed.contains(token.toLowerCase(Locale.ROOT)) || README.matcher(token).matches()
                     || token.matches("(?i)(?:\\./)?readme(\\.\\w+)?");
-            m.appendReplacement(out, Matcher.quoteReplacement(ok ? m.group() : "(file name removed)"));
+            m.appendReplacement(out, Matcher.quoteReplacement((ok ? token : "(file name removed)") + tail));
         }
         m.appendTail(out);
         return out.toString();
