@@ -63,4 +63,22 @@ class OverviewSanitizerTest {
         assertTrue(OverviewGenerator.SYSTEM.contains("Answer only from"));
         assertTrue(OverviewGenerator.SYSTEM.contains("Never output links"));
     }
+
+    @Test
+    void endAtSentenceCutsDanglingFragmentsAndLongTextAtAFullSentence() {
+        assertEquals("One. Two.", OverviewSanitizer.endAtSentence("One. Two. Three has no end", 2000));
+        assertEquals("One. Two!", OverviewSanitizer.endAtSentence("One. Two!", 2000));
+        assertEquals("Said \"done.\"", OverviewSanitizer.endAtSentence("Said \"done.\" and then", 2000));
+        assertEquals("Aaa. Bbb.", OverviewSanitizer.endAtSentence("Aaa. Bbb. Ccc. Ddd.", 10)); // cap, then back to a sentence
+        assertEquals("", OverviewSanitizer.endAtSentence("no sentence at all", 2000));
+    }
+
+    @Test
+    void presentRepairsAStoredFragmentAndIsIdempotent() {
+        String stored = "Pytest is a testing framework. It supports auto-discovery of test modules and functions";
+        assertEquals("Pytest is a testing framework.", OverviewSanitizer.present(stored));
+        assertEquals(OverviewSanitizer.present(stored), OverviewSanitizer.present(OverviewSanitizer.present(stored)));
+        assertEquals(null, OverviewSanitizer.present("no end"));
+        assertEquals(null, OverviewSanitizer.present(null));
+    }
 }

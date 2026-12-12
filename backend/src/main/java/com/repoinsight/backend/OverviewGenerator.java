@@ -28,7 +28,8 @@ public class OverviewGenerator {
 
             Rules:
             - Never output links, URLs, images, HTML or code blocks.
-            - One paragraph of 3 to 5 sentences in plain language. No headings, lists or code blocks.
+            - One paragraph of 3 to 5 sentences in plain language, within about 1500 characters in total, ending \
+            on a complete sentence. No headings, lists or code blocks.
             - Say what the project is and does. Name its main areas only if the README or the file list shows them.
             - Do not invent features, numbers, people or file names.
             - If the README is missing or does not say what the project is for, say what can be seen from the \
@@ -41,6 +42,8 @@ public class OverviewGenerator {
     static final int MAX_FILES = 15;
     static final int MAX_OVERVIEW_CHARS = 2000;
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(OverviewGenerator.class);
+
     private final GeminiClient gemini;
 
     public OverviewGenerator(GeminiClient gemini) {
@@ -50,6 +53,7 @@ public class OverviewGenerator {
     /** Empty if Gemini is not configured or the call failed; the caller leaves the overview null. */
     public Optional<Overview> generate(String repo, String readme, JsonNode scoredResult) {
         if (!gemini.configured()) {
+            log.info("GEMINI_API_KEY is not set; {} gets no overview", repo);
             return Optional.empty();
         }
         List<String> listed = listedPaths(scoredResult);
@@ -57,9 +61,9 @@ public class OverviewGenerator {
                 .map(OverviewSanitizer::clean)
                 .map(text -> OverviewSanitizer.dropUnlistedFiles(text, listed))
                 .filter(text -> !text.isBlank())
-                .map(text -> new Overview(
-                        text.length() > MAX_OVERVIEW_CHARS ? text.substring(0, MAX_OVERVIEW_CHARS).strip() : text,
-                        gemini.model()));
+                .map(text -> OverviewSanitizer.endAtSentence(text, MAX_OVERVIEW_CHARS)) // never a dangling fragment
+                .filter(text -> !text.isBlank())
+                .map(text -> new Overview(text, gemini.model()));
     }
 
     /** The file paths shown to the model: the only ones its answer may name. */

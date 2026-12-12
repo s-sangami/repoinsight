@@ -45,10 +45,15 @@ public class IndexStatusStore {
     }
 
     public void markReady(String repo, String sha, int files, int chunks) {
+        markReady(repo, sha, files, chunks, null, null);
+    }
+
+    /** Ready and the overview in one UPDATE, so a reader never sees ready without the overview that was generated. */
+    public void markReady(String repo, String sha, int files, int chunks, String overview, String overviewModel) {
         jdbc.update("""
                 UPDATE repo_index_status SET status = 'ready', file_count = ?, chunk_count = ?,
-                       error_message = NULL, updated_at = now()
-                 WHERE repo = ? AND commit_sha = ?""", files, chunks, repo, sha);
+                       error_message = NULL, overview = ?, overview_model = ?, updated_at = now()
+                 WHERE repo = ? AND commit_sha = ?""", files, chunks, overview, overviewModel, repo, sha);
     }
 
     /** {@code message} is shown to API callers, so it must not carry provider or path detail. */

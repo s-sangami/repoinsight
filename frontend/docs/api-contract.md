@@ -45,7 +45,7 @@ The index state is only in `indexStatus.state`:
 
 | `indexStatus.state` | When | Content |
 |---|---|---|
-| `ready` | the newest ready index run exists | full guide |
+| `ready` | the newest ready index run exists | full guide (`overview` may still be `null`, see below) |
 | `pending` | an index run is in progress | no guide: `guide`, `overview`, `commitSha` are `null`, lists are `[]`. Poll again in a few seconds |
 | `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace |
 | `not_indexed` | a scored result exists but there is no index row at all | `overview` is `null`; `riskyFiles` and `whoToAsk` come from the scored result; `guide` says the repo is not indexed yet |
@@ -68,6 +68,8 @@ Fields (always all present):
 | `note` | string | fixed disclaimer: the overview is AI-generated; scores and owners are computed from git history |
 
 Only `overview` is model-written. Every number and name elsewhere is copied from the stored scoring result, so it matches the dashboard.
+
+**`ready` can still have `overview: null`.** The overview is generated once, just before the index is marked ready, and is stored with it. If there is no model key, the model call failed or timed out, or the answer had no complete sentence, the index is still `ready` and `overview` and `overviewModel` are `null`. The guide then says no overview is available (it never prints "null"). The frontend must render the guide without an overview and may refresh once after it first sees `ready`, but must not wait for one: it will not appear later for the same commit. The overview always ends on a full sentence (at most 2000 characters); older stored text that was cut off mid-sentence is trimmed to its last full sentence when served.
 
 `ready`:
 ```json

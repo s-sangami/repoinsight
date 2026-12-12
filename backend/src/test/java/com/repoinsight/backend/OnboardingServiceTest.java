@@ -69,14 +69,14 @@ class OnboardingServiceTest {
     @Test
     void theOverviewIsSanitisedOnTheWayOutEvenIfStoredRaw() {
         IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null,
-                "Great ![x](http://evil/p.png) tool, see [docs](http://evil) <script>1</script>");
+                "Great ![x](http://evil/p.png) tool, see [docs](http://evil) <script>1</script>.");
         when(status.latest(KEY)).thenReturn(Optional.of(ready));
         when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
         when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
 
         OnboardingResponse r = service.guide(REPO);
 
-        assertEquals("Great x tool, see docs 1", r.overview());
+        assertEquals("Great x tool, see docs 1.", r.overview());
         assertFalse(r.guide().contains("evil"));
     }
 
@@ -257,7 +257,7 @@ class OnboardingServiceTest {
     @Test
     void theOverviewInTheGuideIsSanitisedToo() {
         IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null,
-                "Nice <img src=x onerror=alert(1)> tool [click](javascript:alert(1)) https://evil.example/p");
+                "Nice <img src=x onerror=alert(1)> tool [click](javascript:alert(1)) https://evil.example/p done.");
         when(status.latest(KEY)).thenReturn(Optional.of(ready));
         when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
         when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
@@ -267,7 +267,7 @@ class OnboardingServiceTest {
         for (String text : List.of(r.overview(), r.guide())) {
             assertFalse(text.contains("<img") || text.contains("javascript:") || text.contains("evil.example"), text);
         }
-        assertTrue(r.guide().contains("Nice  tool click (link removed)"));
+        assertTrue(r.guide().contains("Nice  tool click (link removed) done."));
     }
 
     @Test
@@ -288,5 +288,36 @@ class OnboardingServiceTest {
         assertEquals("pending", r.indexStatus().state());
         assertEquals("OCTO/DeMo", r.repo()); // echoed as asked, looked up lower-case
         verify(status).latest("octo/demo");
+    }
+
+    @Test
+    void aTruncatedStoredOverviewIsServedEndingAtAFullSentenceInBothOverviewAndGuide() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null,
+                "Pytest is a testing framework. It supports auto-discovery of test modules and functions");
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("Pytest is a testing framework.", r.overview());
+        assertTrue(r.guide().contains("Pytest is a testing framework."));
+        assertFalse(r.guide().contains("auto-discovery"));
+    }
+
+    @Test
+    void readyWithANullOverviewWorksAndTheGuideNeverSaysNull() {
+        IndexStatusStore.IndexStatus ready = row(SHA1, IndexStatusStore.State.READY, null, null);
+        when(status.latest(KEY)).thenReturn(Optional.of(ready));
+        when(status.latestReady(KEY)).thenReturn(Optional.of(ready));
+        when(scored.findLatestForCommit(KEY, SHA1)).thenReturn(Optional.of(result(SHA1)));
+
+        OnboardingResponse r = service.guide(REPO);
+
+        assertEquals("ready", r.indexStatus().state());
+        assertNull(r.overview());
+        assertNull(r.overviewModel());
+        assertFalse(r.guide().toLowerCase().contains("null"));
+        assertTrue(r.guide().contains("No overview is available"));
     }
 }

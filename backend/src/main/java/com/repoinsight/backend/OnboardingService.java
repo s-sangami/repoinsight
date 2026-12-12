@@ -69,7 +69,7 @@ public class OnboardingService {
                 : OnboardingGuideBuilder.riskyFiles(result, OnboardingGuideBuilder.MAX_RISKY_FILES,
                         settings.forRepo(repo.fullName()).mutedFiles(), chunker::isTestPath);
         // sanitised again on the way out, so rows stored before the sanitiser existed are covered too
-        String overview = OverviewSanitizer.clean(indexed.overview());
+        String overview = OverviewSanitizer.present(indexed.overview());
         List<OnboardingResponse.WhoToAsk> ask = OnboardingGuideBuilder.whoToAsk(files, OnboardingGuideBuilder.MAX_ASK);
         OnboardingResponse.IndexInfo info = info(newest);
 

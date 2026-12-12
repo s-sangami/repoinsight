@@ -34,7 +34,44 @@ final class OverviewSanitizer {
             "(?<![\\w./-])(?:[\\w.-]+/)+[\\w.-]+|(?<![\\w./-])[\\w-]+\\.(?:py|java|md|json|ya?ml|toml|cfg|ini|sh|txt|rst)\\b");
     private static final Pattern README = Pattern.compile("(?i)readme(\\.\\w+)?");
 
+    private static final Pattern ENDS_A_SENTENCE = Pattern.compile("[.!?][\"')\\]*`]*$");
+    private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]*`]*(?=\\s|$)");
+
     private OverviewSanitizer() {}
+
+    /**
+     * The overview as stored and as served: sanitised, at most {@code OverviewGenerator.MAX_OVERVIEW_CHARS},
+     * and ending on a full sentence. Null when nothing usable is left. Idempotent, so rows stored before
+     * these rules existed are repaired when they are read.
+     */
+    static String present(String text) {
+        if (text == null) {
+            return null;
+        }
+        String s = endAtSentence(clean(text), OverviewGenerator.MAX_OVERVIEW_CHARS);
+        return s.isBlank() ? null : s;
+    }
+
+    /**
+     * Cuts text longer than {@code max} to {@code max}, then, if it does not end with sentence
+     * punctuation, back to the last full sentence. Returns "" if there is no full sentence, so a
+     * dangling fragment is never kept.
+     */
+    static String endAtSentence(String text, int max) {
+        String s = text.strip();
+        if (s.length() > max) {
+            s = s.substring(0, max);
+        }
+        if (ENDS_A_SENTENCE.matcher(s).find()) {
+            return s;
+        }
+        Matcher m = SENTENCE_END.matcher(s);
+        int end = -1;
+        while (m.find()) {
+            end = m.end();
+        }
+        return end < 0 ? "" : s.substring(0, end).strip();
+    }
 
     /**
      * Replaces any file name or path in the model's answer that is not in the list it was given (or a

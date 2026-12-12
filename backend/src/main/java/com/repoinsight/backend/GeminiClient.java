@@ -102,6 +102,11 @@ public class GeminiClient {
         for (JsonNode part : parts) {
             sb.append(part.path("text").asString(""));
         }
+        String finish = json.readTree(response).path("candidates").path(0).path("finishReason").asString("");
+        if ("MAX_TOKENS".equals(finish)) {
+            log.warn("Gemini stopped at the output token limit ({} tokens, which may include reasoning); "
+                    + "the answer may be cut mid-sentence", props.maxOutputTokens());
+        }
         String answer = sb.toString().strip();
         if (answer.isEmpty()) {
             log.warn("Gemini returned no text (finishReason: {})",

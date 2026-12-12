@@ -123,4 +123,16 @@ class OnboardingControllerTest {
                 .andExpect(jsonPath("$.overview").value(nullValue()))
                 .andExpect(jsonPath("$.riskyFiles[0].path").value("a.py"));
     }
+
+    @Test
+    void readyWithANullOverviewIs200AndTheGuideDoesNotMentionNull() throws Exception {
+        when(service.guide(any())).thenReturn(new OnboardingResponse("o/r", "a".repeat(40), false,
+                new OnboardingResponse.IndexInfo("ready", "a".repeat(40), 3, 40, null, "2026-11-15T10:00:00Z"),
+                null, null, List.of(), List.of(), "# Onboarding guide\n\n_No overview is available yet._", "note"));
+        mvc.perform(get("/api/repos/o/r/onboarding"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.indexStatus.state").value("ready"))
+                .andExpect(jsonPath("$.overview").value(nullValue()))
+                .andExpect(jsonPath("$.guide").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("null"))));
+    }
 }
