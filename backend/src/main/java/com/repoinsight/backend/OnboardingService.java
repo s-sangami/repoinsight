@@ -1,5 +1,6 @@
 package com.repoinsight.backend;
 
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
@@ -23,8 +24,11 @@ public class OnboardingService {
     private final IndexStatusStore status;
     private final ScoredResultService scoredResults;
     private final SettingsProvider settings;
+    private final RepoChunker chunker;
 
-    public OnboardingService(IndexStatusStore status, ScoredResultService scoredResults, SettingsProvider settings) {
+    public OnboardingService(IndexStatusStore status, ScoredResultService scoredResults, SettingsProvider settings,
+                             RepoChunker chunker) {
+        this.chunker = chunker;
         this.status = status;
         this.scoredResults = scoredResults;
         this.settings = settings;
@@ -38,11 +42,12 @@ public class OnboardingService {
         if (ready.isPresent()) {
             return ready(repo, key, ready.get(), newest.orElse(ready.get()));
         }
-        if (newest.isPresent()) {
-            return withoutGuide(repo, info(newest.get())); // pending, or failed
+        if (newest.isPresent() && newest.get().state() == IndexStatusStore.State.PENDING) {
+            return withoutGuide("pending", repo);
         }
-        if (scoredResults.findLatest(key).isPresent()) {
-            return withoutGuide(repo, new OnboardingResponse.IndexInfo("not_indexed", null, null, null, null, null));
+        // no row, or the only rows failed
+        if (newest.isPresent() || scoredResults.findLatest(key).isPresent()) {
+            return withoutGuide("not_indexed", repo);
         }
         throw new AnalysisException(ErrorCode.REPO_NOT_FOUND,
                 "No analysis was found for '" + repo.fullName() + "'. Analyse it first.");
@@ -60,36 +65,29 @@ public class OnboardingService {
         JsonNode result = scored.map(ScoredResultService.ScoredResult::result).orElse(null);
         String scoredSha = scored.map(ScoredResultService.ScoredResult::commitSha).orElse(indexed.commitSha());
 
-        // the repo's muted files are left out, as in the PR check
-        List<OnboardingResponse.RiskyFile> files = result == null ? List.of()
+        List<OnboardingGuideBuilder.Picked> picked = result == null ? List.of()
                 : OnboardingGuideBuilder.riskyFiles(result, OnboardingGuideBuilder.MAX_RISKY_FILES,
-                        settings.forRepo(repo.fullName()).mutedFiles());
+                        settings.forRepo(repo.fullName()).mutedFiles(), chunker::isTestPath);
         // sanitised again on the way out, so rows stored before the sanitiser existed are covered too
         String overview = OverviewSanitizer.clean(indexed.overview());
-        List<OnboardingResponse.WhoToAsk> ask = OnboardingGuideBuilder.whoToAsk(files, OnboardingGuideBuilder.MAX_ASK);
-        OnboardingResponse.IndexInfo info = info(newest);
 
         return new OnboardingResponse(
+                "ready",
                 repo.fullName(),
                 scoredSha,
-                result == null || !scoredSha.equals(info.commitSha()),
-                info,
                 overview,
                 overview == null ? null : indexed.overviewModel(),
-                files,
-                ask,
-                OnboardingGuideBuilder.markdown(repo.fullName(), overview, files, ask),
-                OnboardingGuideBuilder.NOTE);
+                picked.stream().map(OnboardingGuideBuilder.Picked::file).toList(),
+                OnboardingGuideBuilder.whoToAsk(picked, OnboardingGuideBuilder.MAX_ASK),
+                result == null || !scoredSha.equals(newest.commitSha()),
+                now());
     }
 
-    private static OnboardingResponse withoutGuide(RepoUrl repo, OnboardingResponse.IndexInfo info) {
-        return new OnboardingResponse(repo.fullName(), null, false, info, null, null, List.of(), List.of(), null,
-                OnboardingGuideBuilder.NOTE);
+    private static OnboardingResponse withoutGuide(String status, RepoUrl repo) {
+        return new OnboardingResponse(status, repo.fullName(), null, null, null, List.of(), List.of(), false, now());
     }
 
-    private static OnboardingResponse.IndexInfo info(IndexStatusStore.IndexStatus s) {
-        return new OnboardingResponse.IndexInfo(
-                s.state().name().toLowerCase(java.util.Locale.ROOT), s.commitSha(), s.fileCount(), s.chunkCount(),
-                s.errorMessage(), s.updatedAt() == null ? null : s.updatedAt().truncatedTo(ChronoUnit.SECONDS).toString());
+    private static String now() {
+        return Instant.now().truncatedTo(ChronoUnit.SECONDS).toString();
     }
 }

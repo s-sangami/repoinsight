@@ -105,15 +105,13 @@ class OnboardingStoreDbTest {
 
         OnboardingResponse r = onboarding.guide(URL);
 
-        assertEquals("ready", r.indexStatus().state());
-        assertEquals(40, r.indexStatus().chunkCount());
+        assertEquals("ready", r.status());
         assertEquals(SHA1, r.commitSha());
         assertFalse(r.resultStale());
         assertEquals("A demo ☃ project.", r.overview());
-        assertEquals("fixtures.py", r.riskyFiles().get(0).path());
+        assertEquals("fixtures.py", r.riskyFiles().get(0).file());
         assertEquals(77.5, r.riskyFiles().get(0).riskScore());
         assertEquals("Ann ☃", r.whoToAsk().get(0).author());
-        assertTrue(r.guide().contains("A demo ☃ project."));
     }
 
     @Test
@@ -121,14 +119,14 @@ class OnboardingStoreDbTest {
         assertThrows(AnalysisException.class, () -> onboarding.guide(URL)); // nothing stored at all
 
         scored.save(REPO, SHA1, V1, result("a"));
-        assertEquals("not_indexed", onboarding.guide(URL).indexStatus().state());
+        assertEquals("not_indexed", onboarding.guide(URL).status());
 
         status.begin(REPO, SHA1, "m");
         OnboardingResponse pending = onboarding.guide(URL);
-        assertEquals("pending", pending.indexStatus().state());
-        assertNull(pending.guide());
+        assertEquals("pending", pending.status());
+        assertNull(pending.overview());
 
         status.markFailed(REPO, SHA1, "Indexing failed unexpectedly.");
-        assertEquals("failed", onboarding.guide(URL).indexStatus().state());
+        assertEquals("not_indexed", onboarding.guide(URL).status()); // failed counts as not indexed
     }
 }

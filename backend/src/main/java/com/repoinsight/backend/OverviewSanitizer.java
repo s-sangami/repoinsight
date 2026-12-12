@@ -1,5 +1,8 @@
 package com.repoinsight.backend;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -23,7 +26,40 @@ final class OverviewSanitizer {
     private static final Pattern WWW = Pattern.compile("(?i)\\bwww\\.\\S+");
     private static final String REMOVED = "(link removed)";
 
+    /**
+     * A path (has a "/") or a file name with a common source or doc extension. ".js" is left out on
+     * purpose so that "Node.js" is not mistaken for a file.
+     */
+    private static final Pattern FILE_LIKE = Pattern.compile(
+            "(?<![\\w./-])(?:[\\w.-]+/)+[\\w.-]+|(?<![\\w./-])[\\w-]+\\.(?:py|java|md|json|ya?ml|toml|cfg|ini|sh|txt|rst)\\b");
+    private static final Pattern README = Pattern.compile("(?i)readme(\\.\\w+)?");
+
     private OverviewSanitizer() {}
+
+    /**
+     * Replaces any file name or path in the model's answer that is not in the list it was given (or a
+     * README), so a hostile README cannot make the overview point at files that were never shown.
+     */
+    static String dropUnlistedFiles(String text, List<String> listed) {
+        if (text == null) {
+            return null;
+        }
+        java.util.Set<String> allowed = new java.util.HashSet<>();
+        for (String p : listed) {
+            allowed.add(p.toLowerCase(Locale.ROOT));
+            allowed.add(p.substring(p.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT));
+        }
+        Matcher m = FILE_LIKE.matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String token = m.group().replaceAll("[.]+$", "");
+            boolean ok = allowed.contains(token.toLowerCase(Locale.ROOT)) || README.matcher(token).matches()
+                    || token.matches("(?i)(?:\\./)?readme(\\.\\w+)?");
+            m.appendReplacement(out, Matcher.quoteReplacement(ok ? m.group() : "(file name removed)"));
+        }
+        m.appendTail(out);
+        return out.toString();
+    }
 
     /** Null stays null. */
     static String clean(String text) {

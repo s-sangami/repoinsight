@@ -1,5 +1,7 @@
 package com.repoinsight.backend;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
@@ -50,12 +52,26 @@ public class OverviewGenerator {
         if (!gemini.configured()) {
             return Optional.empty();
         }
+        List<String> listed = listedPaths(scoredResult);
         return gemini.generate(SYSTEM, userMessage(repo, readme, scoredResult))
                 .map(OverviewSanitizer::clean)
+                .map(text -> OverviewSanitizer.dropUnlistedFiles(text, listed))
                 .filter(text -> !text.isBlank())
                 .map(text -> new Overview(
                         text.length() > MAX_OVERVIEW_CHARS ? text.substring(0, MAX_OVERVIEW_CHARS).strip() : text,
                         gemini.model()));
+    }
+
+    /** The file paths shown to the model: the only ones its answer may name. */
+    static List<String> listedPaths(JsonNode scoredResult) {
+        List<String> out = new ArrayList<>();
+        for (JsonNode f : scoredResult.path("files")) {
+            String path = f.path("path").asString("");
+            if (!path.isEmpty() && out.size() < MAX_FILES) {
+                out.add(path);
+            }
+        }
+        return out;
     }
 
     static String userMessage(String repo, String readme, JsonNode scoredResult) {
@@ -72,12 +88,9 @@ public class OverviewGenerator {
         }
         sb.append("\nSource files the history analysis found most active (path only):\n");
         int n = 0;
-        for (JsonNode f : scoredResult.path("files")) {
-            String path = f.path("path").asString("");
-            if (!path.isEmpty() && n < MAX_FILES) {
-                sb.append("- ").append(path).append('\n');
-                n++;
-            }
+        for (String path : listedPaths(scoredResult)) {
+            sb.append("- ").append(path).append('\n');
+            n++;
         }
         if (n == 0) {
             sb.append("(none)\n");

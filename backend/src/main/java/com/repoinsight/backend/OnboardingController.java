@@ -7,9 +7,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The onboarding guide of an analysed repo. Safe to poll: a repo whose index is pending, failed or
- * missing still answers 200 with {@code indexStatus} saying so and no guide. Only a repo that was
- * never analysed is a 404.
+ * The onboarding guide of an analysed repo (docs/api-contract.md section 3.7). Safe to poll: a repo
+ * whose index is pending or missing still answers 200 with {@code status} saying so. Only a repo with
+ * no stored analysis at all is a 404 REPO_NOT_FOUND. This replaces the old placeholder
+ * {@code GET /api/onboarding?repoUrl=...}, which was removed (nothing called it).
  */
 @RestController
 public class OnboardingController {

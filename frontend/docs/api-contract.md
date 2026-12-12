@@ -39,41 +39,71 @@ Response 200:
 
 GET /api/repos/{owner}/{repo}/onboarding
 
-Replaces `GET /api/onboarding?repoUrl=...` (a mock, now removed). The repo must have been analysed (`POST /api/analyze`); the guide is built from what the analysis stored and is never generated per request. `{owner}/{repo}` is matched case-insensitively. Responses are `Cache-Control: no-store`.
+Replaces `GET /api/onboarding?repoUrl=...` (a placeholder mock). That route is **removed**, not deprecated: the frontend only reads `src/mock/analysis.js` and never called it. `{owner}/{repo}` is matched case-insensitively. Responses are `Cache-Control: no-store`. The guide is built from what the analysis and indexing stored, never generated per request, so it is safe to poll.
 
-This endpoint is safe to poll. Whenever the repo is known it answers 200 with the same shape; look at `indexStatus.state`:
+| `status` | Meaning |
+|---|---|
+| `ready` | The latest index run is ready. All fields are filled (`overview` and `overviewModel` can still be `null`). |
+| `pending` | An index run is in progress. Poll again in a few seconds. |
+| `not_indexed` | The repo was analysed but has no ready index: no run was recorded, or the runs failed. |
 
-| `indexStatus.state` | Meaning | `guide` |
+Fields (always all present; `null` where noted):
+
+| Field | Type | Notes |
 |---|---|---|
-| `ready` | The guide below is complete | Markdown string |
-| `pending` | Indexing is running; poll again in a few seconds | `null` |
-| `failed` | Indexing failed; `indexStatus.error` has a short message | `null` |
-| `not_indexed` | Analysed, but no indexing run was recorded (indexing off or unavailable) | `null` |
+| `status` | string | `"ready"`, `"pending"` or `"not_indexed"` |
+| `repo` | string | `owner/repo` as in the request |
+| `commitSha` | string or null | commit the risky files and owners were scored at; `null` unless ready |
+| `overview` | string or null | one paragraph written once by a language model at index time; `null` if no model key, the call failed, or not ready. It comes from a README: render as text, never raw HTML |
+| `overviewModel` | string or null | model that wrote `overview` |
+| `riskyFiles` | array | top 10 by risk: `{ "file": string, "riskScore": number 0-100, "riskLevel": "low"\|"medium"\|"high" }`. Test paths and the repo's muted files are left out |
+| `whoToAsk` | array | at most 5: `{ "author": string, "share": number 0-100, "files": [string] }`. Each risky file counts once, for its top owner (never "Others" or a bot). `share` is the mean ownership percent that person holds over `files` |
+| `resultStale` | boolean | `true` when the scored result is not for the newest index run (a newer commit is still indexing or failed, or the old result was evicted). Show "may be slightly out of date" |
+| `generatedAt` | string | ISO-8601 time the response was built, UTC, whole seconds |
 
-Response 200 (`ready`):
+Every number and name in `riskyFiles` and `whoToAsk` is copied from the stored scoring result, so they match the dashboard. Only `overview` is model-written.
+
+`ready`:
 ```json
 {
-  "repo": "owner/repo",
-  "commitSha": "fc9a7ef6...",
-  "resultStale": false,
-  "indexStatus": { "state": "ready", "commitSha": "fc9a7ef6...", "fileCount": 104, "chunkCount": 1957,
-                   "error": null, "updatedAt": "2026-11-15T13:16:34Z" },
-  "overview": "One paragraph written once by a language model, or null.",
+  "status": "ready",
+  "repo": "acme/widgets",
+  "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+  "overview": "Widgets is a small Python library for building configurable dashboard widgets. Its main areas are the rendering code in src/widgets and the plugin loader.",
   "overviewModel": "gemini-3.8-flash",
   "riskyFiles": [
-    { "path": "src/a.py", "riskScore": 81.2, "riskLevel": "high", "reliable": true, "reasons": ["High churn: 466 commits"],
-      "topOwner": "Ran Benita", "ownership": [{ "author": "Ran Benita", "percent": 37.2 }], "coChanged": ["src/b.py"] }
+    { "file": "src/widgets/render.py", "riskScore": 81.2, "riskLevel": "high" },
+    { "file": "src/widgets/plugins.py", "riskScore": 63.5, "riskLevel": "medium" }
   ],
-  "whoToAsk": [ { "author": "Ran Benita", "files": ["src/a.py"] } ],
-  "guide": "# Onboarding guide for owner/repo\n\n## Overview\n...",
-  "note": "The overview is AI-generated ..."
+  "whoToAsk": [
+    { "author": "Priya Raman", "share": 62.0, "files": ["src/widgets/render.py"] },
+    { "author": "Tom Becker", "share": 48.5, "files": ["src/widgets/plugins.py"] }
+  ],
+  "resultStale": false,
+  "generatedAt": "2026-12-12T09:30:00Z"
 }
 ```
-- `guide` is Markdown text built from the fields above. The frontend renders headings, lists, bold and inline code.
-- Only `overview` is model-written, and it can be `null` (no key, or the call failed). `overview` comes from a README, so render it as text or Markdown, never as raw HTML. `riskyFiles` (top 10 by risk) and `whoToAsk` (at most 5 people, from the top owner of each risky file) are copied from the stored scoring result, so their numbers match the dashboard.
-- `commitSha` is the commit the risky files and owners were scored at. `resultStale` is `true` whenever it differs from `indexStatus.commitSha`, for example while a newer commit is still being indexed or after the older result was evicted. Show "this guide may be slightly out of date".
-- When `guide` is `null`, `overview` and `commitSha` are `null` too, `riskyFiles` and `whoToAsk` are `[]`, and `resultStale` is `false`.
-- A repo that was never analysed is `404` with `{ "code": "REPO_NOT_FOUND", "message": "..." }`; an invalid owner or repo is `400 BAD_PARAMETER`.
+
+`pending`:
+```json
+{
+  "status": "pending",
+  "repo": "acme/widgets",
+  "commitSha": null,
+  "overview": null,
+  "overviewModel": null,
+  "riskyFiles": [],
+  "whoToAsk": [],
+  "resultStale": false,
+  "generatedAt": "2026-12-12T09:30:00Z"
+}
+```
+
+`not_indexed` is the same body with `"status": "not_indexed"`.
+
+Errors (flat body `{ "code", "message" }`; `retryAfterSeconds` is only added for `RATE_LIMITED` and `LLM_UNAVAILABLE`):
+- `404 REPO_NOT_FOUND`: no analysis exists for the repo (no stored result and no index row). Example: `{ "code": "REPO_NOT_FOUND", "message": "No analysis was found for 'acme/widgets'. Analyse it first." }`
+- `400 BAD_PARAMETER`: invalid owner or repo name.
 
 ## Field rules
 - `riskScore`: integer 0-100, calculated by the backend.
