@@ -1,0 +1,16 @@
+# Build context is ./backend (docker-compose.prod.yml)
+target/
+.git
+.gitignore
+.env
+.env.*
+*.log
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.DS_Store
