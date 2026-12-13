@@ -1,39 +1,49 @@
-# RepoInsight: Frontend API Contract (proposed)
+# RepoInsight: Frontend API Contract (mirrors docs/api-contract.md)
 
-Status: DRAFT. Vasuki and Sangami, please comment on any field you want renamed.
-Base URL: http://localhost:8080 (to be confirmed)
+This file mirrors `docs/api-contract.md`, which is the source of truth. If the two differ, `docs/api-contract.md` wins; change it first, then update this copy.
+Base URL: http://localhost:8080 (local development)
 
 ## 1. Analyze a repository
 
-POST /api/analyze
-Request:
+Analysis is asynchronous: `POST /api/analyze` returns **202 Accepted** with a `jobId`, then the frontend polls `GET /api/analyze/{jobId}` until `status` is `done` or `failed`.
+
+`POST /api/analyze`, request:
 ```json
 { "repoUrl": "https://github.com/owner/repo" }
 ```
-Response 200:
+- `repoUrl` is required and must be a `https://github.com/{owner}/{repo}` URL. A trailing `.git` or `/` is allowed and whitespace is trimmed. Other fields are ignored.
+- A missing body or `repoUrl`, a URL that does not match, or malformed JSON: 400 `BAD_PARAMETER`.
+- The GitHub repository does not exist: 404 `REPO_NOT_FOUND` on the POST itself, no job is created (when no analysis of that repo is already running). Handle it there, not only as a failed job.
+- If the same repo is already being analysed, the existing `jobId` is returned (202).
+
+Response 202:
+```json
+{ "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
+```
+
+`GET /api/analyze/{jobId}`:
+```json
+{ "status": "queued" }
+{ "status": "running" }
+{ "status": "done", "result": { "repo": "owner/repo", "analyzedAt": "2026-10-19T10:00:00Z", "files": [ "..." ] } }
+{ "status": "failed", "error": { "code": "RATE_LIMITED", "message": "GitHub rate limit reached.", "retryAfterSeconds": 600 } }
+```
+`result` is only present when `status` is `done`; `error` only when it is `failed` (same flat shape as section "Errors" below). An unknown or expired `jobId` is 404 `JOB_NOT_FOUND`.
+
+Each entry of `result.files`:
 ```json
 {
-  "repo": "owner/repo",
-  "analyzedAt": "2026-10-19T10:00:00Z",
-  "files": [
-    {
-      "path": "src/auth/LoginService.java",
-      "riskScore": 82,
-      "riskLevel": "high",
-      "reasons": ["High churn: 45 commits in 90 days", "One author owns 85% of the file"],
-      "churnHistory": [
-        { "month": "2026-08", "commits": 15 },
-        { "month": "2026-09", "commits": 22 }
-      ],
-      "ownership": [
-        { "author": "alice", "percent": 85 },
-        { "author": "bob", "percent": 15 }
-      ],
-      "coChanged": ["src/auth/TokenUtil.java", "src/config/SecurityConfig.java"]
-    }
-  ]
+  "path": "src/auth/LoginService.java",
+  "riskScore": 82,
+  "riskLevel": "high",
+  "reasons": ["High churn: 45 commits in 90 days", "One author owns 85% of the file"],
+  "churnHistory": [ { "month": "2026-08", "commits": 15 }, { "month": "2026-09", "commits": 22 } ],
+  "ownership": [ { "author": "alice", "percent": 85 }, { "author": "bob", "percent": 15 } ],
+  "coChanged": ["src/auth/TokenUtil.java", "src/config/SecurityConfig.java"]
 }
 ```
+
+- Empty values: use `[]`, never `null`. A repo with no data returns empty arrays.
 
 ## 2. Onboarding guide
 
@@ -47,7 +57,7 @@ The index state is only in `indexStatus.state`:
 |---|---|---|
 | `ready` | the newest ready index run exists | full guide (`overview` may still be `null`, see below) |
 | `pending` | an index run is in progress | no guide: `guide`, `overview`, `commitSha` are `null`, lists are `[]`. Poll again in a few seconds |
-| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace |
+| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace (for example "No Python files or README were found to index." for a repo with neither) |
 | `not_indexed` | a scored result exists but there is no index row at all | `overview` is `null`; `riskyFiles` and `whoToAsk` come from the scored result; `guide` says the repo is not indexed yet |
 
 (`pending`, `ready` and `failed` are the only values the `repo_index_status` table allows; `not_indexed` is added by this endpoint.)
@@ -66,6 +76,8 @@ Fields (always all present):
 | `whoToAsk` | array | at most 5: `{ author, files[] }`; each risky file counts once, for its top owner (never "Others" or a bot) |
 | `guide` | string or null | the same content as Markdown, built from the fields above |
 | `note` | string | fixed disclaimer: the overview is AI-generated; scores and owners are computed from git history |
+
+Render `guide` with a Markdown renderer that does not allow raw HTML.
 
 Only `overview` is model-written. Every number and name elsewhere is copied from the stored scoring result, so it matches the dashboard.
 
@@ -136,19 +148,29 @@ Errors (flat body `{ "code", "message" }`; `retryAfterSeconds` is only added for
 - Empty values: use `[]`, never `null`. A repo with no data returns 200 with empty arrays.
 
 ## Errors
-All errors use the standard HTTP status and this body:
+All errors use the standard HTTP status and one flat body (no `error` wrapper):
 ```json
 { "code": "RATE_LIMITED", "message": "GitHub rate limit reached.", "retryAfterSeconds": 900 }
 ```
+`retryAfterSeconds` is a number, only present for `RATE_LIMITED` and `LLM_UNAVAILABLE` when waiting can help; it is omitted otherwise, never `null`.
+
 | Situation | Status | code |
 |---|---|---|
-| Invalid URL | 400 | INVALID_REPO_URL |
-| Repo not found or private | 404 | REPO_NOT_FOUND |
-| GitHub rate limit | 429 | RATE_LIMITED |
+| Invalid URL, parameter or body (including a bad `repoUrl` on analyze) | 400 | BAD_PARAMETER |
+| Not signed in | 401 | UNAUTHORIZED |
+| Not an admin | 403 | FORBIDDEN |
+| Repo not analysed, or (on `POST /api/analyze`) the GitHub repo does not exist | 404 | REPO_NOT_FOUND |
+| Repo analysed but no ready chunk index (chat endpoint) | 404 | REPO_NOT_INDEXED |
+| Path not among scored files | 404 | FILE_NOT_FOUND |
+| Unknown or expired `jobId` | 404 | JOB_NOT_FOUND |
+| Repo over the size or commit limit | 413 | REPO_TOO_LARGE |
+| GitHub rate limit (`retryAfterSeconds` set) | 429 | RATE_LIMITED |
+| Language model could not answer: provider unreachable, timed out, error status 401/403/429/5xx, non-JSON body or empty answer (chat endpoint; `retryAfterSeconds` when the provider gave one) | 503 | LLM_UNAVAILABLE |
+| Analysis timed out (as a failed job's `error`) | 504 | ANALYSIS_TIMEOUT |
 | Other failure | 500 | INTERNAL_ERROR |
 
 ## Open questions
-1. Is analysis instant, or does it start a job that the frontend polls?
+1. (Settled: analysis starts a job that the frontend polls, see section 1.)
 2. Where should issues appear (per file or repo-wide)? Not in the frontend yet.
 3. Does Vasuki's API return Sangami's guide, or does the frontend call her service?
 4. Is pagination needed for large repos?

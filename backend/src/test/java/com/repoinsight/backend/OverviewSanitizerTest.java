@@ -81,4 +81,46 @@ class OverviewSanitizerTest {
         assertEquals(null, OverviewSanitizer.present("no end"));
         assertEquals(null, OverviewSanitizer.present(null));
     }
+
+    @Test
+    void endAtSentenceIgnoresStopsAfterAbbreviations() {
+        String[] mids = {
+            "It supports many tools, e.g. pytest and unittest",
+            "It targets Python, i.e. version three",
+            "It finds tests, fixtures, etc. and runs them",
+            "It is faster vs. the old runner",
+            "It was written by Dr. Smith and friends",
+        };
+        for (String mid : mids) {
+            assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. " + mid, 2000), mid);
+            assertEquals("", OverviewSanitizer.endAtSentence(mid, 2000), mid);
+        }
+        // text that stops right after the abbreviation is still a fragment
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It supports tools, e.g.", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It was written by Dr.", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It is fast vs.", 2000));
+        assertEquals("Intro. It has fixtures, etc.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, etc.", 2000));
+        assertEquals("It has fixtures, etc.", OverviewSanitizer.endAtSentence("It has fixtures, etc.", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, etc. and more", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, e.g.", 2000)); // only etc. may end a text
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. Tools (e.g.", 2000));
+    }
+
+    @Test
+    void endAtSentenceIgnoresDotsInVersionsAndFileNames() {
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It needs v1.2.3 or newer", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It reads pytest.ini and tox.ini", 2000));
+        assertEquals("Intro. See pytest.", OverviewSanitizer.endAtSentence("Intro. See pytest.", 2000));
+        assertEquals("It needs v1.2.3.", OverviewSanitizer.endAtSentence("It needs v1.2.3.", 2000));
+        assertEquals("It reads pytest.ini.", OverviewSanitizer.endAtSentence("It reads pytest.ini. Then it", 2000));
+    }
+
+    @Test
+    void endAtSentenceStillEndsAtRealSentencesAroundAbbreviations() {
+        assertEquals("Tools, e.g. pytest, are used. Done.",
+                OverviewSanitizer.endAtSentence("Tools, e.g. pytest, are used. Done. And then e.g. more", 2000));
+        assertEquals("Use (e.g. pytest).", OverviewSanitizer.endAtSentence("Use (e.g. pytest).", 2000));
+        assertEquals("Aaa e.g. b.", OverviewSanitizer.endAtSentence("Aaa e.g. b. Ccc e.g. ddd", 2000));
+        assertEquals("Aaa. Bbb.", OverviewSanitizer.endAtSentence("Aaa. Bbb. Ccc. Ddd.", 10)); // cap kept
+    }
 }

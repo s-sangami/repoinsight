@@ -32,6 +32,7 @@ public class FixedWindowLimiter {
 
     /** Counts one call for the key, or throws {@link RequestRateLimitedException} when the window is full. */
     public void check(String key) {
+        if (perMinute <= 0) return;
         long now = clock.millis();
         if (windows.size() > SWEEP_ABOVE) {
             sweep(now);
