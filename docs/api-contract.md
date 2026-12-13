@@ -465,7 +465,7 @@ Cloning dominates the run time: about 2 minutes for Flask, Requests or Express, 
 { "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
 ```
 
-The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pallets/flask" }`) is still to be agreed.
+The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pallets/flask" }`) is still to be agreed. If the GitHub repository does not exist, the request fails immediately with 404 `REPO_NOT_FOUND` and no job is created; clients must handle this on the POST itself, not only as a failed job.
 
 `GET /api/analyze/{jobId}` returns the job state:
 
@@ -510,7 +510,7 @@ A failed job (4.1) carries the same object as its `error` field.
 | 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit`, path, or a `repoUrl` of `POST /api/analyze` that is not a valid GitHub repository URL |
 | 401 | `UNAUTHORIZED` | Not signed in |
 | 403 | `FORBIDDEN` | Not an admin |
-| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist |
+| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist (for `POST /api/analyze` this is returned immediately, without a job) |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
