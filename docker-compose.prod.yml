@@ -1,8 +1,8 @@
 services:
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     image: repoinsight-backend:latest
     container_name: repoinsight-backend
     ports:
@@ -20,6 +20,7 @@ services:
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET}
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       ANALYSIS_SCORER: java
+      ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "true"
       JAVA_OPTS: "-Xmx1536m"
     restart: unless-stopped
