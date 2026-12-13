@@ -89,6 +89,17 @@ public class ScoredResultService {
                 .map(this::toResult);
     }
 
+    /** The newest stored result of a commit under any config version (the onboarding guide reads this). */
+    public Optional<ScoredResult> findLatestForCommit(String repo, String sha) {
+        return repository.findFirstByRepoAndCommitShaOrderByScoredAtDescIdDesc(repoKey(repo), normalizeSha(sha))
+                .map(this::toResult);
+    }
+
+    /** The newest stored result of the repo, whatever its commit. */
+    public Optional<ScoredResult> findLatest(String repo) {
+        return repository.findFirstByRepoOrderByScoredAtDescIdDesc(repoKey(repo)).map(this::toResult);
+    }
+
     /**
      * Stores a result and, in the same transaction, deletes the repo's results beyond the newest
      * {@value #KEEP_PER_REPO}. Saving a key that is already stored changes nothing and returns the
