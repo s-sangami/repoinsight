@@ -465,7 +465,17 @@ Cloning dominates the run time: about 2 minutes for Flask, Requests or Express, 
 { "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
 ```
 
-The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pallets/flask" }`) is still to be agreed. If the GitHub repository does not exist, the request fails immediately with 404 `REPO_NOT_FOUND` and no job is created; clients must handle this on the POST itself, not only as a failed job.
+**Request body.** `POST /api/analyze` takes a JSON body with one field:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `repoUrl` | string | yes | `https://github.com/{owner}/{repo}`. Only `https://github.com/` URLs are accepted. A trailing `.git` or `/` is allowed and surrounding whitespace is trimmed. |
+
+```json
+{ "repoUrl": "https://github.com/pallets/flask" }
+```
+
+Other fields are ignored. A missing body, a missing or blank `repoUrl`, a URL that does not match, or malformed JSON returns 400 `BAD_PARAMETER`. If the GitHub repository does not exist, the request fails with 404 `REPO_NOT_FOUND` and no job is created, when no analysis of that repo is already running; clients must handle this on the POST itself, not only as a failed job. If an analysis of the same repo is already running, the existing `jobId` is returned (202) and GitHub is not called again.
 
 `GET /api/analyze/{jobId}` returns the job state:
 
@@ -510,12 +520,13 @@ A failed job (4.1) carries the same object as its `error` field.
 | 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit`, path, or a `repoUrl` of `POST /api/analyze` that is not a valid GitHub repository URL |
 | 401 | `UNAUTHORIZED` | Not signed in |
 | 403 | `FORBIDDEN` | Not an admin |
-| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist (for `POST /api/analyze` this is returned immediately, without a job) |
+| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist (for `POST /api/analyze` this is returned without creating a job, when no analysis of that repo is already running) |
+| 404 | `REPO_NOT_INDEXED` | The repo is analysed but has no ready chunk index yet (chunking or embedding has not run, or failed). Returned by the chat endpoint (`chat-api.md`) |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
 | 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
-| 503 | `LLM_UNAVAILABLE` | The language model could not answer (chat endpoint): provider unreachable, timed out or no key. `retryAfterSeconds` may be set. See `chat-api.md` |
+| 503 | `LLM_UNAVAILABLE` | The language model could not answer (chat endpoint): provider unreachable, timed out, returned an error status (401/403/429/5xx), a body that is not JSON, or an empty answer. `retryAfterSeconds` is set when the provider gave one. See `chat-api.md` section 5 |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 

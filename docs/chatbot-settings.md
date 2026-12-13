@@ -1,6 +1,6 @@
 # RepoInsight chatbot settings (proposed starting values)
 
-Status: DRAFT v0.1. These are proposed defaults for the RAG chatbot and the onboarding guide, not settings taken from existing code (no chatbot code was found in this repo). They are starting points to be tuned against the test set in Weeks 6-9.
+Status: DRAFT v0.1. These are proposed defaults for the RAG chatbot and the onboarding guide, not settings taken from existing code. They are starting points to be tuned against the test set in Weeks 6-9.
 
 Owner: Sangami (settings and evaluation). Vasuki ports them to LangChain4j + pgvector.
 
