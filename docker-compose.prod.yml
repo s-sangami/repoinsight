@@ -22,6 +22,7 @@ services:
       ANALYSIS_SCORER: java
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "true"
+      APP_SYNC_ENABLED: "false"
       JAVA_OPTS: "-Xmx1536m"
     restart: unless-stopped
     depends_on:

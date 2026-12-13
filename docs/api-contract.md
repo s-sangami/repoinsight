@@ -514,7 +514,7 @@ A failed job (4.1) carries the same object as its `error` field.
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
-| 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
+| 429 | `RATE_LIMITED` | Either the backend's calls to the GitHub API hit a rate limit, or the caller exceeded the per-IP request limit on `POST /api/analyze` (default 5 per minute, configurable via `analysis.requests-per-minute`) or on `POST /api/repos/{owner}/{repo}/chat` (default 10 per minute, configurable via `app.chat.requests-per-minute`). `retryAfterSeconds` says when to retry |
 | 503 | `LLM_UNAVAILABLE` | The language model could not answer (chat endpoint): provider unreachable, timed out or no key. `retryAfterSeconds` may be set. See `chat-api.md` |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
@@ -542,7 +542,15 @@ File splits are not captured by rename tracking. Example: `src/requests/models.p
 
 ---
 
-## 9. Operational notes
+## 9. Deployment flags
+
+| Property | Environment variable | Default | Effect when `false` |
+|---|---|---|---|
+| `app.sync.enabled` | `APP_SYNC_ENABLED` | `true` | `/issues`, `/issues/sync`, `/prs` and `/prs/sync` return 404 and make no GitHub calls. Set to `false` in production (`docker-compose.prod.yml`). |
+
+---
+
+## 10. Operational notes
 
 - **Jobs live in memory.** The backend keeps analysis jobs in memory, so a restart loses them. `GET /api/analyze/{jobId}` then returns `JOB_NOT_FOUND`, which is expected. The frontend should treat it as "start the analysis again" (call `POST /api/analyze` anew), not as a fatal error.
 - **Finished jobs expire.** A `done` or `failed` job is kept for about an hour, then removed; after that its `jobId` also returns `JOB_NOT_FOUND`. The frontend should keep the result it has fetched rather than polling an old `jobId`.
