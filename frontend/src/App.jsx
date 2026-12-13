@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import FileDetail from './pages/FileDetail'
 import Settings from './pages/Settings'
 import Installed from './pages/Installed'
+import Onboarding from './pages/Onboarding'
 
 function NotFound() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/" element={<InputPage />} />
 
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/onboarding" element={<Onboarding />} />
 
           <Route path="/file" element={<FileDetail />} />
 

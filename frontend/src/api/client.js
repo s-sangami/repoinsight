@@ -1,24 +1,33 @@
 
 import axios from 'axios'
-
+import { createMockOnboarding } from '../mock/onboarding'
 import { analysis } from '../mock/analysis'
+import { parseRepoId } from './repoId'
+
 import flaskSample from '../mock/flask_frontend.json'
 import requestsSample from '../mock/requests_frontend.json'
 import blackSample from '../mock/black_frontend.json'
 import expressSample from '../mock/express_frontend.json'
 
-export const API_BASE_URL = 'http://localhost:8080'
+// Backend configuration
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8083'
 
-const USE_MOCK = true // Keep true until backend is ready
+// Mock mode is enabled by default.
+// Set VITE_USE_MOCK=false to connect to the real backend.
+export const USE_MOCK =
+  import.meta.env.VITE_USE_MOCK !== 'false'
+
 const POLL_INTERVAL = 2000
 const MAX_POLLS = 120
 
 const SETTINGS_STORAGE_KEY = 'repoinsight_settings'
 
 // Shared Axios instance
+// GitHub session credentials are enabled only where required.
 const api = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
+  withCredentials: false,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -83,14 +92,41 @@ function storeSettings(repoId, settings) {
 
 // Convert API errors into readable errors
 function parseError(error) {
+  // Preserve cancellation errors
+  if (axios.isCancel(error)) {
+    return error
+  }
+
   const data = error.response?.data
+  const status = error.response?.status || null
+  const code = data?.code || 'UNKNOWN_ERROR'
 
-  const parsedError = new Error(
-    data?.message || error.message || 'Something went wrong.'
-  )
+  let message =
+    data?.message ||
+    error.message ||
+    'Something went wrong.'
 
-  parsedError.code = data?.code || 'UNKNOWN_ERROR'
-  parsedError.status = error.response?.status || null
+  if (status === 404 && code === 'REPO_NOT_FOUND') {
+    message =
+      data?.message ||
+      'Repository not found. Check the repository URL or analyse this repository first.'
+  }
+
+  if (status === 503 && code === 'LLM_UNAVAILABLE') {
+    message =
+      data?.message ||
+      'The AI service is currently unavailable. Please try again later.'
+  }
+
+  if (!error.response && error.code === 'ERR_NETWORK') {
+    message =
+      'Could not connect to the backend. Check whether the backend server is running.'
+  }
+
+  const parsedError = new Error(message)
+
+  parsedError.code = code
+  parsedError.status = status
   parsedError.retryAfter =
     error.response?.headers?.['retry-after'] || null
 
@@ -119,7 +155,10 @@ export async function getInstallations() {
   }
 
   try {
-    const response = await api.get('/api/installations')
+    const response = await api.get('/api/installations', {
+      withCredentials: true,
+    })
+
     return response.data
   } catch (error) {
     throw parseError(error)
@@ -155,7 +194,10 @@ export async function getRepoSettings(owner, repo) {
 
   try {
     const response = await api.get(
-      `/api/settings/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
+      `/api/settings/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+      {
+        withCredentials: true,
+      }
     )
 
     return response.data
@@ -188,6 +230,9 @@ export async function saveRepoSettings(owner, repo, settings) {
       {
         highThreshold: settings.highThreshold,
         mutedFiles: settings.mutedFiles,
+      },
+      {
+        withCredentials: true,
       }
     )
 
@@ -197,13 +242,29 @@ export async function saveRepoSettings(owner, repo, settings) {
   }
 }
 
-// Wait helper for analysis polling
+// Wait helper for polling
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+// Read existing fixture data for Settings.
+// Never launch a live analysis job from Settings.
+export async function getSettingsAnalysis(owner, repo) {
+  // Await an agreed read-only backend endpoint.
+  if (!USE_MOCK) return null
+
+  const identity = `${owner}/${repo}`.toLowerCase()
+
+  return (
+    Object.values(mockSamples).find(
+      (item) => item.repo.toLowerCase() === identity
+    ) || null
+  )
+}
+
 // Get repository analysis
 export async function getAnalysis(repoUrl) {
+  // Offline mock mode
   if (USE_MOCK) {
     await wait(700)
 
@@ -218,13 +279,17 @@ export async function getAnalysis(repoUrl) {
       .replace(/\/+$/, '')
       .replace(/\.git$/i, '')
 
-    const repoSlug = cleanUrl
-      ? cleanUrl.split('/').pop().toLowerCase()
+    const parsed = parseRepoId(cleanUrl)
+
+    const identity = parsed
+      ? `${parsed.owner}/${parsed.repo}`.toLowerCase()
       : ''
 
-    const sample = mockSamples[repoSlug]
+    const sample = Object.values(mockSamples).find(
+      (item) => item.repo.toLowerCase() === identity
+    )
 
-    if (repoSlug && !sample) {
+    if (cleanUrl && !sample) {
       throw new Error(
         'Mock mode supports Flask, Requests, Black, and Express. Try a supported GitHub repository.'
       )
@@ -242,13 +307,31 @@ export async function getAnalysis(repoUrl) {
     }
   }
 
-  // Start backend analysis
-  const startResponse = await api.post(
-    '/api/analyze',
-    { repoUrl }
-  )
+  // Live backend mode
+  let startResponse
 
-  const { jobId } = startResponse.data
+  // Start backend analysis.
+  // Handle immediate POST errors before accessing jobId.
+  try {
+    startResponse = await api.post(
+      '/api/analyze',
+      { repoUrl }
+    )
+  } catch (error) {
+    const parsedError = parseError(error)
+
+    if (
+      parsedError.status === 404 &&
+      parsedError.code === 'REPO_NOT_FOUND'
+    ) {
+      parsedError.message =
+        'Repository not found. Please check the GitHub repository URL.'
+    }
+
+    throw parsedError
+  }
+
+  const { jobId } = startResponse.data || {}
 
   if (!jobId) {
     throw new Error(
@@ -260,9 +343,15 @@ export async function getAnalysis(repoUrl) {
   for (let attempt = 0; attempt < MAX_POLLS; attempt++) {
     await wait(POLL_INTERVAL)
 
-    const response = await api.get(
-      `/api/analyze/${jobId}`
-    )
+    let response
+
+    try {
+      response = await api.get(
+        `/api/analyze/${encodeURIComponent(jobId)}`
+      )
+    } catch (error) {
+      throw parseError(error)
+    }
 
     const job = response.data
 
@@ -277,9 +366,16 @@ export async function getAnalysis(repoUrl) {
     }
 
     if (job.status === 'failed') {
-      throw new Error(
-        job.error?.message || 'Repository analysis failed.'
+      const error = new Error(
+        job.error?.message ||
+        (typeof job.error === 'string' ? job.error : null) ||
+        'Repository analysis failed.'
       )
+
+      error.code =
+        job.error?.code || 'ANALYSIS_FAILED'
+
+      throw error
     }
 
     if (!['queued', 'running'].includes(job.status)) {
@@ -292,4 +388,33 @@ export async function getAnalysis(repoUrl) {
   throw new Error(
     'Analysis is taking too long. Please try again later.'
   )
+}
+
+// Create mock onboarding response generator
+const mockOnboarding = createMockOnboarding(
+  Object.values(mockSamples)
+)
+
+// Get repository onboarding guide
+export async function getOnboarding(
+  owner,
+  repo,
+  { signal, attempt = 0 } = {}
+) {
+  if (USE_MOCK) {
+    await wait(300)
+
+    return mockOnboarding(owner, repo, attempt)
+  }
+
+  try {
+    const response = await api.get(
+      `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/onboarding`,
+      { signal }
+    )
+
+    return response.data
+  } catch (error) {
+    throw parseError(error)
+  }
 }

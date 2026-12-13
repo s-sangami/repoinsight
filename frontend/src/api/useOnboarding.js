@@ -1,0 +1,34 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { getOnboarding } from './client'
+import { parseRepoId } from './repoId'
+
+export default function useOnboarding() {
+  const [params] = useSearchParams()
+  let selected = params.get('repo')
+  try { selected ||= sessionStorage.getItem('repo') } catch { /* unavailable */ }
+  const parsed = parseRepoId(selected)
+  const repo = parsed ? `${parsed.owner}/${parsed.repo}` : null
+  const [revision, setRevision] = useState(0)
+  const [result, setResult] = useState(null)
+  useEffect(() => {
+    if (!repo) return
+    const controller = new AbortController()
+    let timer
+    const [owner, name] = repo.split('/')
+    async function load(attempt = 0) {
+      try {
+        const data = await getOnboarding(owner, name, {signal:controller.signal, attempt})
+        if (controller.signal.aborted) return
+        setResult({repo, revision, data, timedOut: data?.indexStatus?.state === 'pending' && attempt >= 59})
+        if (data?.indexStatus?.state === 'pending' && attempt < 59) timer = setTimeout(() => load(attempt + 1), 3000)
+      } catch (error) {
+        if (!controller.signal.aborted) setResult({repo, revision, error})
+      }
+    }
+    load()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [repo, revision])
+  const current = result?.repo === repo && result?.revision === revision ? result : null
+  return {repo, data:current?.data, error:current?.error, timedOut:current?.timedOut, loading:Boolean(repo && !current), reload:() => setRevision(v => v+1)}
+}

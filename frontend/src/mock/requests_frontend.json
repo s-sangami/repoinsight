@@ -1,5 +1,6 @@
 {
   "repo": "psf/requests",
+  "onboardingGuide": "# Welcome to psf/requests\n\n## Project Overview\npsf/requests is a Python HTTP library used to send HTTP requests.\n\n## Getting Started\n- Explore the source code under src/requests.\n- Check the tests directory to understand expected behaviour.\n- Review the project documentation before making changes.\n\n## Important Note\nThis is a sample onboarding guide. Verify all project details against the actual repository.",
   "analyzedAt": "2026-10-28T08:33:10Z",
   "summary": {
     "filesScored": 20,

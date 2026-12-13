@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   API_BASE_URL,
+  getSettingsAnalysis,
+  USE_MOCK,
   getRepoSettings,
   saveRepoSettings,
 } from '../api/client'
-import useAnalysis from '../api/useAnalysis'
 import Loader from '../components/Loader'
 import { GITHUB_APP_INSTALL_URL } from '../config'
 
@@ -19,7 +20,18 @@ export default function Settings() {
   const { owner, repo } = useParams()
   const repoId = `${owner}/${repo}`
 
-  const { data, loading: analysisLoading } = useAnalysis()
+  const [analysisResult, setAnalysisResult] = useState(null)
+  const data = analysisResult?.repoId === repoId ? analysisResult.data : null
+  const analysisLoading = analysisResult?.repoId !== repoId
+  useEffect(() => {
+    let active = true
+    getSettingsAnalysis(owner, repo).then(data => {
+      if (active) setAnalysisResult({ repoId, data })
+    }).catch(() => {
+      if (active) setAnalysisResult({ repoId, data: null })
+    })
+    return () => { active = false }
+  }, [owner, repo, repoId])
 
   const [highThreshold, setHighThreshold] = useState(65)
   const [mutedFiles, setMutedFiles] = useState([])
@@ -109,7 +121,13 @@ export default function Settings() {
   }
 
   const files = data?.files || []
-  const summary = data?.summary
+  const summary = data?.summary ?? (data && files.length ? {
+    filesScored: files.length,
+    high: files.filter(f => f.riskLevel === 'high').length,
+    medium: files.filter(f => f.riskLevel === 'medium').length,
+    low: files.filter(f => f.riskLevel === 'low').length,
+    averageRisk: files.reduce((sum, f) => sum + Number(f.riskScore || 0), 0) / files.length,
+  } : null)
 
   // Show loading screen
   if (loading) {
@@ -187,7 +205,7 @@ export default function Settings() {
 
         <Link
           to={`/dashboard?repo=${encodeURIComponent(
-            data?.repo || repoId
+            `https://github.com/${repoId}`
           )}`}
           className="link text-sm"
         >
@@ -202,6 +220,7 @@ export default function Settings() {
         </div>
       )}
 
+      {USE_MOCK && <p className="text-sm text-muted">Demo mode: settings are stored locally; risk overview shows fixture scores, not recalculated settings.</p>}
       {/* Risk overview */}
       <section className="card space-y-3 p-6">
         <h2 className="text-lg font-semibold">
@@ -241,13 +260,13 @@ export default function Settings() {
             <div>
               <p className="text-sm text-muted">Average Risk</p>
               <p className="text-2xl font-bold">
-                {summary.averageRisk ?? 0}
+                {Number(summary.averageRisk ?? 0).toFixed(1)}
               </p>
             </div>
           </div>
         ) : (
           <p className="text-sm text-muted">
-            Risk summary will be displayed when analysis summary data is available.
+            {analysisLoading ? 'Loading risk summary...' : 'No existing analysis summary available for this repository.'}
           </p>
         )}
       </section>
@@ -333,10 +352,16 @@ export default function Settings() {
           </div>
         ) : (
           <p className="text-sm text-muted">
-            No repository files available.
+            No analysed files available for this repository.
           </p>
         )}
 
+        {mutedFiles.filter(path => !files.some(file => file.path === path)).map(path => (
+          <label key={path} className="flex items-center gap-2 text-sm break-all">
+            <input type="checkbox" checked onChange={() => toggleMutedFile(path)} />
+            {path} (saved; not in current file list)
+          </label>
+        ))}
         <p className="text-sm text-muted">
           {mutedFiles.length} file(s) selected
         </p>

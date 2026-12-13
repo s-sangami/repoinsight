@@ -1,7 +1,10 @@
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SearchIcon, AlertIcon, UsersIcon, NetworkIcon } from '../components/ui/icons'
+
+import { GITHUB_APP_INSTALL_URL } from '../config'
+import { USE_MOCK } from '../api/client'
 
 const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/
 
@@ -82,6 +85,11 @@ export default function InputPage() {
           </button>
         </form>
 
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <a href={GITHUB_APP_INSTALL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Install RepoInsight</a>
+          <Link to="/installed" className="btn btn-outline">My Repositories</Link>
+        </div>
+        {USE_MOCK && <p className="mt-3 text-sm text-muted">Demo mode: try pallets/flask, psf/requests, psf/black or expressjs/express. Results are offline fixtures.</p>}
         {error && (
           <p className="mt-3 text-sm font-medium text-red-600" role="alert">
             {error}

@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import useAnalysis from '../api/useAnalysis'
+import { USE_MOCK } from '../api/client'
 import RiskDistribution from '../components/RiskDistribution'
 import FileTable from '../components/FileTable'
 import RiskBadge from '../components/RiskBadge'
@@ -125,6 +126,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {USE_MOCK && <p className="text-sm text-muted">Demo mode: offline fixture scores, not live repository analysis.</p>}
       {files.length < 10 && (
         <div
           role="status"

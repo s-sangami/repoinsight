@@ -5,8 +5,9 @@ import { LogoMark } from './ui/icons'
 const links = [
   { to: '/', label: 'Home', end: true },
   { to: '/dashboard', label: 'Dashboard' },
+  { to: '/onboarding', label: 'Onboarding' },
+  { to: '/installed', label: 'My Repositories' },
 ]
-
 const linkClass = ({ isActive }) =>
   `block rounded-lg px-3.5 py-2 text-sm font-medium transition ${
     isActive
