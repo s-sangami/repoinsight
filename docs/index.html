@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoInsight</title>
+<meta name="description" content="RepoInsight scores every file in a GitHub repository for risk from its git history, and reports on pull requests.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f4f6f8;
+    --text: #1b1f24;
+    --muted: #57606a;
+    --border: #d8dee4;
+    --accent: #0b5fff;
+    --accent-text: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116;
+      --surface: #171b22;
+      --text: #e6e9ed;
+      --muted: #9aa4af;
+      --border: #2b323b;
+      --accent: #5b9bff;
+      --accent-text: #0e1116;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 42rem; margin: 0 auto; padding: 0 16px 4rem; }
+  header { padding: 3rem 0 1.5rem; }
+  h1 { font-size: 2.2rem; margin: 0 0 .5rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.3rem; margin: 2.5rem 0 .75rem; }
+  p { margin: 0 0 1rem; }
+  .lead { font-size: 1.15rem; color: var(--muted); }
+  .btn {
+    display: inline-block;
+    padding: .75rem 1.5rem;
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn:hover, .btn:focus-visible { opacity: .88; }
+  a { color: var(--accent); }
+  code { background: var(--surface); padding: .1em .35em; border-radius: 4px; font-size: .92em; }
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .92rem;
+    white-space: nowrap;
+  }
+  .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin: 1rem 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+  .card .big { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+  .card .label { color: var(--muted); font-size: .92rem; }
+  ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+  li { margin-bottom: .4rem; }
+  .small { color: var(--muted); font-size: .92rem; }
+  footer { border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RepoInsight</h1>
+    <p class="lead">RepoInsight reads a GitHub repository's git history and gives every source file a 0–100 risk score. On pull requests, it posts a comment and a check run showing how risky the changed files are.</p>
+    <p><a class="btn" href="https://github.com/apps/repoinsight-tool/installations/new">Install</a></p>
+  </header>
+
+  <section>
+    <h2>How the risk score works</h2>
+    <p>Each file gets three signals from its history, and the score is a weighted sum of them:</p>
+    <div class="formula">risk = 100 × (0.4 churn + 0.3 ownership + 0.3 coupling)</div>
+    <ul>
+      <li><strong>Churn (40%)</strong>: how many commits touched the file.</li>
+      <li><strong>Ownership (30%)</strong>: how much of the file's history belongs to a single person.</li>
+      <li><strong>Coupling (30%)</strong>: how many other files it regularly changes together with.</li>
+    </ul>
+    <p class="small">Each signal is scaled to 0–1 by dividing by its 95th-percentile value, capped at 1, so one extreme file can't flatten the rest. Renames are followed, so a file's history survives a move.</p>
+  </section>
+
+  <section>
+    <h2>Does it work?</h2>
+    <p>We scored <code>pytest-dev/pytest</code> using only commits before 2024-01-01, then checked which files later had bug fixes. The weights were not tuned.</p>
+    <div class="cards">
+      <div class="card"><div class="big">ρ = 0.67</div><div class="label">Spearman correlation of risk with bug fixes (95% CI 0.51–0.79)</div></div>
+      <div class="card"><div class="big">9 of 10</div><div class="label">of the top-10 riskiest files had a bug fix (random: 4.4)</div></div>
+      <div class="card"><div class="big">53%</div><div class="label">of all bug fixes landed in those 10 files (random: 15%)</div></div>
+    </div>
+    <p class="small">Honest caveats: 68 scored files from one repository; only about 49% of bug issues could be linked to a merged fix, so the outcome is an undercount; and once file size is controlled for, ρ drops to 0.21. Full method and secondary analyses: <a href="https://github.com/s-sangami/repoinsight/blob/master/validation_pytest.md">validation_pytest.md</a>.</p>
+  </section>
+
+  <section>
+    <h2>The PR comment and check run</h2>
+    <p>For each pull request, the GitHub App posts two things.</p>
+    <p><strong>A comment</strong> with a table of the changed files that are scored (up to 20 rows), showing each file's score, risk level and top owner. Below the table it lists:</p>
+    <ul>
+      <li>missing co-change partners: files that usually change with these ones but aren't in the PR;</li>
+      <li>suggested reviewers: the top owners of the high-risk files.</li>
+    </ul>
+    <p><strong>A check run</strong> titled “RepoInsight risk check”. It is green unless a changed file is rated HIGH, in which case it is red. Files you mute in the repository settings are left out of both.</p>
+  </section>
+
+  <footer>
+    <p><a class="btn" href="https://github.com/apps/repoinsight-tool/installations/new">Install</a></p>
+    <p class="small"><a href="https://github.com/s-sangami/repoinsight">Source on GitHub</a> · <a href="https://github.com/s-sangami/repoinsight/blob/master/docs/scoring-method.md">Scoring method</a></p>
+  </footer>
+</main>
+</body>
+</html>

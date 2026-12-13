@@ -1,6 +1,6 @@
 # RepoInsight chatbot settings (proposed starting values)
 
-Status: DRAFT v0.1. These are proposed defaults for the RAG chatbot and the onboarding guide, not settings taken from existing code (no chatbot code was found in this repo). They are starting points to be tuned against the test set in Weeks 6-9.
+Status: DRAFT v0.1. These are proposed defaults for the RAG chatbot and the onboarding guide, not settings taken from existing code. They are starting points to be tuned against the test set in Weeks 6-9.
 
 Owner: Sangami (settings and evaluation). Vasuki ports them to LangChain4j + pgvector.
 
@@ -81,7 +81,7 @@ The share of answers that fail these checks is the hallucination measure for the
 
 For every answer, log: the retrieved chunks (path and lines), their similarity scores, the model name and version, and the result of each check above. The scores feed the Week 8 threshold tuning, and the rest feeds the evaluation.
 
-## 7. Onboarding guide (`/api/onboarding`)
+## 7. Onboarding guide (`GET /api/repos/{owner}/{repo}/onboarding`)
 
 Suggested structure for the generated Markdown:
 1. Overview: what the repo is and its main folders

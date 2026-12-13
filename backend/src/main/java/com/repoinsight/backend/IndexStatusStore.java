@@ -45,10 +45,15 @@ public class IndexStatusStore {
     }
 
     public void markReady(String repo, String sha, int files, int chunks) {
+        markReady(repo, sha, files, chunks, null, null);
+    }
+
+    /** Ready and the overview in one UPDATE, so a reader never sees ready without the overview that was generated. */
+    public void markReady(String repo, String sha, int files, int chunks, String overview, String overviewModel) {
         jdbc.update("""
                 UPDATE repo_index_status SET status = 'ready', file_count = ?, chunk_count = ?,
-                       error_message = NULL, updated_at = now()
-                 WHERE repo = ? AND commit_sha = ?""", files, chunks, repo, sha);
+                       error_message = NULL, overview = ?, overview_model = ?, updated_at = now()
+                 WHERE repo = ? AND commit_sha = ?""", files, chunks, overview, overviewModel, repo, sha);
     }
 
     /** {@code message} is shown to API callers, so it must not carry provider or path detail. */
@@ -66,6 +71,18 @@ public class IndexStatusStore {
 
     public Optional<IndexStatus> find(String repo, String sha) {
         return jdbc.query(SELECT + " WHERE repo = ? AND commit_sha = ?", this::map, repo, sha).stream().findFirst();
+    }
+
+    /** True when the repo has any index row, ready or not (it has been analysed and indexing was at least requested). */
+    public boolean hasAny(String repo) {
+        Boolean found = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM repo_index_status WHERE repo = ?)", Boolean.class, repo);
+        return Boolean.TRUE.equals(found);
+    }
+
+    /** The newest row of the repo in any state: what the onboarding endpoint reports as the index status. */
+    public Optional<IndexStatus> latest(String repo) {
+        return jdbc.query(SELECT + " WHERE repo = ? ORDER BY requested_at DESC, commit_sha LIMIT 1",
+                this::map, repo).stream().findFirst();
     }
 
     /** The newest commit of the repo whose index is ready: what retrieval reads. */

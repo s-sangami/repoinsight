@@ -2,6 +2,7 @@ package com.repoinsight.backend;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -106,10 +107,13 @@ public class RepoIndexer {
                 return;
             }
             chunks.replaceForCommit(key, sha, rows, embedAll(rows));
-            status.markReady(key, sha, chunked.fileCount(), rows.size());
+            // the overview is attempted first and stored together with ready; it can never fail the index
+            Optional<OverviewGenerator.Overview> ov = generateOverview(key, chunked.readme(), result);
+            status.markReady(key, sha, chunked.fileCount(), rows.size(),
+                    ov.map(OverviewGenerator.Overview::text).orElse(null),
+                    ov.map(OverviewGenerator.Overview::model).orElse(null));
             log.info("Indexed {} at {}: {} chunks from {} files", key, sha, rows.size(), chunked.fileCount());
             retire(key);
-            addOverview(key, sha, chunked.readme(), result);
         } catch (AnalysisException e) {
             log.warn("Indexing failed for {} at {}: {} - {}", key, sha, e.code(), e.getMessage());
             status.markFailed(key, sha, e.getMessage());
@@ -144,11 +148,13 @@ public class RepoIndexer {
         }
     }
 
-    private void addOverview(String key, String sha, String readme, JsonNode result) {
+    /** Empty if Gemini is not configured, failed or timed out; never throws. */
+    private Optional<OverviewGenerator.Overview> generateOverview(String key, String readme, JsonNode result) {
         try {
-            overview.generate(key, readme, result).ifPresent(o -> status.setOverview(key, sha, o.text(), o.model()));
+            return overview.generate(key, readme, result);
         } catch (RuntimeException e) {
-            log.warn("Overview for {} at {} was not stored", key, sha, e);
+            log.warn("Overview for {} was not generated; indexing continues without it", key, e);
+            return Optional.empty();
         }
     }
 }

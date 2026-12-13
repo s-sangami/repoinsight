@@ -22,6 +22,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -85,7 +86,7 @@ class RepoIndexerTest {
     }
 
     @Test
-    void indexesEmbedsInBatchesStoresMarksReadyThenAddsTheOverview() throws Exception {
+    void indexesEmbedsInBatchesStoresThenMarksReadyTogetherWithTheOverview() throws Exception {
         chunked(5);
         when(overview.generate(eq(KEY), eq("# readme"), any()))
                 .thenReturn(Optional.of(new OverviewGenerator.Overview("An overview.", "gemini-2.0-flash")));
@@ -95,9 +96,11 @@ class RepoIndexerTest {
 
         verify(embedder, org.mockito.Mockito.times(3)).embed(anyList()); // 5 chunks in batches of 2
         verify(chunks).replaceForCommit(eq(KEY), eq(SHA), anyList(), anyList());
-        verify(status).markReady(KEY, SHA, 1, 5);
+        InOrder order = org.mockito.Mockito.inOrder(overview, status);
+        order.verify(overview).generate(eq(KEY), eq("# readme"), any()); // attempted before ready ...
+        order.verify(status).markReady(KEY, SHA, 1, 5, "An overview.", "gemini-2.0-flash"); // ... stored with it
         verify(chunks).deleteCommits(KEY, List.of("old"));
-        verify(status).setOverview(KEY, SHA, "An overview.", "gemini-2.0-flash");
+        verify(status, never()).setOverview(anyString(), anyString(), anyString(), anyString());
         verify(status, never()).markFailed(anyString(), anyString(), anyString());
     }
 
@@ -108,9 +111,8 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markReady(KEY, SHA, 1, 1);
+        verify(status).markReady(KEY, SHA, 1, 1, null, null); // still ready, overview null
         verify(status, never()).markFailed(anyString(), anyString(), anyString());
-        verify(status, never()).setOverview(anyString(), anyString(), anyString(), anyString());
     }
 
     @Test
@@ -147,7 +149,7 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markReady(KEY, SHA, 1, 1);
+        verify(status).markReady(KEY, SHA, 1, 1, null, null);
         verify(status, never()).markFailed(anyString(), anyString(), anyString());
     }
 
@@ -159,8 +161,8 @@ class RepoIndexerTest {
         assertTrue(indexer.requestIndex(REPO, SHA, RESULT));
         assertFalse(indexer.requestIndex(REPO, SHA, RESULT)); // already pending or ready
 
-        verify(status, timeout(5000)).markReady(KEY, SHA, 1, 1);
-        verify(status, org.mockito.Mockito.times(1)).markReady(anyString(), anyString(), anyInt(), anyInt());
+        verify(status, timeout(5000)).markReady(KEY, SHA, 1, 1, null, null);
+        verify(status, org.mockito.Mockito.times(1)).markReady(anyString(), anyString(), anyInt(), anyInt(), any(), any());
     }
 
     @Test
@@ -181,5 +183,62 @@ class RepoIndexerTest {
         doThrow(new IllegalStateException("db down")).when(status).begin(anyString(), anyString(), anyString());
 
         assertFalse(indexer.requestIndex(REPO, SHA, RESULT));
+    }
+
+    @Test
+    void aGeminiTimeoutOrFailureStillMarksReadyWithANullOverview() throws Exception {
+        chunked(2);
+        GeminiClient gemini = mock(GeminiClient.class);
+        when(gemini.configured()).thenReturn(true);
+        when(gemini.generate(anyString(), anyString())).thenReturn(Optional.empty()); // what the client returns on timeout / HTTP error
+        RepoIndexer real = new RepoIndexer(props, schema, status, runner, chunker, embedder, chunks,
+                new OverviewGenerator(gemini));
+
+        real.index(REPO, KEY, SHA, RESULT);
+
+        verify(status).markReady(KEY, SHA, 1, 2, null, null);
+        verify(status, never()).markFailed(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void withoutAGeminiKeyTheIndexIsReadyWithNullOverviewAnInfoLineAndNoGeminiCall() throws Exception {
+        chunked(2);
+        GeminiClient gemini = mock(GeminiClient.class);
+        when(gemini.configured()).thenReturn(false);
+        RepoIndexer real = new RepoIndexer(props, schema, status, runner, chunker, embedder, chunks,
+                new OverviewGenerator(gemini));
+        ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(OverviewGenerator.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> logs =
+                new ch.qos.logback.core.read.ListAppender<>();
+        logs.start();
+        logger.addAppender(logs);
+        try {
+            real.index(REPO, KEY, SHA, RESULT);
+        } finally {
+            logger.detachAppender(logs);
+        }
+
+        verify(status).markReady(KEY, SHA, 1, 2, null, null);
+        verify(gemini, never()).generate(anyString(), anyString());
+        assertTrue(logs.list.stream().anyMatch(e -> e.getLevel() == ch.qos.logback.classic.Level.INFO
+                && e.getFormattedMessage().contains("GEMINI_API_KEY is not set")));
+        assertFalse(logs.list.stream().anyMatch(e -> e.getFormattedMessage().contains("sk-")));
+    }
+
+    @Test
+    void aTruncatedModelAnswerIsStoredEndingAtAFullSentence() throws Exception {
+        chunked(1);
+        GeminiClient gemini = mock(GeminiClient.class);
+        when(gemini.configured()).thenReturn(true);
+        when(gemini.model()).thenReturn("gemini-test");
+        when(gemini.generate(anyString(), anyString())).thenReturn(Optional.of(
+                "Pytest is a testing framework. It supports auto-discovery of test modules and functions"));
+        RepoIndexer real = new RepoIndexer(props, schema, status, runner, chunker, embedder, chunks,
+                new OverviewGenerator(gemini));
+
+        real.index(REPO, KEY, SHA, RESULT);
+
+        verify(status).markReady(KEY, SHA, 1, 1, "Pytest is a testing framework.", "gemini-test");
     }
 }

@@ -49,6 +49,19 @@ public class ApiExceptionHandler {
                 .body(response.getBody());
     }
 
+    /** The language model could not answer (docs/chat-api.md section 5). The message never carries provider text. */
+    @ExceptionHandler(LlmUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> llmUnavailable(LlmUnavailableException e) {
+        ResponseEntity<Map<String, Object>> response = error(ErrorCode.LLM_UNAVAILABLE, e.getMessage(),
+                e.retryAfterSeconds());
+        if (e.retryAfterSeconds() == null) {
+            return response;
+        }
+        return ResponseEntity.status(response.getStatusCode())
+                .header("Retry-After", String.valueOf(e.retryAfterSeconds()))
+                .body(response.getBody());
+    }
+
     static ResponseEntity<Map<String, Object>> error(ErrorCode code, String message, Long retryAfterSeconds) {
         return ResponseEntity.status(code.httpStatus()).body(body(code, message, retryAfterSeconds));
     }
@@ -58,7 +71,7 @@ public class ApiExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("code", code.name());
         body.put("message", message);
-        if (code == ErrorCode.RATE_LIMITED && retryAfterSeconds != null) {
+        if ((code == ErrorCode.RATE_LIMITED || code == ErrorCode.LLM_UNAVAILABLE) && retryAfterSeconds != null) {
             body.put("retryAfterSeconds", retryAfterSeconds);
         }
         return body;

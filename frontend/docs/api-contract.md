@@ -1,453 +1,177 @@
+# RepoInsight: Frontend API Contract (mirrors docs/api-contract.md)
 
-# RepoInsight - Frontend API Contract
+This file mirrors `docs/api-contract.md`, which is the source of truth. If the two differ, `docs/api-contract.md` wins; change it first, then update this copy.
+Base URL: http://localhost:8080 (local development)
 
-Status: Frontend integration handoff - Week 6
-Last updated: 13 December 2026
+## 1. Analyze a repository
 
-This document describes the frontend implementation,
-team-confirmed API requirements and pending integration work.
+Analysis is asynchronous: `POST /api/analyze` returns **202 Accepted** with a `jobId`, then the frontend polls `GET /api/analyze/{jobId}` until `status` is `done` or `failed`.
 
-## 1. Environment Configuration
+`POST /api/analyze`, request:
+```json
+{ "repoUrl": "https://github.com/owner/repo" }
+```
+- `repoUrl` is required and must be a `https://github.com/{owner}/{repo}` URL. A trailing `.git` or `/` is allowed and whitespace is trimmed. Other fields are ignored.
+- A missing body or `repoUrl`, a URL that does not match, or malformed JSON: 400 `BAD_PARAMETER`.
+- The GitHub repository does not exist: 404 `REPO_NOT_FOUND` on the POST itself, no job is created (when no analysis of that repo is already running). Handle it there, not only as a failed job.
+- If the same repo is already being analysed, the existing `jobId` is returned (202).
 
-Frontend URL: http://localhost:5173
-Backend URL: http://localhost:8083
-
-Mock mode is enabled by default.
-
-For live backend integration, create frontend/.env.local:
-
-```env
-VITE_API_BASE_URL=http://localhost:8083
-VITE_USE_MOCK=false
+Response 202:
+```json
+{ "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
 ```
 
-Restart Vite after changing environment variables.
+`GET /api/analyze/{jobId}`:
+```json
+{ "status": "queued" }
+{ "status": "running" }
+{ "status": "done", "result": { "repo": "owner/repo", "analyzedAt": "2026-10-19T10:00:00Z", "files": [ "..." ] } }
+{ "status": "failed", "error": { "code": "RATE_LIMITED", "message": "GitHub rate limit reached.", "retryAfterSeconds": 600 } }
+```
+`result` is only present when `status` is `done`; `error` only when it is `failed` (same flat shape as section "Errors" below). An unknown or expired `jobId` is 404 `JOB_NOT_FOUND`.
 
-## 2. API Endpoints
-
-| Method | Endpoint | Session credentials |
-|---|---|---|
-| POST | /api/analyze | No |
-| GET | /api/analyze/{jobId} | No |
-| GET | /api/repos/{owner}/{repo}/onboarding | No |
-| GET | /api/installations | Yes |
-| GET | /api/settings/{owner}/{repo} | Yes |
-| POST | /api/settings/{owner}/{repo} | Yes |
-| POST | /api/repos/{owner}/{repo}/chat | No |
-
-Chat endpoint is documented for integration planning.
-Chat frontend implementation is pending scope confirmation.
-
-## 3. Repository Analysis
-
-POST /api/analyze
-
-Request:
-
+Each entry of `result.files`:
 ```json
 {
-  "repoUrl": "https://github.com/pallets/click"
+  "path": "src/auth/LoginService.java",
+  "riskScore": 82,
+  "riskLevel": "high",
+  "reasons": ["High churn: 45 commits in 90 days", "One author owns 85% of the file"],
+  "churnHistory": [ { "month": "2026-08", "commits": 15 }, { "month": "2026-09", "commits": 22 } ],
+  "ownership": [ { "author": "alice", "percent": 85 }, { "author": "bob", "percent": 15 } ],
+  "coChanged": ["src/auth/TokenUtil.java", "src/config/SecurityConfig.java"]
 }
 ```
 
-The frontend expects a jobId in the successful response.
+- Empty values: use `[]`, never `null`. A repo with no data returns empty arrays.
 
-Poll:
-
-GET /api/analyze/{jobId}
-
-Frontend polling configuration:
-
-- Interval: 2 seconds
-- Maximum: 120 polling attempts
-- Completed jobs return the analysis result.
-- Failed jobs display the returned error.
-- Unexpected statuses and polling timeouts are handled.
-
-A nonexistent repository may return HTTP 404 immediately
-without creating a job.
-
-The frontend handles both initial request errors and
-errors returned during job polling.
-
-The exact live job response envelope must be verified
-during backend integration.
-
-## 4. Analysis Result Fields
-
-Expected frontend result structure:
-
-```json
-{
-  "repo": "owner/repo",
-  "analyzedAt": "2026-12-13T04:28:07Z",
-  "files": [
-    {
-      "path": "src/example.py",
-      "riskScore": 78.3,
-      "riskLevel": "high",
-      "reliable": true,
-      "reasons": [
-        "High churn: 451 commits"
-      ],
-      "churnHistory": [
-        {
-          "month": "2026-11",
-          "commits": 15
-        }
-      ],
-      "ownership": [
-        {
-          "author": "alice",
-          "percent": 70
-        },
-        {
-          "author": "bob",
-          "percent": 30
-        }
-      ],
-      "coChanged": [
-        "src/utils.py"
-      ]
-    }
-  ]
-}
-```
-
-This is an illustrative frontend-compatible response,
-not a verified live analysis response.
-
-## 5. Field Rules
-
-| Field | Expected format |
-|---|---|
-| repo | owner/repo |
-| analyzedAt | ISO 8601 timestamp |
-| path | Repository-relative file path |
-| riskScore | Number from 0 to 100, including decimals |
-| riskLevel | low, medium or high |
-| reliable | Boolean |
-| reasons | Array of strings |
-| churnHistory | Array of month and commits objects |
-| ownership | Array of author and percent objects |
-| coChanged | Array of repository-relative file paths |
-
-Use empty arrays for unavailable list data where possible.
-
-Default risk thresholds:
-
-- High: score >= 65
-- Medium: score >= 40 and below 65
-- Low: score below 40
-
-The high-risk threshold is configurable in Settings.
-The medium-risk threshold remains fixed at 40.
-
-The frontend displays a Limited history badge when
-reliable is false.
-
-## 6. Developer Onboarding
+## 2. Onboarding guide
 
 GET /api/repos/{owner}/{repo}/onboarding
 
-This endpoint is separate from repository analysis jobs.
+Replaces `GET /api/onboarding?repoUrl=...` (a placeholder mock). That route is **removed**, not deprecated: the frontend only reads `src/mock/analysis.js` and never called it. The repo must have been analysed (`POST /api/analyze`). `{owner}/{repo}` is matched case-insensitively. Responses are `Cache-Control: no-store`. The guide is built from what analysis and indexing stored, never generated per request, so it is safe to poll.
 
-### Expected Response Fields
+The index state is only in `indexStatus.state`:
 
-| Field | Type |
-|---|---|
-| repo | String |
-| commitSha | String or null |
-| resultStale | Boolean |
-| indexStatus | Object |
-| overview | String or null |
-| overviewModel | String or null |
-| riskyFiles | Array |
-| whoToAsk | Array |
-| guide | Markdown string or null |
-| note | String |
+| `indexStatus.state` | When | Content |
+|---|---|---|
+| `ready` | the newest ready index run exists | full guide (`overview` may still be `null`, see below) |
+| `pending` | an index run is in progress | no guide: `guide`, `overview`, `commitSha` are `null`, lists are `[]`. Poll again in a few seconds |
+| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace (for example "No Python files or README were found to index." for a repo with neither) |
+| `not_indexed` | a scored result exists but there is no index row at all | `overview` is `null`; `riskyFiles` and `whoToAsk` come from the scored result; `guide` says the repo is not indexed yet |
 
-indexStatus fields:
+(`pending`, `ready` and `failed` are the only values the `repo_index_status` table allows; `not_indexed` is added by this endpoint.)
 
-- state
-- commitSha
-- fileCount
-- chunkCount
-- error
-- updatedAt
+Fields (always all present):
 
-riskyFiles entries:
+| Field | Type | Notes |
+|---|---|---|
+| `repo` | string | `owner/repo` as in the request |
+| `commitSha` | string or null | commit the risky files and owners were scored at |
+| `resultStale` | boolean | `true` when `commitSha` differs from `indexStatus.commitSha` (a newer run is pending or failed, or the old result was evicted). Show "may be slightly out of date" |
+| `indexStatus` | object | `{ state, commitSha, fileCount, chunkCount, error, updatedAt }`; all but `state` can be `null` |
+| `overview` | string or null | one paragraph written once by a language model at index time, then sanitised (HTML, links, images and unlisted file names removed). `null` if no model key, the call failed, or not ready |
+| `overviewModel` | string or null | model that wrote `overview` |
+| `riskyFiles` | array | top 10 by risk: `{ path, riskScore, riskLevel, reliable, reasons[], topOwner, ownership[{author, percent}], coChanged[] }`. Test paths and the repo's muted files are left out |
+| `whoToAsk` | array | at most 5: `{ author, files[] }`; each risky file counts once, for its top owner (never "Others" or a bot) |
+| `guide` | string or null | the same content as Markdown, built from the fields above |
+| `note` | string | fixed disclaimer: the overview is AI-generated; scores and owners are computed from git history |
 
-- path
-- riskScore
-- riskLevel
-- reliable
-- reasons
-- topOwner
-- ownership
-- coChanged
+Render `guide` with a Markdown renderer that does not allow raw HTML.
 
-whoToAsk entries:
+Only `overview` is model-written. Every number and name elsewhere is copied from the stored scoring result, so it matches the dashboard.
 
-- author
-- files
+**`ready` can still have `overview: null`.** The overview is generated once, just before the index is marked ready, and is stored with it. If there is no model key, the model call failed or timed out, or the answer had no complete sentence, the index is still `ready` and `overview` and `overviewModel` are `null`. The guide then says no overview is available (it never prints "null"). The frontend must render the guide without an overview and may refresh once after it first sees `ready`, but must not wait for one: it will not appear later for the same commit. The overview always ends on a full sentence (at most 2000 characters); older stored text that was cut off mid-sentence is trimmed to its last full sentence when served.
 
-### Onboarding States
-
-| State | Frontend behaviour |
-|---|---|
-| ready | Display available guide and overview |
-| pending | Display loading status and poll |
-| failed | Display indexing error |
-| not_indexed | Display available scoring information |
-
-Additional conditions:
-
-- resultStale: display outdated analysis warning.
-- Missing overview: display available guide or scoring.
-- Missing guide: display structured risk and owner details.
-- HTTP 404: prompt the user to analyse the repository first.
-
-A ready response may contain a null overview.
-The frontend must not continue polling solely because
-the overview is missing.
-
-Pending status is polled every three seconds, up to
-60 requests.
-
-Retry fetches the current status and does not initiate
-reindexing.
-
-### Recorded Backend Response
-
-Fixture:
-
-src/mock/click-onboarding.json
-
-Repository: pallets/click
-
-Commit SHA:
-
-656c391b60c93f2cb052967f7e9c66a8d678900d
-
-Recorded response characteristics:
-
-- Index state: ready
-- Stale result: false
-- Indexed files: 31
-- Indexed chunks: 634
-- Overview: available
-- Risky files: 10
-- Contributors in whoToAsk: 2
-- Markdown guide: available
-- AI disclaimer: available
-
-The recorded response passed offline frontend rendering.
-
-The UI displays the complete guide without duplicating
-risk sections, contributor sections or the disclaimer.
-
-This fixture is not a live API test.
-
-## 7. GitHub App Integration
-
-GitHub App installation URL:
-
-https://github.com/apps/repoinsight-tool/installations/new
-
-Frontend configuration:
-
-src/config.js
-
-Supported frontend flows:
-
-- GitHub App installation navigation
-- Installed repository selection
-- Repository settings navigation
-- Checking access
-- Unauthorized access
-- Forbidden access
-
-GET /api/installations requires session credentials.
-
-Live authentication and installation discovery require
-GitHub App configuration on the backend.
-
-The backend is responsible for session management and
-server-side repository authorization.
-
-## 8. Repository Settings
-
-GET /api/settings/{owner}/{repo}
-
-POST /api/settings/{owner}/{repo}
-
-Both requests require session credentials.
-
-Frontend settings fields:
-
+`ready`:
 ```json
 {
-  "highThreshold": 65,
-  "mutedFiles": []
+  "repo": "acme/widgets",
+  "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+  "resultStale": false,
+  "indexStatus": { "state": "ready", "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+                   "fileCount": 48, "chunkCount": 612, "error": null, "updatedAt": "2026-12-12T09:30:00Z" },
+  "overview": "Widgets is a small Python library for building configurable dashboard widgets.",
+  "overviewModel": "gemini-3.8-flash",
+  "riskyFiles": [
+    { "path": "src/widgets/render.py", "riskScore": 81.2, "riskLevel": "high", "reliable": true,
+      "reasons": ["High churn: 120 commits"], "topOwner": "Priya Raman",
+      "ownership": [{ "author": "Priya Raman", "percent": 62.0 }, { "author": "Tom Becker", "percent": 38.0 }],
+      "coChanged": ["src/widgets/plugins.py"] }
+  ],
+  "whoToAsk": [ { "author": "Priya Raman", "files": ["src/widgets/render.py"] } ],
+  "guide": "# Onboarding guide for acme/widgets\n\n## Overview\n\nWidgets is a small Python library ...",
+  "note": "The overview is AI-generated and may be inaccurate. Risk scores, owners and file lists are computed from git history, not written by a model."
 }
 ```
 
-Rules:
-
-- Default highThreshold: 65
-- Allowed highThreshold: 41 to 100
-- Medium threshold: fixed at 40
-- mutedFiles: array of repository-relative file paths
-
-Expected access handling:
-
-- HTTP 401: prompt the user to sign in.
-- HTTP 403: display insufficient repository permissions.
-
-Mock settings are stored locally per repository.
-
-Mock settings do not recalculate fixture risk scores.
-
-Live settings summary and file selection require an
-agreed read-only backend endpoint.
-
-Until that endpoint is integrated, these sections may
-display an empty state in live mode.
-
-The exact live settings and installation response
-structures require integration verification.
-
-## 9. CORS and Credentials
-
-Backend configuration confirmed by the backend teammate:
-
-- Allowed frontend origin: http://localhost:5173
-- Allowed methods: GET, POST and OPTIONS
-- Allowed custom request header: Content-Type
-- Credentials support: enabled
-
-Frontend Axios configuration:
-
-- Global withCredentials: false
-- Installation requests: withCredentials true
-- Settings GET and POST: withCredentials true
-
-Analysis, onboarding and chat requests do not require
-GitHub session cookies under the agreed configuration.
-
-Do not add unnecessary custom request headers.
-
-## 10. Error Handling
-
-The frontend supports API error messages and error codes.
-
-Illustrative error response:
-
+`pending` (`failed` is the same with `"state": "failed"` and a message in `error`, e.g. `"Indexing failed unexpectedly."`):
 ```json
 {
-  "code": "REPO_NOT_FOUND",
-  "message": "Repository not found."
+  "repo": "acme/widgets", "commitSha": null, "resultStale": false,
+  "indexStatus": { "state": "pending", "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+                   "fileCount": null, "chunkCount": null, "error": null, "updatedAt": "2026-12-12T09:30:00Z" },
+  "overview": null, "overviewModel": null, "riskyFiles": [], "whoToAsk": [], "guide": null,
+  "note": "The overview is AI-generated and may be inaccurate. ..."
 }
 ```
 
-| Status | Frontend handling |
-|---|---|
-| 400 | Display invalid request error |
-| 401 | Handle missing authentication |
-| 403 | Handle insufficient permissions |
-| 404 | Display repository not found or analyse-first message |
-| 429 | Handle rate-limit errors if returned |
-| 500 | Display server error |
-| 503 | Handle service or LLM unavailable errors if returned |
-
-Network failures, cancelled requests and polling timeouts
-are also handled by the frontend API logic.
-
-Exact backend error codes and response envelopes must
-be confirmed during live integration.
-
-## 11. Chat Integration
-
-POST /api/repos/{owner}/{repo}/chat
-
-Session credentials are not required according to the
-backend teammate.
-
-Frontend chat implementation and final request/response
-contract are pending scope confirmation.
-
-Refer to the shared repository's backend chat API
-documentation before implementing the chat interface.
-
-## 12. Frontend Verification
-
-Completed local checks:
-
-- Dashboard mock data rendering
-- File detail navigation
-- Risk distribution filtering
-- File sorting and pagination controls
-- Limited history badge
-- Mock repository settings
-- Recorded Click onboarding response
-- All nine onboarding browser scenarios
-- Backend URL configuration
-- Session credential configuration review
-
-Automated tests:
-
-```bash
-node --test tests/onboarding.test.mjs
+`not_indexed`:
+```json
+{
+  "repo": "acme/widgets",
+  "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+  "resultStale": false,
+  "indexStatus": { "state": "not_indexed", "commitSha": null, "fileCount": null, "chunkCount": null,
+                   "error": null, "updatedAt": null },
+  "overview": null, "overviewModel": null,
+  "riskyFiles": [ { "path": "src/widgets/render.py", "riskScore": 81.2, "riskLevel": "high", "reliable": true,
+                    "reasons": ["High churn: 120 commits"], "topOwner": "Priya Raman",
+                    "ownership": [{ "author": "Priya Raman", "percent": 62.0 }], "coChanged": [] } ],
+  "whoToAsk": [ { "author": "Priya Raman", "files": ["src/widgets/render.py"] } ],
+  "guide": "# Onboarding guide for acme/widgets\n\n## Overview\n\n_This repository is not indexed yet, so there is no overview. ..._",
+  "note": "The overview is AI-generated and may be inaccurate. ..."
+}
 ```
 
-Latest result: 3 passed, 0 failed.
+Errors (flat body `{ "code", "message" }`; `retryAfterSeconds` is only added for `RATE_LIMITED` and `LLM_UNAVAILABLE`):
+- `404 REPO_NOT_FOUND`: no stored result for the repo. `{ "code": "REPO_NOT_FOUND", "message": "No analysis was found for 'acme/widgets'. Analyse it first." }` (`REPO_NOT_INDEXED` belongs to the chat endpoint, not this one.)
+- `400 BAD_PARAMETER`: invalid owner or repo name.
 
-Production build:
+## Field rules
+- `riskScore`: integer 0-100, calculated by the backend.
+- `riskLevel`: exactly "low", "medium" or "high" (lowercase).
+- `reasons`: list of short human-readable strings explaining the score.
+- `churnHistory`: monthly commit totals per file (not raw commits), oldest first.
+- `ownership`: percent per author, 0-100, adding up to about 100.
+- `coChanged`: list of file paths that often change together with this file.
+- Empty values: use `[]`, never `null`. A repo with no data returns 200 with empty arrays.
 
-```bash
-npm run build
+## Errors
+All errors use the standard HTTP status and one flat body (no `error` wrapper):
+```json
+{ "code": "RATE_LIMITED", "message": "GitHub rate limit reached.", "retryAfterSeconds": 900 }
 ```
+`retryAfterSeconds` is a number, only present for `RATE_LIMITED` and `LLM_UNAVAILABLE` when waiting can help; it is omitted otherwise, never `null`.
 
-Latest result: successful.
+| Situation | Status | code |
+|---|---|---|
+| Invalid URL, parameter or body (including a bad `repoUrl` on analyze) | 400 | BAD_PARAMETER |
+| Not signed in | 401 | UNAUTHORIZED |
+| Not an admin | 403 | FORBIDDEN |
+| Repo not analysed, or (on `POST /api/analyze`) the GitHub repo does not exist | 404 | REPO_NOT_FOUND |
+| Repo analysed but no ready chunk index (chat endpoint) | 404 | REPO_NOT_INDEXED |
+| Path not among scored files | 404 | FILE_NOT_FOUND |
+| Unknown or expired `jobId` | 404 | JOB_NOT_FOUND |
+| Repo over the size or commit limit | 413 | REPO_TOO_LARGE |
+| GitHub rate limit (`retryAfterSeconds` set) | 429 | RATE_LIMITED |
+| Language model could not answer: provider unreachable, timed out, error status 401/403/429/5xx, non-JSON body or empty answer (chat endpoint; `retryAfterSeconds` when the provider gave one) | 503 | LLM_UNAVAILABLE |
+| Analysis timed out (as a failed job's `error`) | 504 | ANALYSIS_TIMEOUT |
+| Other failure | 500 | INTERNAL_ERROR |
 
-Build environment:
-
-- Node.js v24.22.0
-- Vite v8.3.4
-- 2668 modules transformed
-- Build duration: 3.42 seconds
-
-Large JavaScript chunk warnings remain a non-blocking
-performance optimization task.
-
-## 13. Pending Backend Integration
-
-- Verify live analysis job responses and polling.
-- Verify live dashboard and file detail response fields.
-- Verify live onboarding responses.
-- Configure GitHub App authentication.
-- Verify installation discovery.
-- Verify repository settings authorization and saving.
-- Agree on a read-only settings analysis endpoint.
-- Confirm chat frontend scope and response contract.
-- Confirm backend error response structures.
-
-Offline frontend testing does not require installing
-the backend, PostgreSQL, Docker or AI API credentials.
-
-Live end-to-end testing remains pending.
-
-## 14. Frontend Handoff
-
-Frontend branch: frontend-yuva-week6
-
-The frontend is prepared for backend integration,
-subject to the pending items listed above.
-
-The backend teammate can pull the frontend branch,
-install npm dependencies, configure the environment
-variables and test against the running backend.
-
-The shared backend API documentation remains the
-authoritative reference for final endpoint behaviour.
+## Open questions
+1. (Settled: analysis starts a job that the frontend polls, see section 1.)
+2. Where should issues appear (per file or repo-wide)? Not in the frontend yet.
+3. Does Vasuki's API return Sangami's guide, or does the frontend call her service?
+4. Is pagination needed for large repos?
+5. CORS: please allow http://localhost:5173.

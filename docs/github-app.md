@@ -226,6 +226,5 @@ The backend (Spring Boot, Java 21) and the PostgreSQL store are deployed on **AW
 
 - MEDIUM threshold adjustability (post-launch).
 - Glob pattern support for `mutedFiles` (post-launch).
-- ap-south-1 (Mumbai), Vasuki owns the account.
 - Whether the landing page is on GitHub Pages or a custom domain.
 - Confirmed: cache miss triggers re-score.

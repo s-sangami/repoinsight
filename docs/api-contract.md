@@ -256,6 +256,97 @@ Pairs are unordered; `a` is always the alphabetically smaller path, so each pair
 ### 3.6 `GET /api/config`
 Returns `config/weights.json` as-is, so the UI can show the formula and thresholds.
 
+### 3.7 `GET /api/repos/{owner}/{repo}/onboarding`
+
+Replaces `GET /api/onboarding?repoUrl=...` (a placeholder mock). That route is **removed**, not deprecated: the frontend only reads `src/mock/analysis.js` and never called it. The repo must have been analysed (`POST /api/analyze`). `{owner}/{repo}` is matched case-insensitively. Responses are `Cache-Control: no-store`. The guide is built from what analysis and indexing stored, never generated per request, so it is safe to poll.
+
+The index state is only in `indexStatus.state`:
+
+| `indexStatus.state` | When | Content |
+|---|---|---|
+| `ready` | the newest ready index run exists | full guide (`overview` may still be `null`, see below) |
+| `pending` | an index run is in progress | no guide: `guide`, `overview`, `commitSha` are `null`, lists are `[]`. Poll again in a few seconds |
+| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace (for example "No Python files or README were found to index." for a repo with neither) |
+| `not_indexed` | a scored result exists but there is no index row at all | `overview` is `null`; `riskyFiles` and `whoToAsk` come from the scored result; `guide` says the repo is not indexed yet |
+
+(`pending`, `ready` and `failed` are the only values the `repo_index_status` table allows; `not_indexed` is added by this endpoint.)
+
+Fields (always all present):
+
+| Field | Type | Notes |
+|---|---|---|
+| `repo` | string | `owner/repo` as in the request |
+| `commitSha` | string or null | commit the risky files and owners were scored at |
+| `resultStale` | boolean | `true` when `commitSha` differs from `indexStatus.commitSha` (a newer run is pending or failed, or the old result was evicted). Show "may be slightly out of date" |
+| `indexStatus` | object | `{ state, commitSha, fileCount, chunkCount, error, updatedAt }`; all but `state` can be `null` |
+| `overview` | string or null | one paragraph written once by a language model at index time, then sanitised (HTML, links, images and unlisted file names removed). `null` if no model key, the call failed, or not ready |
+| `overviewModel` | string or null | model that wrote `overview` |
+| `riskyFiles` | array | top 10 by risk: `{ path, riskScore, riskLevel, reliable, reasons[], topOwner, ownership[{author, percent}], coChanged[] }`. Test paths and the repo's muted files are left out |
+| `whoToAsk` | array | at most 5: `{ author, files[] }`; each risky file counts once, for its top owner (never "Others" or a bot) |
+| `guide` | string or null | the same content as Markdown, built from the fields above |
+| `note` | string | fixed disclaimer: the overview is AI-generated; scores and owners are computed from git history |
+
+Render `guide` with a Markdown renderer that does not allow raw HTML.
+
+Only `overview` is model-written. Every number and name elsewhere is copied from the stored scoring result, so it matches the dashboard.
+
+**`ready` can still have `overview: null`.** The overview is generated once, just before the index is marked ready, and is stored with it. If there is no model key, the model call failed or timed out, or the answer had no complete sentence, the index is still `ready` and `overview` and `overviewModel` are `null`. The guide then says no overview is available (it never prints "null"). The frontend must render the guide without an overview and may refresh once after it first sees `ready`, but must not wait for one: it will not appear later for the same commit. The overview always ends on a full sentence (at most 2000 characters); older stored text that was cut off mid-sentence is trimmed to its last full sentence when served.
+
+`ready`:
+```json
+{
+  "repo": "acme/widgets",
+  "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+  "resultStale": false,
+  "indexStatus": { "state": "ready", "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+                   "fileCount": 48, "chunkCount": 612, "error": null, "updatedAt": "2026-12-12T09:30:00Z" },
+  "overview": "Widgets is a small Python library for building configurable dashboard widgets.",
+  "overviewModel": "gemini-3.8-flash",
+  "riskyFiles": [
+    { "path": "src/widgets/render.py", "riskScore": 81.2, "riskLevel": "high", "reliable": true,
+      "reasons": ["High churn: 120 commits"], "topOwner": "Priya Raman",
+      "ownership": [{ "author": "Priya Raman", "percent": 62.0 }, { "author": "Tom Becker", "percent": 38.0 }],
+      "coChanged": ["src/widgets/plugins.py"] }
+  ],
+  "whoToAsk": [ { "author": "Priya Raman", "files": ["src/widgets/render.py"] } ],
+  "guide": "# Onboarding guide for acme/widgets\n\n## Overview\n\nWidgets is a small Python library ...",
+  "note": "The overview is AI-generated and may be inaccurate. Risk scores, owners and file lists are computed from git history, not written by a model."
+}
+```
+
+`pending` (`failed` is the same with `"state": "failed"` and a message in `error`, e.g. `"Indexing failed unexpectedly."`):
+```json
+{
+  "repo": "acme/widgets", "commitSha": null, "resultStale": false,
+  "indexStatus": { "state": "pending", "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+                   "fileCount": null, "chunkCount": null, "error": null, "updatedAt": "2026-12-12T09:30:00Z" },
+  "overview": null, "overviewModel": null, "riskyFiles": [], "whoToAsk": [], "guide": null,
+  "note": "The overview is AI-generated and may be inaccurate. ..."
+}
+```
+
+`not_indexed`:
+```json
+{
+  "repo": "acme/widgets",
+  "commitSha": "9f2c4a7e1b3d5f60718293a4b5c6d7e8f9a0b1c2",
+  "resultStale": false,
+  "indexStatus": { "state": "not_indexed", "commitSha": null, "fileCount": null, "chunkCount": null,
+                   "error": null, "updatedAt": null },
+  "overview": null, "overviewModel": null,
+  "riskyFiles": [ { "path": "src/widgets/render.py", "riskScore": 81.2, "riskLevel": "high", "reliable": true,
+                    "reasons": ["High churn: 120 commits"], "topOwner": "Priya Raman",
+                    "ownership": [{ "author": "Priya Raman", "percent": 62.0 }], "coChanged": [] } ],
+  "whoToAsk": [ { "author": "Priya Raman", "files": ["src/widgets/render.py"] } ],
+  "guide": "# Onboarding guide for acme/widgets\n\n## Overview\n\n_This repository is not indexed yet, so there is no overview. ..._",
+  "note": "The overview is AI-generated and may be inaccurate. ..."
+}
+```
+
+Errors (flat body `{ "code", "message" }`; `retryAfterSeconds` is only added for `RATE_LIMITED` and `LLM_UNAVAILABLE`):
+- `404 REPO_NOT_FOUND`: no stored result for the repo. `{ "code": "REPO_NOT_FOUND", "message": "No analysis was found for 'acme/widgets'. Analyse it first." }` (`REPO_NOT_INDEXED` belongs to the chat endpoint, not this one.)
+- `400 BAD_PARAMETER`: invalid owner or repo name.
+
 ---
 
 ## 4. Frontend response
@@ -374,7 +465,17 @@ Cloning dominates the run time: about 2 minutes for Flask, Requests or Express, 
 { "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
 ```
 
-The request body (the repo to analyze, e.g. `{ "repoUrl": "https://github.com/pallets/flask" }`) is still to be agreed.
+**Request body.** `POST /api/analyze` takes a JSON body with one field:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `repoUrl` | string | yes | `https://github.com/{owner}/{repo}`. Only `https://github.com/` URLs are accepted. A trailing `.git` or `/` is allowed and surrounding whitespace is trimmed. |
+
+```json
+{ "repoUrl": "https://github.com/pallets/flask" }
+```
+
+Other fields are ignored. A missing body, a missing or blank `repoUrl`, a URL that does not match, or malformed JSON returns 400 `BAD_PARAMETER`. If the GitHub repository does not exist, the request fails with 404 `REPO_NOT_FOUND` and no job is created, when no analysis of that repo is already running; clients must handle this on the POST itself, not only as a failed job. If an analysis of the same repo is already running, the existing `jobId` is returned (202) and GitHub is not called again.
 
 `GET /api/analyze/{jobId}` returns the job state:
 
@@ -410,7 +511,7 @@ Every error response has the same flat body. There is no `error` wrapper:
 |---|---|
 | `code` | One of the codes below |
 | `message` | Human-readable, safe to show |
-| `retryAfterSeconds` | A number, only when waiting and retrying can help (currently `RATE_LIMITED`). **Omitted** otherwise, never `null` (this is the one exception to "missing value is `null`") |
+| `retryAfterSeconds` | A number, only when waiting and retrying can help (currently `RATE_LIMITED` and `LLM_UNAVAILABLE`). **Omitted** otherwise, never `null` (this is the one exception to "missing value is `null`") |
 
 A failed job (4.1) carries the same object as its `error` field.
 
@@ -419,15 +520,17 @@ A failed job (4.1) carries the same object as its `error` field.
 | 400 | `BAD_PARAMETER` | Invalid `until`, `level`, `limit`, path, or a `repoUrl` of `POST /api/analyze` that is not a valid GitHub repository URL |
 | 401 | `UNAUTHORIZED` | Not signed in |
 | 403 | `FORBIDDEN` | Not an admin |
-| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist |
+| 404 | `REPO_NOT_FOUND` | Repo not analyzed, or the GitHub repo does not exist (for `POST /api/analyze` this is returned without creating a job, when no analysis of that repo is already running) |
+| 404 | `REPO_NOT_INDEXED` | The repo is analysed but has no ready chunk index yet (chunking or embedding has not run, or failed). Returned by the chat endpoint (`chat-api.md`) |
 | 404 | `FILE_NOT_FOUND` | Path not among scored files (may be excluded as test/doc/config) |
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
 | 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
+| 503 | `LLM_UNAVAILABLE` | The language model could not answer (chat endpoint): provider unreachable, timed out, returned an error status (401/403/429/5xx), a body that is not JSON, or an empty answer. `retryAfterSeconds` is set when the provider gave one. See `chat-api.md` section 5 |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
-413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`.
+413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`, except `LLM_UNAVAILABLE`.
 
 ---
 

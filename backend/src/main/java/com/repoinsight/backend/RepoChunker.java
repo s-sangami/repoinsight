@@ -47,15 +47,44 @@ public class RepoChunker {
     private static final Pattern CODING = Pattern.compile("^[ \\t\\f]*#.*?coding[:=][ \\t]*([-\\w.]+)");
 
     private final IndexingProperties props;
+    private final java.util.function.Supplier<TestPathRule> testRule;
 
-    public RepoChunker(IndexingProperties props) {
+    /** The test-path lists are read from analysis.weights-config on first use, so a bad file fails the index, not startup. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public RepoChunker(IndexingProperties props, AnalysisProperties analysis, tools.jackson.databind.json.JsonMapper json) {
         this.props = props;
+        this.testRule = new java.util.function.Supplier<>() {
+            private volatile TestPathRule rule;
+
+            @Override
+            public TestPathRule get() {
+                TestPathRule r = rule;
+                if (r == null) {
+                    synchronized (this) {
+                        if (rule == null) {
+                            try {
+                                rule = TestPathRule.load(
+                                        Path.of(analysis.weightsConfig()).toAbsolutePath().normalize(), json);
+                            } catch (IOException | RuntimeException e) {
+                                throw new IllegalStateException(
+                                        "Could not read the test-path lists from " + analysis.weightsConfig(), e);
+                            }
+                        }
+                        r = rule;
+                    }
+                }
+                return r;
+            }
+        };
     }
 
-    /** search.py is_test_path: under testing/ or tests/ at the repo root, or a file name containing test_. */
-    static boolean isTestPath(String path) {
-        return path.startsWith("testing/") || path.startsWith("tests/")
-                || path.substring(path.lastIndexOf('/') + 1).contains("test_");
+    RepoChunker(IndexingProperties props, TestPathRule rule) {
+        this.props = props;
+        this.testRule = () -> rule;
+    }
+
+    boolean isTestPath(String path) {
+        return testRule.get().isTest(path);
     }
 
     static boolean isReadme(String path) {

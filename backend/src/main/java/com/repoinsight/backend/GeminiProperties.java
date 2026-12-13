@@ -15,7 +15,7 @@ public record GeminiProperties(
         @DefaultValue("https://generativelanguage.googleapis.com") String baseUrl,
         @DefaultValue("gemini-3.8-flash") String model,
         @DefaultValue("45s") Duration timeout,
-        @DefaultValue("1024") int maxOutputTokens
+        @DefaultValue("4096") int maxOutputTokens
 ) {
     public boolean configured() {
         return apiKey != null && !apiKey.isBlank();
