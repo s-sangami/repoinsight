@@ -266,7 +266,7 @@ The index state is only in `indexStatus.state`:
 |---|---|---|
 | `ready` | the newest ready index run exists | full guide (`overview` may still be `null`, see below) |
 | `pending` | an index run is in progress | no guide: `guide`, `overview`, `commitSha` are `null`, lists are `[]`. Poll again in a few seconds |
-| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace |
+| `failed` | the index run failed | as `pending`; `indexStatus.error` is a short message, never a stack trace (for example "No Python files or README were found to index." for a repo with neither) |
 | `not_indexed` | a scored result exists but there is no index row at all | `overview` is `null`; `riskyFiles` and `whoToAsk` come from the scored result; `guide` says the repo is not indexed yet |
 
 (`pending`, `ready` and `failed` are the only values the `repo_index_status` table allows; `not_indexed` is added by this endpoint.)
@@ -285,6 +285,8 @@ Fields (always all present):
 | `whoToAsk` | array | at most 5: `{ author, files[] }`; each risky file counts once, for its top owner (never "Others" or a bot) |
 | `guide` | string or null | the same content as Markdown, built from the fields above |
 | `note` | string | fixed disclaimer: the overview is AI-generated; scores and owners are computed from git history |
+
+Render `guide` with a Markdown renderer that does not allow raw HTML.
 
 Only `overview` is model-written. Every number and name elsewhere is copied from the stored scoring result, so it matches the dashboard.
 
@@ -499,7 +501,7 @@ Every error response has the same flat body. There is no `error` wrapper:
 |---|---|
 | `code` | One of the codes below |
 | `message` | Human-readable, safe to show |
-| `retryAfterSeconds` | A number, only when waiting and retrying can help (currently `RATE_LIMITED`). **Omitted** otherwise, never `null` (this is the one exception to "missing value is `null`") |
+| `retryAfterSeconds` | A number, only when waiting and retrying can help (currently `RATE_LIMITED` and `LLM_UNAVAILABLE`). **Omitted** otherwise, never `null` (this is the one exception to "missing value is `null`") |
 
 A failed job (4.1) carries the same object as its `error` field.
 
@@ -513,10 +515,11 @@ A failed job (4.1) carries the same object as its `error` field.
 | 404 | `JOB_NOT_FOUND` | Unknown `jobId`. Also expected after a backend restart or once a finished job has expired (see 9) |
 | 413 | `REPO_TOO_LARGE` | The repo exceeds the size or commit limit for analysis. Returned by `POST /api/analyze` when known up front, otherwise as a failed job's `error` |
 | 429 | `RATE_LIMITED` | The backend's calls to the GitHub API hit a rate limit. It applies to those GitHub calls, **not** to scoring; `retryAfterSeconds` says when to retry. Returned by the endpoints that call GitHub, otherwise as a failed job's `error` |
+| 503 | `LLM_UNAVAILABLE` | The language model could not answer (chat endpoint): provider unreachable, timed out or no key. `retryAfterSeconds` may be set. See `chat-api.md` |
 | 504 | `ANALYSIS_TIMEOUT` | Clone or analysis did not finish in time. Reported as a failed job's `error` (the HTTP code applies only if a synchronous endpoint times out) |
 | 500 | `INTERNAL_ERROR` | Anything else |
 
-413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`.
+413 and 415 errors reuse `BAD_PARAMETER`; 503 reuses `INTERNAL_ERROR`, except `LLM_UNAVAILABLE`.
 
 ---
 
