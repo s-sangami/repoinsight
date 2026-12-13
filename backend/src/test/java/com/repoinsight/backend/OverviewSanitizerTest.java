@@ -99,7 +99,10 @@ class OverviewSanitizerTest {
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It supports tools, e.g.", 2000));
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It was written by Dr.", 2000));
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It is fast vs.", 2000));
-        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, etc.", 2000));
+        assertEquals("Intro. It has fixtures, etc.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, etc.", 2000));
+        assertEquals("It has fixtures, etc.", OverviewSanitizer.endAtSentence("It has fixtures, etc.", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, etc. and more", 2000));
+        assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It has fixtures, e.g.", 2000)); // only etc. may end a text
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. Tools (e.g.", 2000));
     }
 

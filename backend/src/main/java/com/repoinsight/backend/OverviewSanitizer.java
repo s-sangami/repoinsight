@@ -67,7 +67,7 @@ final class OverviewSanitizer {
         Matcher m = SENTENCE_END.matcher(s);
         int end = -1;
         while (m.find()) {
-            if (!isAbbreviation(s, m.start())) {
+            if (!isAbbreviation(s, m.start()) || (m.end() == s.length() && endsWithEtc(s, m.start()))) {
                 end = m.end();
             }
         }
@@ -75,6 +75,11 @@ final class OverviewSanitizer {
             return s;
         }
         return end < 0 ? "" : s.substring(0, end).strip();
+    }
+
+    /** "etc." as the very last thing in the text is taken as the end of the sentence. */
+    private static boolean endsWithEtc(String s, int dot) {
+        return s.substring(Math.max(0, dot - 4), dot).toLowerCase(java.util.Locale.ROOT).matches("(?:^|.*[^\\w.])etc");
     }
 
     /** True if the full stop at {@code dot} closes an abbreviation such as "e.g." or "Dr." rather than a sentence. */
