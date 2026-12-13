@@ -34,7 +34,9 @@ final class OverviewSanitizer {
             "(?<![\\w./-])(?:[\\w.-]+/)+[\\w.-]+|(?<![\\w./-])[\\w-]+\\.(?:py|java|md|json|ya?ml|toml|cfg|ini|sh|txt|rst)\\b");
     private static final Pattern README = Pattern.compile("(?i)readme(\\.\\w+)?");
 
-    private static final Pattern ENDS_A_SENTENCE = Pattern.compile("[.!?][\"')\\]*`]*$");
+    /** A word ending in a full stop that is an abbreviation, so the stop does not end a sentence. */
+    private static final Pattern ABBREVIATION = Pattern.compile(
+            "(?i)(?:^|[^\\w.])(?:e\\.g|i\\.e|etc|vs|cf|dr|mr|mrs|ms|prof|st|inc|ltd|approx)$");
     private static final Pattern SENTENCE_END = Pattern.compile("[.!?][\"')\\]*`]*(?=\\s|$)");
 
     private OverviewSanitizer() {}
@@ -62,15 +64,22 @@ final class OverviewSanitizer {
         if (s.length() > max) {
             s = s.substring(0, max);
         }
-        if (ENDS_A_SENTENCE.matcher(s).find()) {
-            return s;
-        }
         Matcher m = SENTENCE_END.matcher(s);
         int end = -1;
         while (m.find()) {
-            end = m.end();
+            if (!isAbbreviation(s, m.start())) {
+                end = m.end();
+            }
+        }
+        if (end == s.length()) {
+            return s;
         }
         return end < 0 ? "" : s.substring(0, end).strip();
+    }
+
+    /** True if the full stop at {@code dot} closes an abbreviation such as "e.g." or "Dr." rather than a sentence. */
+    private static boolean isAbbreviation(String s, int dot) {
+        return s.charAt(dot) == '.' && ABBREVIATION.matcher(s.substring(Math.max(0, dot - 8), dot)).find();
     }
 
     /**
