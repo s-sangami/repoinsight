@@ -9,21 +9,32 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 public class AnalyzeController {
 
     private final AnalysisJobService jobs;
     private final GithubRepoInfoClient githubInfo;
     private final AnalysisProperties props;
+    private final FixedWindowLimiter limiter;
 
     public AnalyzeController(AnalysisJobService jobs, GithubRepoInfoClient githubInfo, AnalysisProperties props) {
+        this(jobs, githubInfo, props, new FixedWindowLimiter(props.requestsPerMinute()));
+    }
+
+    AnalyzeController(AnalysisJobService jobs, GithubRepoInfoClient githubInfo, AnalysisProperties props,
+                      FixedWindowLimiter limiter) {
         this.jobs = jobs;
         this.githubInfo = githubInfo;
         this.props = props;
+        this.limiter = limiter;
     }
 
     @PostMapping("/api/analyze")
-    public ResponseEntity<Map<String, Object>> analyze(@RequestBody(required = false) AnalyzeRequest request) {
+    public ResponseEntity<Map<String, Object>> analyze(@RequestBody(required = false) AnalyzeRequest request,
+                                                       HttpServletRequest httpRequest) {
+        limiter.check(httpRequest.getRemoteAddr());
         RepoUrl repo = RepoUrl.parse(request == null ? null : request.repoUrl());
 
         // A repo that is already being analyzed needs no new GitHub call

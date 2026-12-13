@@ -26,7 +26,8 @@ public record AnalysisProperties(
         @DefaultValue("52428800") long maxResultBytes,
         @DefaultValue("12") int months,
         @DefaultValue("python") Scorer scorer,
-        @DefaultValue("../config/weights.json") String weightsConfig
+        @DefaultValue("../config/weights.json") String weightsConfig,
+        @DefaultValue("5") int requestsPerMinute
 ) {
 
     /** Which implementation scores a repo: the risk.py job, or the Java port of it. */
