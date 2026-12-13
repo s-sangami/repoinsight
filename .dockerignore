@@ -1,0 +1,20 @@
+# Build context is the repo root (docker-compose.prod.yml); config/ and backend/ are needed
+backend/target/
+.git
+.gitignore
+.env
+.env.*
+*.log
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.DS_Store
+
+# Local data, not needed by the build
+repos/
+pytest/
