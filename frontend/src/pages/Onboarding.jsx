@@ -2,6 +2,7 @@
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 import useOnboarding from '../api/useOnboarding'
+import { hasPreviousReadyGuide } from '../api/indexStatus'
 import { USE_MOCK } from '../api/client'
 import Loader from '../components/Loader'
 import ErrorBox from '../components/ErrorBox'
@@ -19,6 +20,8 @@ const DEMOS = [
   ...[
     'pending',
     'failed',
+    'pending-older',
+    'failed-older',
     'stale',
     'notindexed',
     'nooverview',
@@ -38,6 +41,8 @@ export default function Onboarding() {
   } = useOnboarding()
 
   const state = data?.indexStatus?.state
+  const previousGuide = hasPreviousReadyGuide(data)
+  const showReadyGuide = state === 'ready' || previousGuide
 
   const guide =
     typeof data?.guide === 'string'
@@ -51,7 +56,7 @@ export default function Onboarding() {
 
   // Real backend guides already contain risk and owner sections.
   const hasCompleteGuide =
-    state === 'ready' &&
+    showReadyGuide &&
     Boolean(guide) &&
     (!USE_MOCK || isClickFixture)
 
@@ -165,9 +170,11 @@ export default function Onboarding() {
               className="card p-5"
               role="status"
             >
-              {timedOut
-                ? 'Guide is still preparing. Check again later.'
-                : 'Preparing the guide...'}
+              {previousGuide
+                ? 'Showing the previous index; a newer run is pending.' + (timedOut ? ' Check again later.' : '')
+                : timedOut
+                  ? 'Guide is still preparing. Check again later.'
+                  : 'Preparing the guide...'}
 
               {timedOut && (
                 <button
@@ -180,7 +187,15 @@ export default function Onboarding() {
             </section>
           )}
 
-          {state === 'failed' && (
+          {state === 'failed' && previousGuide && (
+            <section className="card p-5 text-amber-800" role="status">
+              <p>Showing the previous index; a newer run failed.</p>
+              {data.indexStatus.error && <p className="text-sm">{data.indexStatus.error}</p>}
+              <button className="btn btn-outline mt-2" onClick={reload}>Check again</button>
+            </section>
+          )}
+
+          {state === 'failed' && !previousGuide && (
             <ErrorBox
               message={
                 data.indexStatus.error ||
@@ -196,14 +211,14 @@ export default function Onboarding() {
             </p>
           )}
 
-          {state === 'ready' && !data.overview && (
+          {showReadyGuide && !data.overview && (
             <p className="card p-4">
               AI overview is unavailable.
               Available scoring information is shown below.
             </p>
           )}
 
-          {state === 'ready' &&
+          {showReadyGuide &&
             (guide || data.overview) && (
               <section className="card p-6 space-y-3 break-words [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline [&_pre]:overflow-auto">
 
@@ -228,7 +243,7 @@ export default function Onboarding() {
             )}
 
           {showStructuredDetails &&
-            state !== 'failed' &&
+            (state !== 'failed' || previousGuide) &&
             Array.isArray(data.riskyFiles) &&
             data.riskyFiles.length > 0 && (
               <section className="card p-5 space-y-3">
@@ -275,7 +290,7 @@ export default function Onboarding() {
             )}
 
           {showStructuredDetails &&
-            state !== 'failed' &&
+            (state !== 'failed' || previousGuide) &&
             Array.isArray(data.whoToAsk) &&
             data.whoToAsk.length > 0 && (
               <section className="card p-5 space-y-3">
@@ -297,7 +312,7 @@ export default function Onboarding() {
               </section>
             )}
 
-          {!(state === 'ready' &&
+          {!(showReadyGuide &&
             (guide || data.overview)) && (
             <p className="page-sub">{note}</p>
           )}

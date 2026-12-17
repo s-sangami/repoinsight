@@ -16,6 +16,9 @@ const DEMOS = [
   'demo-account/notindexed',
   'demo-account/pending',
   'demo-account/failed',
+  'demo-account/pending-older',
+  'demo-account/failed-older',
+  'demo-account/chatdisabled',
   'demo-account/stale',
   'demo-account/nooverview',
   'demo-account/toolarge',
@@ -291,7 +294,6 @@ function ChatPanel({ repo }) {
       if (!controller.signal.aborted) {
         if (['REPO_NOT_INDEXED', 'REPO_NOT_FOUND'].includes(err.code)) {
           setRejectedRevision(onboarding.revision)
-          onboarding.invalidateReady()
         }
         setError({
           message: chatErrorMessage(err),

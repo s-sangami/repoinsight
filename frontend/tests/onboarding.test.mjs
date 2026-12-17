@@ -119,7 +119,7 @@ test('simulated states', () => {
   )
 })
 
-// Test 4: Pending and failed response contract
+// Test 4: Pending and failed with no previous ready index
 test('pending and failed response contract', () => {
   for (const scenario of ['pending', 'failed']) {
     const data = get('demo-account', scenario)
@@ -151,4 +151,15 @@ test('not indexed preserves scoring details', () => {
 
   assert.ok(data.riskyFiles.length > 0)
   assert.ok(data.whoToAsk.length > 0)
+})
+
+test('newer pending/failed preserves previous guide, risks and owners', () => {
+  for (const state of ['pending','failed']) {
+    const data = get('demo-account',state+'-older')
+    assert.equal(data.indexStatus.state,state)
+    assert.ok(data.guide)
+    assert.ok(data.riskyFiles.length)
+    assert.ok(data.whoToAsk.length)
+  }
+  assert.equal(get('demo-account','failed-older').overview,null)
 })

@@ -5,7 +5,7 @@ import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { createServer } from 'vite'
 
-let vite, dom, ui, Chat
+let vite, dom, ui, Chat, Onboarding
 before(async () => {
   dom = new JSDOM('<!doctype html><html><body></body></html>', {url:'http://localhost:5173'})
   globalThis.window = dom.window
@@ -17,6 +17,7 @@ before(async () => {
   ui = await import('@testing-library/react')
   vite = await createServer({server:{middlewareMode:true,watch:null,ws:false},appType:'custom'})
   Chat = (await vite.ssrLoadModule('/src/pages/Chat.jsx')).default
+  Onboarding = (await vite.ssrLoadModule('/src/pages/Onboarding.jsx')).default
 })
 after(async () => { ui?.cleanup(); await vite?.close(); dom?.window.close() })
 function render(repo) {
@@ -66,5 +67,36 @@ test('real Chat UI: retryable error preserves question and shows retry interval'
   ui.fireEvent.change(input,{target:{value:'Architecture?'}})
   ui.fireEvent.click(view.getByRole('button',{name:'Send question'}))
   await view.findByText(/Too many requests. Try again after 30 seconds/)
+  assert.equal(input.value,'Architecture?')
+})
+
+test('real Chat UI: cold-load older ready pending and failed keep composer and show actual answer commit', async () => {
+  for (const [repo,pattern] of [['pending-older',/Updating index/],['failed-older',/latest indexing attempt failed/]]) {
+    const view = render('demo-account/'+repo)
+    await view.findByText(pattern)
+    const input = view.getByLabelText('Your question')
+    assert.equal(input.disabled,false)
+    ui.fireEvent.change(input,{target:{value:'Architecture?'}})
+    ui.fireEvent.click(view.getByRole('button',{name:'Send question'}))
+    await view.findByText('Answers reflect commit demo-older-commit.')
+  }
+})
+test('onboarding keeps previous guide and scoring visible on cold-load pending/failed', async () => {
+  for (const [repo,pattern] of [['pending-older',/Showing the previous index; a newer run is pending/],['failed-older',/Showing the previous index; a newer run failed/]]) {
+    ui.cleanup()
+    const view = ui.render(React.createElement(MemoryRouter,{initialEntries:['/onboarding?repo=demo-account%2F'+repo]},React.createElement(Onboarding)))
+    await view.findByText(pattern)
+    assert.ok(view.getByText('Sample guide'))
+    assert.ok(view.getByText('Risky files'))
+    assert.ok(view.getByText('Who to ask'))
+  }
+})
+test('real Chat UI: disabled backend endpoint shows a distinct 404 message', async () => {
+  const view = render('demo-account/chatdisabled')
+  await view.findByText('Repository index ready.')
+  const input = view.getByLabelText('Your question')
+  ui.fireEvent.change(input,{target:{value:'Architecture?'}})
+  ui.fireEvent.click(view.getByRole('button',{name:'Send question'}))
+  await view.findByText(/Chat is unavailable on this backend/)
   assert.equal(input.value,'Architecture?')
 })

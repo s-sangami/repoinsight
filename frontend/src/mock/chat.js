@@ -46,6 +46,10 @@ export function getMockChat(owner, repo, question) {
     )
   }
 
+  if (id === 'demo-account/chatdisabled') {
+    throw chatError('Not Found', 'UNKNOWN_ERROR', 404)
+  }
+
   if (id === 'demo-account/ratelimited') {
     throw chatError(
       'Too many requests.',
@@ -72,6 +76,8 @@ export function getMockChat(owner, repo, question) {
     'pallets/click',
     'psf/requests',
     'demo-account/pending',
+    'demo-account/pending-older',
+    'demo-account/failed-older',
     'demo-account/stale',
     'demo-account/nooverview',
     'demo-account/noguide',
@@ -138,7 +144,7 @@ export function getMockChat(owner, repo, question) {
     model: 'mock-demo',
     meta: {
       repo: id,
-      commitSha: id === 'pallets/click' ? '656c391b60c93f2cb052967f7e9c66a8d678900d' : id === 'demo-account/stale' ? 'demo-older-commit' : null,
+      commitSha: id === 'pallets/click' ? '656c391b60c93f2cb052967f7e9c66a8d678900d' : ['demo-account/stale', 'demo-account/pending-older', 'demo-account/failed-older'].includes(id) ? 'demo-older-commit' : null,
       indexedAt: null,
       chunksSearched: 3,
     },

@@ -23,6 +23,9 @@ export function createMockOnboarding(samples) {
     const scenarios = [
       'pending',
       'failed',
+      'pending-older',
+      'failed-older',
+      'chatdisabled',
       'stale',
       'notindexed',
       'nooverview',
@@ -74,9 +77,9 @@ export function createMockOnboarding(samples) {
 
     // Determine indexing state.
     const state =
-      scenario === 'failed'
+      ['failed', 'failed-older'].includes(scenario)
         ? 'failed'
-        : scenario === 'pending' && attempt < 3
+        : ['pending','pending-older'].includes(scenario) && attempt < 3
           ? 'pending'
           : scenario === 'notindexed' ||
               (!scenario && !sample.onboardingGuide)
@@ -85,12 +88,13 @@ export function createMockOnboarding(samples) {
 
     const ready = state === 'ready'
 
-    // Pending and failed responses must not expose scoring details.
-    const hasScoringDetails =
-      state === 'ready' || state === 'not_indexed'
+    // Older ready data is retained while the newest run is pending/failed.
+    const hasPrevious = ['pending-older', 'failed-older'].includes(scenario)
+    const hasReadyGuide = ready || hasPrevious
+    const hasScoringDetails = hasReadyGuide || state === 'not_indexed'
 
     const overview =
-      ready && !['nooverview', 'noguide'].includes(scenario)
+      hasReadyGuide && !['nooverview', 'noguide', 'failed-older'].includes(scenario)
         ? 'Handwritten demo overview; not a live AI result.'
         : null
 
@@ -129,7 +133,7 @@ export function createMockOnboarding(samples) {
         : [],
 
       guide:
-        ready && scenario !== 'noguide'
+        hasReadyGuide && scenario !== 'noguide'
           ? scenario
             ? '# Sample guide\n\nSimulated response for UI testing.'
             : sample.onboardingGuide

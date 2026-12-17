@@ -35,7 +35,9 @@ test('live-mode client contract against a local HTTP stub (not the real backend)
     response = {status:503,body:{code:'LLM_UNAVAILABLE',message:'Busy',retryAfterSeconds:12}}
     await assert.rejects(client.askRepoQuestion('pallets','click','Q'),{code:'LLM_UNAVAILABLE',status:503,retryAfterSeconds:12})
     await assert.rejects(client.askRepoQuestion('pallets','click','   '),{code:'BAD_PARAMETER',status:400})
-    assert.equal(requests.length,4)
+    response = {status:404,body:{timestamp:'2026-12-17',status:404,error:'Not Found',path:'/api/repos/pallets/click/chat'}}
+    await assert.rejects(client.askRepoQuestion('pallets','click','Q'),{code:'UNKNOWN_ERROR',status:404})
+    assert.equal(requests.length,5)
   } finally {
     delete process.env.VITE_USE_MOCK
     delete process.env.VITE_API_BASE_URL

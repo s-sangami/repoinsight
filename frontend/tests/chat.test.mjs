@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ReactMarkdown from 'react-markdown'
 import { splitSources, citationPlugin } from '../src/api/chatSources.js'
 import { chatAvailability, chatErrorMessage, validQuestion } from '../src/api/chatState.js'
+import { hasPreviousReadyGuide } from '../src/api/indexStatus.js'
 import { getMockChat } from '../src/mock/chat.js'
 
 const source = n => ({ n, file: 'src/file' + n + '.py', startLine: 1, endLine: 3, riskLevel: 'HIGH' })
@@ -40,20 +41,24 @@ test('ready, missing overview and stale scoring still allow questions', () => {
   assert.equal(availability('ready').enabled, true)
   assert.equal(chatAvailability({data:{indexStatus:{state:'ready'},overview:null,resultStale:true}}).enabled, true)
 })
-test('pending and failed without ready index disable; known older ready index allows', () => {
+test('cold-load pending/failed with previous guide allow chat; empty data does not', () => {
   for (const state of ['pending','failed']) {
     assert.equal(availability(state).enabled, false)
-    assert.equal(availability(state,{previouslyReady:true}).enabled,true)
-    assert.equal(availability(state,{previouslyReady:true,rejectedIndex:true}).enabled,false)
+    const data = {indexStatus:{state},guide:'Previous guide',overview:null,riskyFiles:[],whoToAsk:[]}
+    assert.equal(chatAvailability({data}).enabled,true)
+    assert.equal(chatAvailability({data,rejectedIndex:true}).enabled,false)
+    assert.equal(hasPreviousReadyGuide({...data,guide:null}),false)
+    assert.equal(hasPreviousReadyGuide({...data,guide:null,riskyFiles:[{path:'a.py'}]}),true)
+    assert.equal(hasPreviousReadyGuide({...data,indexStatus:{state:'not_indexed'}}),false)
   }
-  assert.match(availability('pending',{previouslyReady:true}).message,/Updating index/)
+  assert.match(chatAvailability({data:{indexStatus:{state:'pending'},guide:'Old'}}).message,/Updating index/)
   assert.match(availability('pending',{timedOut:true}).message,/stopped/)
 })
 test('scoring commit and stale flag alone are not evidence of an older ready index', () => {
   assert.equal(chatAvailability({data:{indexStatus:{state:'pending',commitSha:'new'},commitSha:'old',resultStale:true}}).enabled,false)
 })
 test('not indexed, loading, missing repository and unknown states disabled', () => {
-  assert.equal(availability('not_indexed',{previouslyReady:true}).enabled,false)
+  assert.equal(availability('not_indexed',{data:{indexStatus:{state:'not_indexed'},guide:'Scoring only'}}).enabled,false)
   assert.equal(availability('ready',{loading:true}).enabled,false)
   assert.equal(availability('unknown').enabled,false)
   assert.equal(chatAvailability({error:{code:'REPO_NOT_FOUND'}}).analyse,true)
@@ -84,4 +89,9 @@ test('Click mock supports cited, uncited and full refusal', () => {
   for(const [repo,code] of [['missing','REPO_NOT_FOUND'],['notindexed','REPO_NOT_INDEXED'],['toolarge','REPO_TOO_LARGE'],['ratelimited','RATE_LIMITED'],['unavailable','LLM_UNAVAILABLE']]) {
     assert.throws(()=>getMockChat('demo-account',repo,'A question'),{code})
   }
+})
+
+test('uncoded HTTP 404 is an unavailable Chat endpoint, not repository missing', () => {
+  assert.match(chatErrorMessage({status:404,code:'UNKNOWN_ERROR'}),/Chat is unavailable/)
+  assert.doesNotMatch(chatErrorMessage({status:404}),/Analyse this repository/)
 })

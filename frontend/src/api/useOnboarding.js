@@ -20,12 +20,10 @@ export default function useOnboarding() {
       try {
         const data = await getOnboarding(owner, name, {signal:controller.signal, attempt})
         if (controller.signal.aborted) return
-        setResult(previous => ({
+        setResult({
           repo, revision, data,
-          previouslyReady: data?.indexStatus?.state === 'ready' ||
-            (['pending', 'failed'].includes(data?.indexStatus?.state) && previous?.repo === repo && previous.previouslyReady === true),
           timedOut: data?.indexStatus?.state === 'pending' && attempt >= 59,
-        }))
+        })
         if (data?.indexStatus?.state === 'pending' && attempt < 59) timer = setTimeout(() => load(attempt + 1), 3000)
       } catch (error) {
         if (!controller.signal.aborted) setResult({repo, revision, error})
@@ -36,8 +34,7 @@ export default function useOnboarding() {
   }, [repo, revision])
   const current = result?.repo === repo && result?.revision === revision ? result : null
   return {repo, revision, data:current?.data, error:current?.error, timedOut:current?.timedOut,
-    previouslyReady: current?.previouslyReady === true, loading:Boolean(repo && !current),
+    loading:Boolean(repo && !current),
     reload:() => setRevision(v => v+1),
-    invalidateReady:() => setResult(previous => previous?.repo === repo ? {...previous, previouslyReady:false} : previous),
   }
 }
