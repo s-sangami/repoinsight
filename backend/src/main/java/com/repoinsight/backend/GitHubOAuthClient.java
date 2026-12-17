@@ -1,5 +1,7 @@
 package com.repoinsight.backend;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @Service
 public class GitHubOAuthClient {
 
+    private static final Logger log = LoggerFactory.getLogger(GitHubOAuthClient.class);
+
     /** {@code expiresInSeconds} is null when GitHub sent no expiry (non-expiring token). */
     public record UserToken(String value, Long expiresInSeconds) {
         @Override
@@ -30,7 +34,8 @@ public class GitHubOAuthClient {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record TokenResponse(@JsonProperty("access_token") String accessToken,
-                                 @JsonProperty("expires_in") Long expiresIn, String error) {
+                                 @JsonProperty("expires_in") Long expiresIn, String error,
+                                 @JsonProperty("error_description") String errorDescription) {
         @Override
         public String toString() {
             return "TokenResponse[redacted]";
@@ -76,6 +81,9 @@ public class GitHubOAuthClient {
         }
         // GitHub answers 200 with an "error" field for a bad, used or expired code
         if (body == null || body.error() != null || body.accessToken() == null || body.accessToken().isBlank()) {
+            log.warn("GitHub token exchange failed: error={} description={}",
+                    body == null ? "null_response" : body.error(),
+                    body == null ? null : GitHubAppAuth.sanitize(body.errorDescription()));
             throw new AnalysisException(ErrorCode.UNAUTHORIZED, "GitHub sign-in failed.");
         }
         if (body.expiresIn() != null && body.expiresIn() <= 0) {

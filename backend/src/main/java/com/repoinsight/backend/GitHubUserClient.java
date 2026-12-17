@@ -3,6 +3,8 @@ package com.repoinsight.backend;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /** Calls GitHub as the signed-in user, once, at the sign-in callback. The token is never logged or kept. */
 @Service
 public class GitHubUserClient {
+
+    private static final Logger log = LoggerFactory.getLogger(GitHubUserClient.class);
 
     static final int PAGE_SIZE = 100;
     static final int MAX_INSTALLATIONS = 20;
@@ -174,6 +178,7 @@ public class GitHubUserClient {
 
     private static RuntimeException mapFailure(RestClientResponseException e) {
         int status = e.getStatusCode().value();
+        log.warn("GitHub user API call failed: HTTP {}", status);
         HttpHeaders headers = e.getResponseHeaders();
         if (GitHubRateLimits.isRateLimited(status, headers)) {
             return new GitHubRateLimitException(GitHubRateLimits.retryAfterSeconds(headers));
@@ -189,6 +194,7 @@ public class GitHubUserClient {
     /** The installation list is not about one repo, so a 403 or 404 gets its own wording. */
     private static RuntimeException mapListFailure(RestClientResponseException e) {
         int status = e.getStatusCode().value();
+        log.warn("GitHub installations API call failed: HTTP {}", status);
         HttpHeaders headers = e.getResponseHeaders();
         if (GitHubRateLimits.isRateLimited(status, headers)) {
             return new GitHubRateLimitException(GitHubRateLimits.retryAfterSeconds(headers));
