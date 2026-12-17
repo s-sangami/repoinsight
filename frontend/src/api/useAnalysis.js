@@ -1,30 +1,83 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { getAnalysis } from './client'
+import { getAnalysis, invalidateAnalysis } from './client'
 
 export default function useAnalysis() {
   const [params] = useSearchParams()
   const fromUrl = params.get('repo')
+
   let repo = fromUrl
+
   try {
-    if (fromUrl) sessionStorage.setItem('repo', fromUrl)
-    else repo = sessionStorage.getItem('repo')
-  } catch { /* storage unavailable */ }
+    if (!fromUrl) {
+      repo = sessionStorage.getItem('repo')
+    }
+  } catch {
+    // Storage unavailable
+  }
+
   const [result, setResult] = useState(null)
-  const request = useRef(0)
-  const load = useCallback(() => {
-    const id = ++request.current
-    setResult({ repo, loading: true, data: null, error: '' })
-    getAnalysis(repo).then(data => {
-      if (request.current === id) setResult({ repo, data, loading: false, error: '' })
-    }).catch(e => {
-      if (request.current === id) setResult({ repo, data: null, loading: false, error: e.message || 'Could not load this repository.' })
-    })
-  }, [repo])
+  const [revision, setRevision] = useState(0)
+
   useEffect(() => {
-    load()
-    return () => { request.current++ }
-  }, [load])
-  const current = result?.repo === repo ? result : null
-  return { data: current?.data ?? null, loading: current?.loading ?? true, error: current?.error ?? '', reload: load, repo }
+    if (fromUrl) {
+      try {
+        sessionStorage.setItem('repo', fromUrl)
+      } catch {
+        // Storage unavailable
+      }
+    }
+  }, [fromUrl])
+
+  useEffect(() => {
+    let active = true
+
+    getAnalysis(repo)
+      .then((data) => {
+        if (active) {
+          setResult({
+            repo,
+            revision,
+            data,
+            error: '',
+          })
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setResult({
+            repo,
+            revision,
+            data: null,
+            error:
+              error.message ||
+              'Could not load this repository.',
+          })
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [repo, revision])
+
+  const reload = useCallback(() => {
+    invalidateAnalysis(repo)
+    setRevision((previous) => previous + 1)
+  }, [repo])
+
+  const current =
+    result?.repo === repo &&
+    result?.revision === revision
+      ? result
+      : null
+
+  return {
+    data: current?.data ?? null,
+    loading: !current,
+    error: current?.error ?? '',
+    reload,
+    repo,
+  }
 }

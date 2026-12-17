@@ -86,6 +86,9 @@ export default function FileTable({ files }) {
       <div className="space-y-3 md:hidden">
         <div className="flex gap-2">
           <select
+            id="file-sort"
+            name="fileSort"
+            aria-label="Sort files"
             value={sortKey}
             onChange={(event) => setSortKey(event.target.value)}
             className="input flex-1 !py-2"

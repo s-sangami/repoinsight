@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { SearchIcon, AlertIcon, UsersIcon, NetworkIcon } from '../components/ui/icons'
 
 import { GITHUB_APP_INSTALL_URL } from '../config'
-import { USE_MOCK } from '../api/client'
+import { USE_MOCK, invalidateAnalysis } from '../api/client'
 
 const GITHUB_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/
 
@@ -41,6 +41,7 @@ export default function InputPage() {
     }
 
     setError('')
+    invalidateAnalysis(trimmed)
     navigate(`/dashboard?repo=${encodeURIComponent(trimmed)}`)
   }
 
@@ -71,6 +72,8 @@ export default function InputPage() {
           <div className="relative flex-1">
             <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <input
+              id="repository-url"
+              name="repoUrl"
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}

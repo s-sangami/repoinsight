@@ -206,7 +206,10 @@ export default function Dashboard() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <select
-          value={level}
+         id="risk-level-filter"
+         name="riskLevel"
+         aria-label="Filter by risk level"
+         value={level}
           onChange={(event) => {
             setLevel(event.target.value)
             setVisibleCount(PAGE_SIZE)

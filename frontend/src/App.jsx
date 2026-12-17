@@ -1,5 +1,4 @@
-
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import InputPage from './pages/InputPage'
 import Dashboard from './pages/Dashboard'
@@ -7,6 +6,7 @@ import FileDetail from './pages/FileDetail'
 import Settings from './pages/Settings'
 import Installed from './pages/Installed'
 import Onboarding from './pages/Onboarding'
+import Chat from './pages/Chat'
 
 function NotFound() {
   return (
@@ -26,16 +26,39 @@ function NotFound() {
 }
 
 export default function App() {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
+  const location = useLocation()
 
-      <main className="flex-1">
+  const isChatPage = /^\/chat\/?$/i.test(
+    location.pathname
+  )
+
+  return (
+    <div
+      className={
+        isChatPage
+          ? 'flex h-dvh flex-col overflow-hidden'
+          : 'min-h-screen flex flex-col'
+      }
+    >
+      <div className={isChatPage ? 'shrink-0' : 'contents'}>
+        <Navbar />
+      </div>
+
+      <main
+        className={
+          isChatPage
+            ? 'min-h-0 flex-1 overflow-hidden'
+            : 'flex-1'
+        }
+      >
         <Routes>
           <Route path="/" element={<InputPage />} />
 
           <Route path="/dashboard" element={<Dashboard />} />
+
           <Route path="/onboarding" element={<Onboarding />} />
+
+          <Route path="/chat" element={<Chat />} />
 
           <Route path="/file" element={<FileDetail />} />
 
@@ -50,9 +73,11 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="py-6 text-center text-xs text-slate-400">
-        RepoInsight · Final year project
-      </footer>
+      {!isChatPage && (
+        <footer className="py-6 text-center text-xs text-slate-400">
+          RepoInsight · Final year project
+        </footer>
+      )}
     </div>
   )
 }

@@ -101,3 +101,8 @@ body {
     @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
   }
 }
+.chat-textarea:focus,
+.chat-textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

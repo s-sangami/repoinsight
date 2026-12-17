@@ -1,4 +1,4 @@
-
+import { getMockChat } from '../mock/chat'
 import axios from 'axios'
 import { createMockOnboarding } from '../mock/onboarding'
 import { analysis } from '../mock/analysis'
@@ -89,7 +89,17 @@ function storeSettings(repoId, settings) {
 
   return savedSettings
 }
+function addRetryMessage(message, code, seconds) {
+  if (
+    ['RATE_LIMITED', 'LLM_UNAVAILABLE'].includes(code) &&
+    Number.isFinite(seconds) &&
+    seconds > 0
+  ) {
+    return `${message} Please try again after ${Math.ceil(seconds)} seconds.`
+  }
 
+  return message
+}
 // Convert API errors into readable errors
 function parseError(error) {
   // Preserve cancellation errors
@@ -122,15 +132,26 @@ function parseError(error) {
     message =
       'Could not connect to the backend. Check whether the backend server is running.'
   }
+const retryAfter =
+  error.response?.headers?.['retry-after'] || null
 
-  const parsedError = new Error(message)
+const retryAfterSeconds =
+  typeof data?.retryAfterSeconds === 'number'
+    ? data.retryAfterSeconds
+    : retryAfter !== null && /^\d+$/.test(String(retryAfter))
+      ? Number(retryAfter)
+      : null
 
-  parsedError.code = code
-  parsedError.status = status
-  parsedError.retryAfter =
-    error.response?.headers?.['retry-after'] || null
+const parsedError = new Error(
+  addRetryMessage(message, code, retryAfterSeconds)
+)
 
-  return parsedError
+parsedError.code = code
+parsedError.status = status
+parsedError.retryAfter = retryAfter
+parsedError.retryAfterSeconds = retryAfterSeconds
+
+return parsedError
 }
 
 // Get installed GitHub repositories
@@ -263,7 +284,51 @@ export async function getSettingsAnalysis(owner, repo) {
 }
 
 // Get repository analysis
-export async function getAnalysis(repoUrl) {
+
+// Share ongoing requests and completed analysis results.
+const pendingAnalyses = new Map()
+const completedAnalyses = new Map()
+
+function getAnalysisKey(repoUrl) {
+  const parsed = parseRepoId(repoUrl)
+
+  return parsed
+    ? `${parsed.owner}/${parsed.repo}`.toLowerCase()
+    : (repoUrl || '').trim().toLowerCase()
+}
+
+// Clear a completed result when a fresh analysis is requested.
+export function invalidateAnalysis(repoUrl) {
+  completedAnalyses.delete(getAnalysisKey(repoUrl))
+}
+
+// Reuse analysis results and prevent duplicate requests.
+export function getAnalysis(repoUrl) {
+  const key = getAnalysisKey(repoUrl)
+
+  if (pendingAnalyses.has(key)) {
+    return pendingAnalyses.get(key)
+  }
+
+  if (completedAnalyses.has(key)) {
+    return Promise.resolve(completedAnalyses.get(key))
+  }
+
+  const promise = runAnalysis(repoUrl)
+    .then((data) => {
+      completedAnalyses.set(key, data)
+      return data
+    })
+    .finally(() => {
+      pendingAnalyses.delete(key)
+    })
+
+  pendingAnalyses.set(key, promise)
+
+  return promise
+}
+
+async function runAnalysis(repoUrl) {
   // Offline mock mode
   if (USE_MOCK) {
     await wait(700)
@@ -364,19 +429,29 @@ export async function getAnalysis(repoUrl) {
 
       return job.result
     }
+if (job.status === 'failed') {
+  const code =
+    job.error?.code || 'ANALYSIS_FAILED'
 
-    if (job.status === 'failed') {
-      const error = new Error(
-        job.error?.message ||
-        (typeof job.error === 'string' ? job.error : null) ||
-        'Repository analysis failed.'
-      )
+  const message =
+    job.error?.message ||
+    (typeof job.error === 'string' ? job.error : null) ||
+    'Repository analysis failed.'
 
-      error.code =
-        job.error?.code || 'ANALYSIS_FAILED'
+  const retryAfterSeconds =
+    typeof job.error?.retryAfterSeconds === 'number'
+      ? job.error.retryAfterSeconds
+      : null
 
-      throw error
-    }
+  const error = new Error(
+    addRetryMessage(message, code, retryAfterSeconds)
+  )
+
+  error.code = code
+  error.retryAfterSeconds = retryAfterSeconds
+
+  throw error
+}
 
     if (!['queued', 'running'].includes(job.status)) {
       throw new Error(
@@ -411,6 +486,75 @@ export async function getOnboarding(
     const response = await api.get(
       `/api/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/onboarding`,
       { signal }
+    )
+
+    return response.data
+  } catch (error) {
+    throw parseError(error)
+  }
+}
+// Ask a question about an indexed repository.
+export async function askRepoQuestion(
+  owner,
+  repo,
+  question,
+  { signal } = {}
+) {
+  const text =
+    typeof question === 'string'
+      ? question.trim()
+      : ''
+
+  if (!text || text.length > 2000) {
+    const error = new Error(
+      'Enter a question between 1 and 2000 characters.'
+    )
+
+    error.code = 'BAD_PARAMETER'
+    error.status = 400
+
+    throw error
+  }
+
+  // Offline mock mode
+  if (USE_MOCK) {
+    await wait(800)
+
+    if (signal?.aborted) {
+      throw new axios.CanceledError()
+    }
+
+    try {
+      return getMockChat(owner, repo, text)
+    } catch (error) {
+      error.message = addRetryMessage(
+        error.message,
+        error.code,
+        error.retryAfterSeconds
+      )
+
+      throw error
+    }
+  }
+
+  // Live backend mode
+  const endpoint =
+    '/api/repos/' +
+    encodeURIComponent(owner) +
+    '/' +
+    encodeURIComponent(repo) +
+    '/chat'
+
+  try {
+    const response = await api.post(
+      endpoint,
+      {
+        question: text,
+      },
+      {
+        signal,
+        withCredentials: false,
+      }
     )
 
     return response.data

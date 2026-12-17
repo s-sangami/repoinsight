@@ -294,6 +294,9 @@ export default function Settings() {
         </div>
 
         <input
+          id="high-risk-threshold"
+          name="highThreshold"
+          aria-label="High risk threshold"
           type="range"
           min="41"
           max="100"
@@ -338,6 +341,8 @@ export default function Settings() {
                 className="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 transition hover:border-brand-200 hover:bg-brand-50/50"
               >
                 <input
+                  name="mutedFiles"
+                  value={file.path}
                   type="checkbox"
                   checked={mutedFiles.includes(file.path)}
                   onChange={() => toggleMutedFile(file.path)}
@@ -358,7 +363,13 @@ export default function Settings() {
 
         {mutedFiles.filter(path => !files.some(file => file.path === path)).map(path => (
           <label key={path} className="flex items-center gap-2 text-sm break-all">
-            <input type="checkbox" checked onChange={() => toggleMutedFile(path)} />
+            <input
+              name="mutedFiles"
+              value={path}
+              type="checkbox"
+              checked
+              onChange={() => toggleMutedFile(path)}
+            />
             {path} (saved; not in current file list)
           </label>
         ))}
