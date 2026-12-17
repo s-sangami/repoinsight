@@ -512,6 +512,77 @@ class GitHubAppAuthTest {
     }
 
     @Test
+    void repoLookup401ThrowsSameAsTokenExchange401() {
+        server.expect(requestTo(INSTALLATION_URL))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED).contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"message\":\"Bad credentials\"}"));
+
+        AnalysisException e = assertThrows(AnalysisException.class, () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals(ErrorCode.INTERNAL_ERROR, e.code());
+        assertEquals("GitHub App authentication failed.", e.getMessage());
+        assertNoSecretsLeaked(e);
+    }
+
+    @Test
+    void repoLookup403ThrowsSameAsTokenExchange403() {
+        server.expect(requestTo(INSTALLATION_URL))
+                .andRespond(withStatus(HttpStatus.FORBIDDEN).contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"message\":\"Forbidden\"}"));
+
+        AnalysisException e = assertThrows(AnalysisException.class, () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals(ErrorCode.INTERNAL_ERROR, e.code());
+        assertEquals("GitHub App is not permitted to access this installation.", e.getMessage());
+        assertNoSecretsLeaked(e);
+    }
+
+    @Test
+    void repoLookup429IsARateLimit() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.add("Retry-After", "30");
+        server.expect(requestTo(INSTALLATION_URL))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).headers(headers));
+
+        GitHubRateLimitException e = assertThrows(GitHubRateLimitException.class,
+                () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals(30, e.getRetryAfterSeconds());
+        assertNoSecretsLeaked(e);
+    }
+
+    @Test
+    void repoLookup500IsAnInternalError() {
+        server.expect(requestTo(INSTALLATION_URL))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+
+        AnalysisException e = assertThrows(AnalysisException.class, () -> auth.installationIdForRepo("a", "b"));
+
+        assertEquals(ErrorCode.INTERNAL_ERROR, e.code());
+        assertEquals("GitHub API error: HTTP 500.", e.getMessage());
+        assertNoSecretsLeaked(e);
+    }
+
+    // ---- extractErrorMessage sanitization ----
+
+    @Test
+    void extractErrorMessageReplacesLineBreaksAndTruncates() {
+        String shortWithNewlines = "line1\nline2\r\nline3";
+        assertEquals("line1 line2 line3", GitHubAppAuth.sanitize(shortWithNewlines));
+
+        String longMessage = "x".repeat(250);
+        String truncated = GitHubAppAuth.sanitize(longMessage);
+        assertEquals(203, truncated.length());
+        assertTrue(truncated.endsWith("..."));
+        assertEquals("x".repeat(200) + "...", truncated);
+    }
+
+    @Test
+    void sanitizeHandlesNull() {
+        assertNull(GitHubAppAuth.sanitize(null));
+    }
+
+    @Test
     void theRepoLookupNeedsTheAppCredentials() {
         setUpWith(Map.of());
 

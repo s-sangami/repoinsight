@@ -20,6 +20,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Installation access tokens for the GitHub App. A token (valid for an hour) is cached per
@@ -120,7 +121,10 @@ public class GitHubAppAuth {
             if (e.getStatusCode().value() == 404) {
                 return OptionalLong.empty();
             }
-            throw mapFailure(0, e);
+            int status = e.getStatusCode().value();
+            log.warn("GitHub App installation lookup failed for {}/{}: status={} message={}",
+                    owner, name, status, extractErrorMessage(e));
+            throw statusToException(status, e);
         } catch (RestClientException e) {
             log.warn("Could not reach the GitHub API for a repo installation lookup");
             throw new AnalysisException(ErrorCode.INTERNAL_ERROR, "Could not reach the GitHub API.");
@@ -172,11 +176,43 @@ public class GitHubAppAuth {
         }
     }
 
-    /** Only the status is logged: neither the request headers nor GitHub's response body are. */
+    private static final ObjectMapper ERROR_MAPPER = new ObjectMapper();
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record GitHubError(String message) {}
+
+    static String extractErrorMessage(RestClientResponseException e) {
+        try {
+            GitHubError body = ERROR_MAPPER.readValue(e.getResponseBodyAsString(), GitHubError.class);
+            return body.message() != null ? sanitize(body.message()) : "(no message)";
+        } catch (Exception ignored) {
+            return "(unparseable)";
+        }
+    }
+
+    static String sanitize(String value) {
+        if (value == null) {
+            return null;
+        }
+        String flat = value.replaceAll("[\\r\\n]+", " ");
+        return flat.length() <= 200 ? flat : flat.substring(0, 200) + "...";
+    }
+
+    /**
+     * Only the HTTP status and GitHub's public "message" field are logged: never request headers,
+     * JWTs or tokens.
+     */
     private RuntimeException mapFailure(long installationId, RestClientResponseException e) {
         int status = e.getStatusCode().value();
-        HttpHeaders headers = e.getResponseHeaders();
         log.warn("GitHub App token exchange failed for installation {} (HTTP {})", installationId, status);
+        if (status == 404) {
+            return new InstallationNotFoundException(installationId);
+        }
+        return statusToException(status, e);
+    }
+
+    private static RuntimeException statusToException(int status, RestClientResponseException e) {
+        HttpHeaders headers = e.getResponseHeaders();
         if (GitHubRateLimits.isRateLimited(status, headers)) {
             return new GitHubRateLimitException(GitHubRateLimits.retryAfterSeconds(headers));
         }
@@ -184,7 +220,6 @@ public class GitHubAppAuth {
             case 401 -> new AnalysisException(ErrorCode.INTERNAL_ERROR, "GitHub App authentication failed.");
             case 403 -> new AnalysisException(ErrorCode.INTERNAL_ERROR,
                     "GitHub App is not permitted to access this installation.");
-            case 404 -> new InstallationNotFoundException(installationId);
             default -> new AnalysisException(ErrorCode.INTERNAL_ERROR, "GitHub API error: HTTP " + status + ".");
         };
     }
