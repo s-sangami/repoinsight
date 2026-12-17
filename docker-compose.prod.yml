@@ -23,6 +23,7 @@ services:
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "true"
       APP_SYNC_ENABLED: "false"
+      ANALYSIS_REQUESTS_PER_MINUTE: "${ANALYSIS_REQUESTS_PER_MINUTE:-5}"
       JAVA_OPTS: "-Xmx1536m"
     restart: unless-stopped
     depends_on:
