@@ -65,7 +65,7 @@ class PinnedCheckoutTest {
 
         AnalysisProperties props = new AnalysisProperties("python", "../risk.py", "../extract_commits.py", "git",
                 repos.toString(), work.toString(), 500, 15000, Duration.ofMinutes(2), 2, 20, Duration.ofHours(1),
-                52428800L, 12, AnalysisProperties.Scorer.PYTHON, "../config/weights.json");
+                52428800L, 12, AnalysisProperties.Scorer.PYTHON, "../config/weights.json", 5);
         runner = new AnalysisRunner(props, new ProcessRunner(), JSON, new JavaScorer(props, JSON));
     }
 

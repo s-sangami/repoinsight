@@ -2,12 +2,14 @@ package com.repoinsight.backend;
 
 import java.util.Map;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@ConditionalOnProperty(name = "app.sync.enabled", havingValue = "true", matchIfMissing = true)
 public class PrController {
 
     private final PrService prService;

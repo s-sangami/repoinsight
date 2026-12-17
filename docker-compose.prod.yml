@@ -6,7 +6,7 @@ services:
     image: repoinsight-backend:latest
     container_name: repoinsight-backend
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       SERVER_PORT: "8080"
       SPRING_DATASOURCE_URL: ${DB_URL}
@@ -22,6 +22,8 @@ services:
       ANALYSIS_SCORER: java
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "true"
+      APP_SYNC_ENABLED: "false"
+      ANALYSIS_REQUESTS_PER_MINUTE: "${ANALYSIS_REQUESTS_PER_MINUTE:-5}"
       JAVA_OPTS: "-Xmx1536m"
     restart: unless-stopped
     depends_on:

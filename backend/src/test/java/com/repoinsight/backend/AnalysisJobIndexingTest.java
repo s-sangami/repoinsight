@@ -36,7 +36,7 @@ class AnalysisJobIndexingTest {
     void setUp() throws Exception {
         AnalysisProperties props = new AnalysisProperties("python", "r", "e", "git", "repos", "repos/_work", 500,
                 15000, Duration.ofMinutes(1), 1, 5, Duration.ofHours(1), 1_000_000L, 12,
-                AnalysisProperties.Scorer.PYTHON, "w");
+                AnalysisProperties.Scorer.PYTHON, "w", 5);
         runner = mock(AnalysisRunner.class);
         scoredResults = mock(ScoredResultService.class);
         scorer = mock(JavaScorer.class);
