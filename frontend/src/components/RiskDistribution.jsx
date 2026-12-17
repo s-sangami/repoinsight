@@ -5,6 +5,7 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  CartesianGrid,
   ResponsiveContainer,
   Cell,
 } from 'recharts'
@@ -14,6 +15,9 @@ const colors = {
   medium: '#f59e0b',
   high: '#ef4444',
 }
+
+const capitalize = (value) =>
+  String(value).charAt(0).toUpperCase() + String(value).slice(1)
 
 export default function RiskDistribution({
   summary,
@@ -26,22 +30,45 @@ export default function RiskDistribution({
   }))
 
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm">
-      <h2 className="mb-4 text-xl font-semibold">
-        Risk Distribution
-      </h2>
+    <section className="card h-full p-5 md:p-6">
+      <h2 className="section-title">Risk distribution</h2>
+      <p className="page-sub mt-1">
+        Click a bar to filter the table. Click again to clear.
+      </p>
 
-      <div className="h-64 w-full">
+      <div className="mt-4 h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data}>
-            <XAxis dataKey="level" />
-            <YAxis allowDecimals={false} />
-            <Tooltip />
+          <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="4 4" />
+            <XAxis
+              dataKey="level"
+              tickFormatter={capitalize}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: '#64748b', fontSize: 13 }}
+            />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
+            <Tooltip
+              cursor={{ fill: 'rgba(99,102,241,0.06)' }}
+              labelFormatter={capitalize}
+              contentStyle={{
+                borderRadius: 12,
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 8px 24px -12px rgba(15,23,42,0.25)',
+              }}
+            />
 
             <Bar
               dataKey="count"
               name="Files"
               cursor="pointer"
+              radius={[10, 10, 0, 0]}
+              maxBarSize={72}
               onClick={(item) => {
                 const selectedLevel = item?.level
 
@@ -70,10 +97,6 @@ export default function RiskDistribution({
           </BarChart>
         </ResponsiveContainer>
       </div>
-
-      <p className="mt-2 text-sm text-gray-500">
-        Click a bar to filter the table. Click again to clear.
-      </p>
     </section>
   )
 }

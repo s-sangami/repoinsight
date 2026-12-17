@@ -3,11 +3,46 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import RiskBadge from './RiskBadge'
 
+const BAR = {
+  low: 'bg-green-500',
+  medium: 'bg-amber-500',
+  high: 'bg-red-500',
+}
+
 function LimitedHistoryBadge() {
   return (
-    <span className="inline-block text-xs text-gray-500 bg-gray-100 rounded px-2 py-1">
+    <span className="inline-block rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-500">
       Limited history
     </span>
+  )
+}
+
+function FilePath({ path }) {
+  const cut = path.lastIndexOf('/')
+  const dir = cut >= 0 ? path.slice(0, cut + 1) : ''
+  const name = cut >= 0 ? path.slice(cut + 1) : path
+
+  return (
+    <>
+      <span className="text-slate-400">{dir}</span>
+      <span className="font-semibold">{name}</span>
+    </>
+  )
+}
+
+function ScoreBar({ score, level }) {
+  const width = Math.min(100, Math.max(0, Number(score) || 0))
+
+  return (
+    <div className="flex items-center gap-3">
+      <span className="w-9 font-mono text-sm font-semibold">{score}</span>
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+        <div
+          className={`h-full rounded-full ${BAR[level] || 'bg-slate-400'}`}
+          style={{ width: `${width}%` }}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -39,7 +74,7 @@ export default function FileTable({ files }) {
 
   if (files.length === 0) {
     return (
-      <p className="bg-white rounded-lg shadow p-6 text-gray-500">
+      <p className="card p-8 text-center text-muted">
         No files match this filter.
       </p>
     )
@@ -48,12 +83,15 @@ export default function FileTable({ files }) {
   return (
     <>
       {/* Mobile: sort controls and cards */}
-      <div className="md:hidden space-y-3">
+      <div className="space-y-3 md:hidden">
         <div className="flex gap-2">
           <select
+            id="file-sort"
+            name="fileSort"
+            aria-label="Sort files"
             value={sortKey}
             onChange={(event) => setSortKey(event.target.value)}
-            className="border rounded px-2 py-1 text-sm bg-white flex-1"
+            className="input flex-1 !py-2"
           >
             <option value="riskScore">Sort by score</option>
             <option value="path">Sort by name</option>
@@ -61,7 +99,7 @@ export default function FileTable({ files }) {
 
           <button
             onClick={() => setAsc(!asc)}
-            className="border rounded px-3 py-1 text-sm bg-white"
+            className="btn btn-outline !py-2"
           >
             {asc ? 'Ascending ▲' : 'Descending ▼'}
           </button>
@@ -69,22 +107,16 @@ export default function FileTable({ files }) {
 
         <ul className="space-y-3">
           {sorted.map((file) => (
-            <li
-              key={file.path}
-              className="bg-white rounded-lg shadow p-3"
-            >
+            <li key={file.path} className="card p-4">
               <Link
                 to={detailLink(file.path)}
-                className="text-blue-600 break-all text-sm hover:underline"
+                className="link break-all text-sm"
               >
-                {file.path}
+                <FilePath path={file.path} />
               </Link>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
-                <span className="font-mono text-sm">
-                  Score: {file.riskScore}
-                </span>
-
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <ScoreBar score={file.riskScore} level={file.riskLevel} />
                 <RiskBadge level={file.riskLevel} />
               </div>
 
@@ -99,26 +131,26 @@ export default function FileTable({ files }) {
       </div>
 
       {/* Tablet and desktop: table */}
-      <div className="hidden md:block bg-white rounded-lg shadow overflow-x-auto">
+      <div className="card hidden overflow-x-auto md:block">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-100 text-left">
+          <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
             <tr>
               <th
-                className="p-3 cursor-pointer"
+                className="cursor-pointer p-4 hover:text-ink"
                 onClick={() => toggleSort('path')}
               >
                 File{arrow('path')}
               </th>
 
               <th
-                className="p-3 cursor-pointer whitespace-nowrap"
+                className="cursor-pointer whitespace-nowrap p-4 hover:text-ink"
                 onClick={() => toggleSort('riskScore')}
               >
                 Potential risk score{arrow('riskScore')}
               </th>
 
-              <th className="p-3">Level</th>
-              <th className="p-3">History</th>
+              <th className="p-4">Level</th>
+              <th className="p-4">History</th>
             </tr>
           </thead>
 
@@ -126,27 +158,27 @@ export default function FileTable({ files }) {
             {sorted.map((file) => (
               <tr
                 key={file.path}
-                className="border-t hover:bg-gray-50"
+                className="border-t border-line transition hover:bg-brand-50/40"
               >
-                <td className="p-3 max-w-lg">
+                <td className="max-w-lg p-4">
                   <Link
                     to={detailLink(file.path)}
-                    className="text-blue-600 hover:underline break-all"
+                    className="link break-all"
                     title={file.path}
                   >
-                    {file.path}
+                    <FilePath path={file.path} />
                   </Link>
                 </td>
 
-                <td className="p-3 font-mono">
-                  {file.riskScore}
+                <td className="p-4">
+                  <ScoreBar score={file.riskScore} level={file.riskLevel} />
                 </td>
 
-                <td className="p-3">
+                <td className="p-4">
                   <RiskBadge level={file.riskLevel} />
                 </td>
 
-                <td className="p-3">
+                <td className="p-4">
                   {file.reliable === false && (
                     <LimitedHistoryBadge />
                   )}

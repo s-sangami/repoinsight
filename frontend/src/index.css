@@ -1,10 +1,108 @@
 @import "tailwindcss";
 
+/* ---------- Design tokens (change the brand colour here) ---------- */
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 12px 32px -18px rgb(79 70 229 / 0.28);
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(60rem 28rem at 50% -12rem, rgb(99 102 241 / 0.16), transparent),
+    radial-gradient(36rem 22rem at 100% 0, rgb(139 92 246 / 0.10), transparent);
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Shared building blocks ---------- */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-card;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-6xl space-y-6 px-4 py-8 md:px-6 md:py-10;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-ink md:text-3xl;
+  }
+
+  .page-sub {
+    @apply text-sm text-muted;
+  }
+
+  .section-title {
+    @apply text-base font-semibold text-ink;
+  }
+
+  .link {
+    @apply font-medium text-brand-600 underline-offset-2 hover:text-brand-800 hover:underline;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    color: #fff;
+    background-image: linear-gradient(135deg, var(--color-brand-600), var(--color-violet-600));
+    box-shadow: 0 6px 16px -8px rgb(79 70 229 / 0.7);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .btn-outline {
+    @apply border border-brand-200 bg-white text-brand-700 hover:bg-brand-50;
+  }
+
+  .btn-dark {
+    @apply bg-ink text-white hover:bg-slate-800;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-sm shadow-sm outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+  }
+}
+.chat-textarea:focus,
+.chat-textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
 }

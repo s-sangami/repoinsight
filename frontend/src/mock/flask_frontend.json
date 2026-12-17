@@ -1,5 +1,6 @@
 {
   "repo": "pallets/flask",
+  "onboardingGuide": "# Welcome to pallets/flask\n\n## Project Overview\nFlask is a lightweight Python web framework used to build web applications.\n\n## Project Structure\n- src/flask: Main Flask source code.\n- tests: Test cases for checking application behaviour.\n- docs: Project documentation.\n\n## Getting Started\n- Explore the application and routing modules.\n- Review the tests to understand expected behaviour.\n- Read the documentation before making changes.\n\n## Important Note\nThis is a sample onboarding guide. Verify project details against the actual repository.",
   "analyzedAt": "2026-10-28T08:33:09Z",
   "summary": {
     "filesScored": 24,

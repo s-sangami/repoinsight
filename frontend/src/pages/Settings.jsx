@@ -1,9 +1,15 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getRepoSettings, saveRepoSettings } from '../api/client'
-import useAnalysis from '../api/useAnalysis'
+import {
+  API_BASE_URL,
+  getSettingsAnalysis,
+  USE_MOCK,
+  getRepoSettings,
+  saveRepoSettings,
+} from '../api/client'
 import Loader from '../components/Loader'
+import { GITHUB_APP_INSTALL_URL } from '../config'
 
 const DEFAULT_SETTINGS = {
   highThreshold: 65,
@@ -14,7 +20,18 @@ export default function Settings() {
   const { owner, repo } = useParams()
   const repoId = `${owner}/${repo}`
 
-  const { data, loading: analysisLoading } = useAnalysis()
+  const [analysisResult, setAnalysisResult] = useState(null)
+  const data = analysisResult?.repoId === repoId ? analysisResult.data : null
+  const analysisLoading = analysisResult?.repoId !== repoId
+  useEffect(() => {
+    let active = true
+    getSettingsAnalysis(owner, repo).then(data => {
+      if (active) setAnalysisResult({ repoId, data })
+    }).catch(() => {
+      if (active) setAnalysisResult({ repoId, data: null })
+    })
+    return () => { active = false }
+  }, [owner, repo, repoId])
 
   const [highThreshold, setHighThreshold] = useState(65)
   const [mutedFiles, setMutedFiles] = useState([])
@@ -22,6 +39,7 @@ export default function Settings() {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [accessError, setAccessError] = useState(null)
 
   // Load saved repository settings
   useEffect(() => {
@@ -31,6 +49,7 @@ export default function Settings() {
       try {
         setLoading(true)
         setError('')
+        setAccessError(null)
 
         const settings = await getRepoSettings(owner, repo)
 
@@ -40,9 +59,13 @@ export default function Settings() {
         }
       } catch (err) {
         if (active) {
-          setError(
-            err.message || 'Could not load repository settings.'
-          )
+          if (err.status === 401 || err.status === 403) {
+            setAccessError(err.status)
+          } else {
+            setError(
+              err.message || 'Could not load repository settings.'
+            )
+          }
         }
       } finally {
         if (active) {
@@ -98,32 +121,93 @@ export default function Settings() {
   }
 
   const files = data?.files || []
-  const summary = data?.summary
+  const summary = data?.summary ?? (data && files.length ? {
+    filesScored: files.length,
+    high: files.filter(f => f.riskLevel === 'high').length,
+    medium: files.filter(f => f.riskLevel === 'medium').length,
+    low: files.filter(f => f.riskLevel === 'low').length,
+    averageRisk: files.reduce((sum, f) => sum + Number(f.riskScore || 0), 0) / files.length,
+  } : null)
 
+  // Show loading screen
   if (loading) {
-    return <Loader />
+    return <Loader text="Checking access..." />
+  }
+
+  // 401 - Sign in required
+  if (accessError === 401) {
+    return (
+      <div className="card mx-auto mt-12 max-w-lg space-y-4 p-8 text-center">
+        <h1 className="text-xl font-bold">Sign in required</h1>
+
+        <p className="text-sm text-muted">
+          Sign in with GitHub to open the settings for{' '}
+          <span className="font-medium break-all">{repoId}</span>.
+        </p>
+
+        <a
+          href={`${API_BASE_URL}/auth/github/login?repo=${encodeURIComponent(repoId)}`}
+          className="btn btn-dark"
+        >
+          Sign in with GitHub
+        </a>
+      </div>
+    )
+  }
+
+  // 403 - Not a repository admin
+  if (accessError === 403) {
+    return (
+      <div className="card mx-auto mt-12 max-w-lg space-y-4 p-8 text-center">
+        <h1 className="text-xl font-bold">Not a repository admin</h1>
+
+        <p className="text-sm text-muted">
+          Only a repository admin who has installed the app can change
+          settings for{' '}
+          <span className="font-medium break-all">{repoId}</span>.
+        </p>
+
+        <div className="flex flex-wrap justify-center gap-3">
+          <a
+            href={GITHUB_APP_INSTALL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary"
+          >
+            Install RepoInsight
+          </a>
+
+          <Link
+            to="/"
+            className="btn btn-outline"
+          >
+            Back to home
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 md:px-6 md:py-10">
 
       {/* Page heading */}
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="page-title">
             Repository Settings
           </h1>
 
-          <p className="text-sm text-gray-500 mt-1 break-all">
+          <p className="text-sm text-muted mt-1 break-all">
             {repoId}
           </p>
         </div>
 
         <Link
           to={`/dashboard?repo=${encodeURIComponent(
-            data?.repo || repoId
+            `https://github.com/${repoId}`
           )}`}
-          className="text-blue-600 hover:underline text-sm font-medium"
+          className="link text-sm"
         >
           ← Back to Dashboard
         </Link>
@@ -131,13 +215,14 @@ export default function Settings() {
 
       {/* Error message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
+      {USE_MOCK && <p className="text-sm text-muted">Demo mode: settings are stored locally; risk overview shows fixture scores, not recalculated settings.</p>}
       {/* Risk overview */}
-      <section className="bg-white rounded-xl shadow p-5 space-y-3">
+      <section className="card space-y-3 p-6">
         <h2 className="text-lg font-semibold">
           Risk Overview
         </h2>
@@ -145,70 +230,73 @@ export default function Settings() {
         {summary ? (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p className="text-sm text-gray-500">Files Scored</p>
+              <p className="text-sm text-muted">Files Scored</p>
               <p className="text-2xl font-bold">
                 {summary.filesScored ?? 0}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">High Risk</p>
+              <p className="text-sm text-muted">High Risk</p>
               <p className="text-2xl font-bold text-red-600">
                 {summary.high ?? 0}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Medium Risk</p>
-              <p className="text-2xl font-bold text-yellow-600">
+              <p className="text-sm text-muted">Medium Risk</p>
+              <p className="text-2xl font-bold text-amber-600">
                 {summary.medium ?? 0}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Low Risk</p>
+              <p className="text-sm text-muted">Low Risk</p>
               <p className="text-2xl font-bold text-green-600">
                 {summary.low ?? 0}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Average Risk</p>
+              <p className="text-sm text-muted">Average Risk</p>
               <p className="text-2xl font-bold">
-                {summary.averageRisk ?? 0}
+                {Number(summary.averageRisk ?? 0).toFixed(1)}
               </p>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-gray-500">
-            Risk summary will be displayed when analysis summary data is available.
+          <p className="text-sm text-muted">
+            {analysisLoading ? 'Loading risk summary...' : 'No existing analysis summary available for this repository.'}
           </p>
         )}
       </section>
 
       {/* High risk threshold */}
-      <section className="bg-white rounded-xl shadow p-5 space-y-4">
+      <section className="card space-y-4 p-6">
         <div>
           <h2 className="text-lg font-semibold">
             High Risk Threshold
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted mt-1">
             Set the minimum score at which a file is considered high risk.
           </p>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-muted">
             High risk starts at
           </span>
 
-          <span className="text-2xl font-bold text-blue-600">
+          <span className="text-2xl font-bold text-brand-600">
             {highThreshold}
           </span>
         </div>
 
         <input
+          id="high-risk-threshold"
+          name="highThreshold"
+          aria-label="High risk threshold"
           type="range"
           min="41"
           max="100"
@@ -216,33 +304,33 @@ export default function Settings() {
           onChange={(e) =>
             setHighThreshold(Number(e.target.value))
           }
-          className="w-full accent-blue-600"
+          className="w-full accent-brand-600"
         />
 
-        <div className="flex justify-between text-xs text-gray-500">
+        <div className="flex justify-between text-xs text-muted">
           <span>41</span>
           <span>100</span>
         </div>
 
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted">
           Medium risk threshold is fixed at 40.
         </p>
       </section>
 
       {/* Muted files */}
-      <section className="bg-white rounded-xl shadow p-5 space-y-4">
+      <section className="card space-y-4 p-6">
         <div>
           <h2 className="text-lg font-semibold">
             Muted Files
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-muted mt-1">
             Select files that should be excluded from risk notifications.
           </p>
         </div>
 
         {analysisLoading ? (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted">
             Loading repository files...
           </p>
         ) : files.length > 0 ? (
@@ -250,13 +338,15 @@ export default function Settings() {
             {files.map((file) => (
               <label
                 key={file.path}
-                className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
+                className="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 transition hover:border-brand-200 hover:bg-brand-50/50"
               >
                 <input
+                  name="mutedFiles"
+                  value={file.path}
                   type="checkbox"
                   checked={mutedFiles.includes(file.path)}
                   onChange={() => toggleMutedFile(file.path)}
-                  className="accent-blue-600"
+                  className="accent-brand-600"
                 />
 
                 <span className="text-sm break-all">
@@ -266,12 +356,24 @@ export default function Settings() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-gray-500">
-            No repository files available.
+          <p className="text-sm text-muted">
+            No analysed files available for this repository.
           </p>
         )}
 
-        <p className="text-sm text-gray-500">
+        {mutedFiles.filter(path => !files.some(file => file.path === path)).map(path => (
+          <label key={path} className="flex items-center gap-2 text-sm break-all">
+            <input
+              name="mutedFiles"
+              value={path}
+              type="checkbox"
+              checked
+              onChange={() => toggleMutedFile(path)}
+            />
+            {path} (saved; not in current file list)
+          </label>
+        ))}
+        <p className="text-sm text-muted">
           {mutedFiles.length} file(s) selected
         </p>
       </section>
@@ -281,7 +383,7 @@ export default function Settings() {
         <button
           onClick={handleSave}
           disabled={saving || loading}
-          className="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
@@ -289,7 +391,7 @@ export default function Settings() {
         <button
           onClick={handleReset}
           disabled={saving}
-          className="border border-gray-300 px-5 py-2.5 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+          className="btn btn-outline"
         >
           Reset
         </button>
