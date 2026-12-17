@@ -27,6 +27,9 @@ export function createMockOnboarding(samples) {
       'notindexed',
       'nooverview',
       'noguide',
+      'ratelimited',
+      'unavailable',
+      'toolarge',
     ]
 
     const sample =

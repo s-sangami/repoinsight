@@ -4,6 +4,9 @@ import ReactMarkdown from 'react-markdown'
 import { askRepoQuestion, USE_MOCK } from '../api/client'
 import { parseRepoId } from '../api/repoId'
 import RiskBadge from '../components/RiskBadge'
+import useOnboarding from '../api/useOnboarding'
+import { chatAvailability, chatErrorMessage, validQuestion } from '../api/chatState'
+import { splitSources, citationPlugin } from '../api/chatSources'
 
 const DEMOS = [
   'pallets/flask',
@@ -11,6 +14,11 @@ const DEMOS = [
   'psf/requests',
   'demo-account/missing',
   'demo-account/notindexed',
+  'demo-account/pending',
+  'demo-account/failed',
+  'demo-account/stale',
+  'demo-account/nooverview',
+  'demo-account/toolarge',
   'demo-account/ratelimited',
   'demo-account/unavailable',
 ]
@@ -22,65 +30,9 @@ const QUESTIONS = [
   'Which files require extra care when modifying?',
 ]
 
-// Convert numbered citations into source links.
-function citationPlugin(sources, prefix) {
-  const valid = new Set(
-    sources.map(source => String(source.n))
-  )
-
-  return function transform(tree) {
-    function visit(node) {
-      if (!node.children) return
-
-      node.children = node.children.flatMap(child => {
-        if (child.type === 'text') {
-          return child.value
-            .split(/(\[\d+\])/g)
-            .filter(Boolean)
-            .map(part => {
-              const match = part.match(/^\[(\d+)\]$/)
-
-              if (!match || !valid.has(match[1])) {
-                return {
-                  type: 'text',
-                  value: part,
-                }
-              }
-
-              return {
-                type: 'link',
-                url: '#' + prefix + '-' + match[1],
-                children: [
-                  {
-                    type: 'text',
-                    value: part,
-                  },
-                ],
-              }
-            })
-        }
-
-        if (
-          !['link', 'code', 'inlineCode', 'html'].includes(
-            child.type
-          )
-        ) {
-          visit(child)
-        }
-
-        return [child]
-      })
-    }
-
-    visit(tree)
-  }
-}
-
 // Render AI answers and citations.
-function ChatAnswer({ data, id }) {
-  const sources = Array.isArray(data.sources)
-    ? data.sources
-    : []
+function ChatAnswer({ data, id, stale }) {
+  const { cited, other } = splitSources(data.answer, data.sources)
 
   const prefix = 'source-' + id
 
@@ -117,7 +69,7 @@ function ChatAnswer({ data, id }) {
         <ReactMarkdown
           skipHtml
           remarkPlugins={[
-            () => citationPlugin(sources, prefix),
+            citationPlugin(cited, prefix),
           ]}
           components={{
             a: ({ href, children }) => (
@@ -136,55 +88,23 @@ function ChatAnswer({ data, id }) {
         </ReactMarkdown>
       </div>
 
-      {/* Source citations */}
-      {sources.length > 0 && (
+      {cited.length === 0 && <p className="text-sm text-muted">No sources cited in this answer.</p>}
+      {cited.length > 0 && (
         <section className="space-y-2">
-          <h3 className="section-title">
-            Sources ({sources.length})
-          </h3>
-
-          {sources.map(source => {
-            const sourceId =
-              prefix + '-' + source.n
-
-            return (
-              <div
-                key={source.n}
-                id={sourceId}
-                tabIndex={-1}
-                className={
-                  'scroll-mt-4 rounded-xl border p-3 transition-colors ' +
-                  (
-                    activeSource === sourceId
-                      ? 'border-brand-500 bg-brand-50'
-                      : 'border-line bg-slate-50'
-                  )
-                }
-              >
-                <p className="break-all text-sm font-semibold">
-                  [{source.n}] {source.file}
-                </p>
-
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-muted">
-                    Lines {source.startLine}–{source.endLine}
-                  </span>
-
-                  {source.riskLevel ? (
-                    <RiskBadge
-                      level={source.riskLevel.toLowerCase()}
-                    />
-                  ) : (
-                    <span className="text-xs text-muted">
-                      Not scored
-                    </span>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+          <h3 className="section-title">Cited sources ({cited.length})</h3>
+          {cited.map(source => <SourceCard key={source.n} source={source} prefix={prefix} activeSource={activeSource} />)}
         </section>
       )}
+      {other.length > 0 && (
+        <details className="rounded-xl border border-line p-3">
+          <summary className="cursor-pointer font-semibold text-sm">Other retrieved files ({other.length})</summary>
+          <p className="my-2 text-xs text-muted">Retrieved for context, but not cited as evidence in this answer.</p>
+          <div className="space-y-2">
+            {other.map(source => <SourceCard key={source.n} source={source} prefix={prefix} activeSource={activeSource} />)}
+          </div>
+        </details>
+      )}
+      {stale && <p role="status" className="text-sm text-amber-800">Answers reflect commit {data.meta?.commitSha || 'reported by the index (commit unavailable)'}.</p>}
 
       {/* Response metadata */}
       <div className="space-y-1 border-t border-line pt-3 text-xs text-muted">
@@ -209,6 +129,19 @@ function ChatAnswer({ data, id }) {
             Chunks searched: {data.meta.chunksSearched}
           </p>
         )}
+      </div>
+    </div>
+  )
+}
+
+function SourceCard({ source, prefix, activeSource }) {
+  const sourceId = prefix + '-' + source.n
+  return (
+    <div id={sourceId} tabIndex={-1} className={'scroll-mt-4 rounded-xl border p-3 transition-colors ' + (activeSource === sourceId ? 'border-brand-500 bg-brand-50' : 'border-line bg-slate-50')}>
+      <p className="break-all text-sm font-semibold">[{source.n}] {source.file}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted">Lines {source.startLine}–{source.endLine}</span>
+        {source.riskLevel ? <RiskBadge level={source.riskLevel.toLowerCase()} /> : <span className="text-xs text-muted">Not scored</span>}
       </div>
     </div>
   )
@@ -246,6 +179,12 @@ function ChatPanel({ repo }) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const onboarding = useOnboarding()
+  const [rejectedRevision, setRejectedRevision] = useState(null)
+  const rejectedIndex = rejectedRevision === onboarding.revision
+  const availability = chatAvailability({ ...onboarding, rejectedIndex })
+  const canSend = availability.enabled && !loading
+  const checkStatus = () => onboarding.reload()
 
   const requestRef = useRef(null)
   const nextId = useRef(0)
@@ -307,8 +246,8 @@ function ChatPanel({ repo }) {
     const text = question.trim()
 
     if (
-      !text ||
-      text.length > 2000 ||
+      !canSend ||
+      !validQuestion(text) ||
       requestRef.current
     ) {
       return
@@ -342,16 +281,20 @@ function ChatPanel({ repo }) {
           id,
           question: text,
           data,
+          stale: Boolean(onboarding.data?.resultStale || onboarding.data?.indexStatus?.state !== 'ready' ||
+            (data.meta?.commitSha && onboarding.data?.indexStatus?.commitSha && data.meta.commitSha !== onboarding.data.indexStatus.commitSha)),
         },
       ])
 
       setQuestion('')
     } catch (err) {
       if (!controller.signal.aborted) {
+        if (['REPO_NOT_INDEXED', 'REPO_NOT_FOUND'].includes(err.code)) {
+          setRejectedRevision(onboarding.revision)
+          onboarding.invalidateReady()
+        }
         setError({
-          message:
-            err.message ||
-            'Unable to answer the question.',
+          message: chatErrorMessage(err),
           code: err.code,
           question: text,
         })
@@ -375,6 +318,7 @@ function ChatPanel({ repo }) {
   }
 
   function selectQuestion(text) {
+    if (!canSend) return
     setQuestion(text)
     inputRef.current?.focus()
   }
@@ -389,7 +333,7 @@ function ChatPanel({ repo }) {
     ) {
       event.preventDefault()
 
-      if (!loading && question.trim()) {
+      if (canSend && validQuestion(question)) {
         event.currentTarget.form?.requestSubmit()
       }
     }
@@ -469,6 +413,15 @@ function ChatPanel({ repo }) {
             </details>
           )}
 
+          <section role="status" className="rounded-xl border border-line bg-slate-50 p-3 text-sm">
+            <p>{availability.message}</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {availability.analyse && <Link to="/" className="link">Analyse repository</Link>}
+              <Link to={'/onboarding?repo=' + encodeURIComponent(repoId)} className="link">Onboarding status</Link>
+              <button type="button" disabled={onboarding.loading} onClick={checkStatus} className="link disabled:opacity-50">Check again</button>
+            </div>
+          </section>
+
           {/* Welcome screen */}
           {messages.length === 0 && !loading && !error && (
             <section className="mx-auto max-w-2xl space-y-6 py-8 sm:py-14">
@@ -495,6 +448,7 @@ function ChatPanel({ repo }) {
                     key={text}
                     type="button"
                     className="rounded-xl border border-line bg-white p-4 text-left text-sm transition-colors hover:border-brand-400 hover:bg-brand-50"
+                    disabled={!canSend}
                     onClick={() => selectQuestion(text)}
                   >
                     {text}
@@ -542,6 +496,7 @@ function ChatPanel({ repo }) {
                     <ChatAnswer
                       data={message.data}
                       id={message.id}
+                      stale={message.stale}
                     />
                   </section>
                 </div>
@@ -662,7 +617,7 @@ function ChatPanel({ repo }) {
               placeholder="Ask a question about this repository..."
               value={question}
               maxLength={2000}
-              disabled={loading}
+              disabled={!canSend}
               onChange={event =>
                 setQuestion(event.target.value)
               }
@@ -694,7 +649,7 @@ function ChatPanel({ repo }) {
                     ? 'Preparing answer...'
                     : 'Send question'
                 }
-                disabled={loading || !question.trim()}
+                disabled={!canSend || !validQuestion(question)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
               >
                 {loading ? (

@@ -23,7 +23,7 @@ onboarding platform developed as a final-year project.
 ## Run Locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -37,6 +37,7 @@ Open http://localhost:5173.
 | Dashboard | /dashboard |
 | File Detail | /file |
 | Onboarding | /onboarding |
+| AI Repository Chat | /chat?repo=owner%2Frepo |
 | My Repositories | /installed |
 | Repository Settings | /settings/:owner/:repo |
 
@@ -153,10 +154,13 @@ read-only backend endpoint.
 ## Automated Tests
 
 ```bash
-node --test tests/onboarding.test.mjs
+npm test
+npm run lint
+npm audit
+npm run build
 ```
 
-Latest local result: 3 passed, 0 failed.
+Tests cover onboarding fixtures, Chat logic, rendered Chat interactions, Markdown security and the client against a local HTTP stub. The stub is not live backend verification.
 
 ## Production Build
 
@@ -180,6 +184,26 @@ Remaining integration tasks:
 - GitHub authentication and installation discovery
 - Live repository settings verification
 - Settings analysis data endpoint agreement
-- Chat frontend scope confirmation
+- Live Chat verification with Vasuki (ready, refusal, stale/older index and errors).
 
 See docs/api-contract.md for API integration details.
+
+
+## Chat handoff (Week 6)
+
+- Mock remains the default. Open `/chat?repo=pallets%2Fclick` for an illustrative response; ask "What is the weather on Mars?" to simulate a full refusal. Mock answers are not real repository retrieval.
+- Valid answer citations open/focus the corresponding main source cards. Other retrieved chunks are collapsed by default, including all chunks on a full refusal. A partial refusal is still a successful answer.
+- Chat checks onboarding first. Ready enables sending even with no overview. A stale result remains usable; the answer shows the indexed commit reported by Chat.
+- Pending polls every 3 seconds (60 requests maximum); failed/not indexed/missing do not continuously poll. Check again only refetches status. Pending/failed can keep Chat enabled if a ready index for this repo was previously confirmed in the current page. A Chat 404 revokes that evidence until status is checked again.
+- **Contract gap:** the supplied onboarding contract does not identify an older ready index separately when a cold-load response is pending/failed. Do not infer readiness from a scoring SHA or stale flag. A cold-load pending/failed response is blocked unless the server reports a ready state. Vasuki/Sangami should confirm whether onboarding returns ready for latestReady or exposes another authoritative signal.
+- Errors preserve the typed question. Rate limit/LLM unavailability show the supplied retry delay; no automatic question retries. Chat has no server conversation history. Clear chat and repository switches discard local conversation, and active requests are cancelled.
+- Model-controlled raw HTML, links and remote images are not rendered as active content in Chat; only validated local citation links are interactive. No AI keys are used in the frontend.
+
+### Live check with Vasuki (no backend installation)
+
+1. Obtain a reachable development backend URL; localhost on Vasuki's machine is not reachable from yours. Ask him to allow the frontend origin in CORS; keep credentials out of frontend configuration.
+2. Set `VITE_USE_MOCK=false` and `VITE_API_BASE_URL` in frontend/.env.local, then restart Vite.
+3. Open `/onboarding?repo=pallets%2Fclick`; record index state and commit. Open `/chat?repo=pallets%2Fclick`, ask "How does Click handle command invocation?", and verify HTTP 200, source numbers and commit metadata.
+4. Ask "What is the weather on Mars?" (unrelated to Click). Confirm a normal HTTP 200 refusal with no main citations and the returned chunks in the collapsed section, if the backend returns them.
+5. Compare pending/failed, stale and older ready behavior with backend state; verify 404/429/503 messages using teammate-provided test scenarios, not repeated production requests.
+6. Record actual status codes and response shapes in the PR; do not include secrets, tokens or private source content. Restore `VITE_USE_MOCK=true` afterward.

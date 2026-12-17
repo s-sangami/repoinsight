@@ -175,3 +175,15 @@ All errors use the standard HTTP status and one flat body (no `error` wrapper):
 3. Does Vasuki's API return Sangami's guide, or does the frontend call her service?
 4. Is pagination needed for large repos?
 5. CORS: please allow http://localhost:5173.
+
+## Chat frontend integration (Week 6 handoff)
+
+Source of truth: repository root `docs/chat-api.md` sections 2–5 and `docs/api-contract.md` onboarding contract. This section documents frontend behavior and open integration questions; it does not modify the server.
+
+- `POST /api/repos/{owner}/{repo}/chat`, JSON body `{"question":"..."}`: trimmed 1–2000 characters, no history or client model parameters, no session credentials. Response 200: `answer` (Markdown), `sources[]` (all retrieved chunks), `model`, `meta {repo,commitSha,indexedAt,chunksSearched}`, `checks` (reserved/null). Server responses use Cache-Control: no-store.
+- Sources are keyed by unique positive integer `n`, with repo-relative `file`, 1-based inclusive `startLine/endLine`, and uppercase `riskLevel` or null. The client validates IDs/line ranges and only treats valid standalone answer-text `[n]` markers as references. Code span/block, HTML and existing Markdown link labels are not citations. Uncited chunks are in collapsed “Other retrieved files”. A full or partial refusal is HTTP 200 and uses the same citation rules; never discard the backend source list just because the answer refuses.
+- `GET /api/repos/{owner}/{repo}/onboarding` gates Chat using `indexStatus.state`. Ready is sufficient even with null guide/overview. Pending is polled every 3 seconds up to 60 requests; failed/not_indexed/404 stop polling. Retry refetches onboarding, not reindexing.
+- `resultStale` describes scoring/index mismatch, not a guaranteed ready index. Display a stale warning and the actual response `meta.commitSha`. In pending/failed, the frontend preserves previously confirmed readiness for that repository within the mounted Chat page and enables Chat against the older index. A Chat REPO_NOT_FOUND/REPO_NOT_INDEXED invalidates that evidence. **Unverified:** cold-load pending/failed + older ready index cannot be identified from the documented response alone. Confirm whether the backend reports latestReady as ready or an explicit indicator. No new server field has been assumed.
+- Chat errors: 400 BAD_PARAMETER; 404 REPO_NOT_FOUND (analyse first), REPO_NOT_INDEXED (check onboarding); 413 REPO_TOO_LARGE; 429 RATE_LIMITED; 503 LLM_UNAVAILABLE; 500 INTERNAL_ERROR. The client preserves flat `code`, HTTP status and numeric `retryAfterSeconds` (falls back to numeric Retry-After header). No automatic question retry. Onboarding status, not text in errors, determines pending/failed.
+- Requests are cancelled on unmount or clear; model Markdown does not activate external URLs/images or raw HTML. No keys or authentication cookies are sent for Chat.
+- Mock mode, the saved Click fixture, DOM tests and a localhost HTTP stub are offline development checks only. Live backend shape/behavior and CORS must still be checked against Vasuki's running backend.

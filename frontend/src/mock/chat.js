@@ -36,7 +36,6 @@ export function getMockChat(owner, repo, question) {
   if (
     [
       'demo-account/notindexed',
-      'demo-account/pending',
       'demo-account/failed',
     ].includes(id)
   ) {
@@ -56,6 +55,9 @@ export function getMockChat(owner, repo, question) {
     )
   }
 
+  if (id === 'demo-account/toolarge') {
+    throw chatError('This repository is too large.', 'REPO_TOO_LARGE', 413)
+  }
   if (id === 'demo-account/unavailable') {
     throw chatError(
       'The AI service is currently unavailable.',
@@ -69,6 +71,10 @@ export function getMockChat(owner, repo, question) {
     'pallets/flask',
     'pallets/click',
     'psf/requests',
+    'demo-account/pending',
+    'demo-account/stale',
+    'demo-account/nooverview',
+    'demo-account/noguide',
   ]
 
   if (!supportedRepos.includes(id)) {
@@ -94,7 +100,7 @@ export function getMockChat(owner, repo, question) {
     ],
   }
 
-  const paths = files[id]
+  const paths = files[id] || files['pallets/flask']
 
   // Illustrative citations for UI testing only.
   const sources = [
@@ -112,17 +118,18 @@ export function getMockChat(owner, repo, question) {
       endLine: 65,
       riskLevel: 'MEDIUM',
     },
+    { n: 3, file: 'README.md', startLine: 1, endLine: 15, riskLevel: null },
   ]
 
-  const answer = [
+  const refusal = /not in (?:the )?repo|unrelated|weather|capital of|moon|mars/i.test(text)
+  const answer = refusal ? 'That information is not in the retrieved context.' : [
     '## Sample repository answer',
     '',
     'This is a simulated response for testing the Chat interface.',
     '',
     `- Example source: \`${paths[0]}\` [1]`,
     `- Related example source: \`${paths[1]}\` [2]`,
-    '',
-    'The actual answer is not in the retrieved context because no live retrieval was performed.',
+
   ].join('\n')
 
   return {
@@ -131,9 +138,9 @@ export function getMockChat(owner, repo, question) {
     model: 'mock-demo',
     meta: {
       repo: id,
-      commitSha: null,
+      commitSha: id === 'pallets/click' ? '656c391b60c93f2cb052967f7e9c66a8d678900d' : id === 'demo-account/stale' ? 'demo-older-commit' : null,
       indexedAt: null,
-      chunksSearched: 2,
+      chunksSearched: 3,
     },
     checks: null,
   }
