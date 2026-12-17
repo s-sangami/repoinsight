@@ -567,3 +567,26 @@ File splits are not captured by rename tracking. Example: `src/requests/models.p
 - **Finished jobs expire.** A `done` or `failed` job is kept for about an hour, then removed; after that its `jobId` also returns `JOB_NOT_FOUND`. The frontend should keep the result it has fetched rather than polling an old `jobId`.
 - **The backend machine needs** Python (3.11 was used for the reference numbers), `git` on the PATH, and the packages in `backend/requirements-scoring.txt` (`pip install -r backend/requirements-scoring.txt`). `risk.py` itself uses only the standard library; `extract_commits.py` needs GitPython.
 - **Set `PYTHONIOENCODING=utf-8`** for the Python processes the backend starts. Author names contain non-ASCII characters (for example "Łukasz"), and on Windows the default console encoding cannot print them. The scripts also reconfigure their own stdout, but the variable also covers the pipes the backend reads.
+
+---
+
+## 11. Chat vs onboarding: states and errors
+
+The chat endpoint (`POST /api/repos/{owner}/{repo}/chat`, see `chat-api.md`) and the onboarding endpoint (`GET /api/repos/{owner}/{repo}/onboarding`, section 3.7) look at different stores and return different errors for the same repo state. This table is built from `ChatService.answer`, `ChatController`, `OnboardingService.guide` and the `@ConditionalOnProperty` on `ChatController`.
+
+| Situation | Onboarding (`GET .../onboarding`) | Chat (`POST .../chat`) | Frontend should |
+|---|---|---|---|
+| Never analysed (no scored result, no index rows) | 404 `REPO_NOT_FOUND` | 404 `REPO_NOT_FOUND` | Show "Analyse this repo first" |
+| Scored but never indexed (scored result exists, no index rows) | 200, `indexStatus.state = "not_indexed"`, risky files from scored result, no overview | 404 `REPO_NOT_FOUND` | Show onboarding without overview or chat; prompt user to re-analyse to enable chat |
+| Indexing pending (index row exists, state `pending`) | 200, `indexStatus.state = "pending"`, no guide | 404 `REPO_NOT_INDEXED` | Show "Indexing in progress", poll onboarding |
+| Indexing failed (index row exists, state `failed`) | 200, `indexStatus.state = "failed"`, `indexStatus.error` set | 404 `REPO_NOT_INDEXED` | Show the error from `indexStatus.error` |
+| Index ready, `overview` is `null` | 200, `indexStatus.state = "ready"`, guide without overview | 200, answer and sources | Show guide without overview paragraph; chat works |
+| Index ready, `overview` present | 200, full guide | 200, answer and sources | Full experience |
+| Chat disabled (`app.chat.enabled=false`) | 200 (unaffected, always registered) | 404 from Spring Boot's default error handler (`BasicErrorController`): `{"timestamp":"...","status":404,"error":"Not Found","path":"..."}`, no `code` field. `ChatController` is not registered (`@ConditionalOnProperty`, `ChatController.java:22`) so `NoResourceFoundException` is thrown; neither `ApiExceptionHandler` nor `AnalyzeApiExceptionHandler` catches it | Hide the chat UI when the response has no `code` field |
+| Rate limited | n/a (onboarding has no rate limit) | 429 `RATE_LIMITED`, `retryAfterSeconds` set | Show "Try again in N seconds" |
+
+Key differences:
+
+- **Scored-but-never-indexed** is the main divergence: onboarding returns 200 with partial data, chat returns 404 `REPO_NOT_FOUND`. The chat endpoint checks `IndexStatusStore.hasAny` (any row in `repo_index_status`), while onboarding falls through to `ScoredResultService.findLatest` when no index rows exist.
+- **Indexing pending/failed**: onboarding returns 200 with the state so the frontend can poll; chat returns 404 `REPO_NOT_INDEXED` because there are no ready chunks to search.
+- **Chat disabled**: the `ChatController` bean is not registered (`@ConditionalOnProperty`, `ChatController.java:22`), so there is no handler for the path. Spring throws `NoResourceFoundException`, which neither `ApiExceptionHandler` nor `AnalyzeApiExceptionHandler` catches (the latter is scoped to specific controllers, `AnalyzeApiExceptionHandler.java:20`). Spring Boot's default `BasicErrorController` handles it and returns `{"timestamp":"...","status":404,"error":"Not Found","path":"..."}` with no `code` field. The frontend should detect the missing `code` field and hide the chat feature. (Not verified with a live test: the backend did not start due to unrelated compilation errors in the working tree.)

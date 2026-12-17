@@ -124,7 +124,7 @@ Flat error shape, `api-contract.md` section 5.
 | HTTP | `code` | When |
 |---|---|---|
 | 400 | `BAD_PARAMETER` | `question` missing, not a string, empty or only whitespace (message: "question must not be empty"), or longer than 2000 characters |
-| 404 | `REPO_NOT_FOUND` | The repo has not been analysed |
+| 404 | `REPO_NOT_FOUND` | The repo has no index rows at all (`IndexStatusStore.hasAny` returns false). This covers repos that were never analysed and repos that were scored but never indexed. See `api-contract.md` section 11 for how this differs from the onboarding endpoint |
 | 404 | `REPO_NOT_INDEXED` | The repo is analysed but has no chunks yet (chunking or embedding has not run, or failed) |
 | 413 | `REPO_TOO_LARGE` | The repo has more chunks than `app.chat.max-chunks` (section 6, memory guard) |
 | 429 | `RATE_LIMITED` | More than 10 chat requests a minute from one IP. `Retry-After` header and `retryAfterSeconds` are set |
