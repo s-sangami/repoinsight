@@ -15,6 +15,7 @@ before(async () => {
   dom.window.HTMLElement.prototype.scrollTo = function () {}
   dom.window.HTMLElement.prototype.scrollIntoView = function () {}
   ui = await import('@testing-library/react')
+  process.env.VITE_USE_MOCK = 'true'
   vite = await createServer({server:{middlewareMode:true,watch:null,ws:false},appType:'custom'})
   Chat = (await vite.ssrLoadModule('/src/pages/Chat.jsx')).default
   Onboarding = (await vite.ssrLoadModule('/src/pages/Onboarding.jsx')).default

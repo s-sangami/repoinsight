@@ -10,13 +10,13 @@ import blackSample from '../mock/black_frontend.json'
 import expressSample from '../mock/express_frontend.json'
 
 // Backend configuration
+// Same-origin by default: requests go to /api/... on the page's own domain.
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8083'
+  import.meta.env.VITE_API_BASE_URL || ''
 
-// Mock mode is enabled by default.
-// Set VITE_USE_MOCK=false to connect to the real backend.
+// Mock mode is opt-in: only VITE_USE_MOCK=true turns it on.
 export const USE_MOCK =
-  import.meta.env.VITE_USE_MOCK !== 'false'
+  import.meta.env.VITE_USE_MOCK === 'true'
 
 const POLL_INTERVAL = 2000
 const MAX_POLLS = 120
@@ -465,10 +465,11 @@ if (job.status === 'failed') {
   )
 }
 
-// Create mock onboarding response generator
-const mockOnboarding = createMockOnboarding(
-  Object.values(mockSamples)
-)
+// Create mock onboarding response generator.
+// Conditional so that a build without mock mode drops the fixtures.
+const mockOnboarding = USE_MOCK
+  ? createMockOnboarding(Object.values(mockSamples))
+  : null
 
 // Get repository onboarding guide
 export async function getOnboarding(

@@ -43,7 +43,14 @@ Open http://localhost:5173.
 
 ## Offline Mock Mode
 
-Mock mode is enabled by default.
+Mock mode is off by default. To turn it on for the dev server, put
+this in frontend/.env.development.local and restart it:
+
+```env
+VITE_USE_MOCK=true
+```
+
+A production build (`npm run build`) fails while VITE_USE_MOCK is true.
 
 No backend, database, Docker, GitHub credentials or AI API
 key is required for offline frontend testing.
@@ -61,11 +68,11 @@ does not provide a separate dashboard analysis fixture.
 
 ## Backend Integration
 
-Create a .env.local file inside the frontend directory:
+For local development the backend runs at http://localhost:8080. Create a
+.env.development.local file inside the frontend directory:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8083
-VITE_USE_MOCK=false
+VITE_API_BASE_URL=http://localhost:8080
 ```
 
 Restart the Vite development server after changing these
@@ -76,11 +83,15 @@ The backend must be running separately.
 To return to offline mode, set VITE_USE_MOCK=true
 and restart the development server.
 
+A production build needs no variables: requests go to /api/... (and sign-in
+to /auth/...) on the page's own domain, so serve both from the backend's
+origin or proxy them to it.
+
 Do not commit secrets or credentials.
 
 ## API Configuration
 
-- Default backend URL: http://localhost:8083
+- Default backend URL: same origin. For local development set VITE_API_BASE_URL=http://localhost:8080
 - Frontend origin: http://localhost:5173
 - CORS configuration confirmed by the backend teammate.
 - Allowed methods: GET, POST and OPTIONS.
@@ -191,7 +202,7 @@ See docs/api-contract.md for API integration details.
 
 ## Chat handoff (Week 6)
 
-- Mock remains the default. Open `/chat?repo=pallets%2Fclick` for an illustrative response; ask "What is the weather on Mars?" to simulate a full refusal. Mock answers are not real repository retrieval.
+- Mock mode is opt-in (VITE_USE_MOCK=true). With it on, open `/chat?repo=pallets%2Fclick` for an illustrative response; ask "What is the weather on Mars?" to simulate a full refusal. Mock answers are not real repository retrieval.
 - Valid answer citations open/focus the corresponding main source cards. Other retrieved chunks are collapsed by default, including all chunks on a full refusal. A partial refusal is still a successful answer.
 - Chat checks onboarding first. Ready enables sending even with no overview. A stale result remains usable; the answer shows the indexed commit reported by Chat.
 - Pending polls every 3 seconds (60 requests maximum); failed/not indexed/missing do not continuously poll. Check again only refetches status. Pending/failed keeps Chat enabled when the current onboarding response includes previous guide data, even on first load. A coded Chat REPO_NOT_FOUND/REPO_NOT_INDEXED disables Chat until status is checked again.
