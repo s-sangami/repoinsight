@@ -11,12 +11,16 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.JsonNode;
@@ -34,6 +38,8 @@ import tools.jackson.databind.JsonNode;
 @Component
 public class RepoChunker {
 
+    private static final Logger log = LoggerFactory.getLogger(RepoChunker.class);
+
     /** One chunk with its file's metadata, before it is embedded. */
     public record ChunkRow(String file, int chunkId, int startLine, int endLine, String text,
                            Double riskScore, String riskLevel, String topOwner, List<String> coChanged) {}
@@ -47,12 +53,16 @@ public class RepoChunker {
     private static final Pattern CODING = Pattern.compile("^[ \\t\\f]*#.*?coding[:=][ \\t]*([-\\w.]+)");
 
     private final IndexingProperties props;
+    private final Set<String> nonPyExtensions;
+    private final NonPythonFileFilter nonPyFilter;
     private final java.util.function.Supplier<TestPathRule> testRule;
 
     /** The test-path lists are read from analysis.weights-config on first use, so a bad file fails the index, not startup. */
     @org.springframework.beans.factory.annotation.Autowired
     public RepoChunker(IndexingProperties props, AnalysisProperties analysis, tools.jackson.databind.json.JsonMapper json) {
         this.props = props;
+        this.nonPyExtensions = buildNonPyExtensions(props.extensions());
+        this.nonPyFilter = new NonPythonFileFilter(props.excludeDirs(), props.maxNonPythonFileBytes());
         this.testRule = new java.util.function.Supplier<>() {
             private volatile TestPathRule rule;
 
@@ -80,7 +90,25 @@ public class RepoChunker {
 
     RepoChunker(IndexingProperties props, TestPathRule rule) {
         this.props = props;
+        this.nonPyExtensions = buildNonPyExtensions(props.extensions());
+        this.nonPyFilter = new NonPythonFileFilter(props.excludeDirs(), props.maxNonPythonFileBytes());
         this.testRule = () -> rule;
+    }
+
+    private static Set<String> buildNonPyExtensions(List<String> extensions) {
+        Set<String> set = new HashSet<>();
+        for (String ext : extensions) {
+            String e = ext.startsWith(".") ? ext.toLowerCase(Locale.ROOT) : ("." + ext.toLowerCase(Locale.ROOT));
+            if (!e.equals(".py")) set.add(e);
+        }
+        return set;
+    }
+
+    private boolean hasNonPyExtension(String rel) {
+        for (String ext : nonPyExtensions) {
+            if (rel.toLowerCase(Locale.ROOT).endsWith(ext)) return true;
+        }
+        return false;
     }
 
     boolean isTestPath(String path) {
@@ -91,30 +119,55 @@ public class RepoChunker {
         return !path.contains("/") && README.matcher(path).matches();
     }
 
-    /** The files to index under root, repo-relative with forward slashes, sorted by code point. */
+    /** The files to index under root: README first, then remaining files sorted by code point. */
     List<String> listFiles(Path root) throws IOException {
-        List<String> out = new ArrayList<>();
+        List<String> readmes = new ArrayList<>();
+        List<String> rest = new ArrayList<>();
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                return dir.getFileName() != null && dir.getFileName().toString().equals(".git") && !dir.equals(root)
-                        ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                if (dir.equals(root)) return FileVisitResult.CONTINUE;
+                String name = dir.getFileName() == null ? "" : dir.getFileName().toString();
+                if (name.equals(".git")) return FileVisitResult.SKIP_SUBTREE;
+                return FileVisitResult.CONTINUE;
             }
 
             @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                if (!attrs.isRegularFile() || attrs.isSymbolicLink() || attrs.size() > props.maxFileBytes()) {
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                if (!attrs.isRegularFile() || attrs.isSymbolicLink()) {
                     return FileVisitResult.CONTINUE;
                 }
                 String rel = root.relativize(file).toString().replace('\\', '/');
-                if ((rel.endsWith(".py") && !isTestPath(rel)) || isReadme(rel)) {
-                    out.add(rel);
+                if (isReadme(rel)) {
+                    if (attrs.size() <= props.maxFileBytes()) {
+                        readmes.add(rel);
+                    }
+                } else if (rel.endsWith(".py")) {
+                    if (attrs.size() <= props.maxFileBytes() && !isTestPath(rel)) {
+                        rest.add(rel);
+                    }
+                } else if (hasNonPyExtension(rel)) {
+                    if (!isInExcludedDir(rel) && !nonPyFilter.isExcludedFile(rel, file)) {
+                        rest.add(rel);
+                    }
                 }
                 return FileVisitResult.CONTINUE;
             }
         });
-        out.sort(CodePointOrder.INSTANCE);
+        readmes.sort(CodePointOrder.INSTANCE);
+        rest.sort(CodePointOrder.INSTANCE);
+        List<String> out = new ArrayList<>(readmes.size() + rest.size());
+        out.addAll(readmes);
+        out.addAll(rest);
         return out;
+    }
+
+    private boolean isInExcludedDir(String rel) {
+        String[] parts = rel.split("/");
+        for (int i = 0; i < parts.length - 1; i++) {
+            if (nonPyFilter.isExcludedDir(parts[i])) return true;
+        }
+        return false;
     }
 
     public Chunked chunk(Path root, JsonNode scoredResult) throws IOException {
@@ -129,17 +182,22 @@ public class RepoChunker {
         List<ChunkRow> rows = new ArrayList<>();
         int files = 0;
         String readme = null;
-        for (String rel : listFiles(root)) {
+        int maxChunks = props.maxChunks();
+        List<String> fileList = listFiles(root);
+        for (int fi = 0; fi < fileList.size(); fi++) {
+            String rel = fileList.get(fi);
             Path file = root.resolve(rel);
             if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
                 continue;
             }
             String text = decode(Files.readAllBytes(file));
             boolean python = rel.endsWith(".py");
-            if (!python && readme == null) {
+            boolean isReadme = isReadme(rel);
+            if (isReadme && readme == null) {
                 readme = text;
             }
-            List<PythonChunker.Chunk> pieces = PythonChunker.chunk(text, props.maxChunkTokens(), python);
+            int budget = python || isReadme ? props.maxChunkTokens() : props.nonPythonChunkTokens();
+            List<PythonChunker.Chunk> pieces = PythonChunker.chunk(text, budget, python);
             JsonNode m = python ? meta.get(rel) : null;
             boolean any = false;
             for (int i = 0; i < pieces.size(); i++) {
@@ -153,6 +211,14 @@ public class RepoChunker {
             }
             if (any) {
                 files++;
+            }
+            if (rows.size() >= maxChunks) {
+                if (fi + 1 < fileList.size()) {
+                    log.warn("Chunk cap reached: {} chunks from {} files; truncating {} remaining files",
+                            maxChunks, files, fileList.size() - fi - 1);
+                }
+                rows = new ArrayList<>(rows.subList(0, maxChunks));
+                break;
             }
         }
         return new Chunked(rows, files, readme);

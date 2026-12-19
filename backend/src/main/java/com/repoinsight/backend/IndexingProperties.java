@@ -1,6 +1,7 @@
 package com.repoinsight.backend;
 
 import java.time.Duration;
+import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -19,6 +20,12 @@ public record IndexingProperties(
         @DefaultValue("1048576") long maxFileBytes,
         @DefaultValue("32") int embedBatchSize,
         /** Max word-piece tokens the embedding model sees per chunk (the HuggingFace tokenizer's truncation.max_length). */
-        @DefaultValue("256") int embedMaxSeqLength
+        @DefaultValue("256") int embedMaxSeqLength,
+        @DefaultValue(".py") List<String> extensions,
+        @DefaultValue("node_modules,dist,build,target,vendor,.venv,venv,.next,out,coverage,.gradle,.idea,__pycache__") List<String> excludeDirs,
+        @DefaultValue("200000") long maxNonPythonFileBytes,
+        @DefaultValue("100") int nonPythonChunkTokens,
+        @DefaultValue("5000") int maxChunks,
+        @DefaultValue("15m") Duration timeout
 ) {
 }
