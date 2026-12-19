@@ -47,7 +47,7 @@ class RepoIndexerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2);
+        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256);
         schema = mock(IndexSchemaInitializer.class);
         when(schema.chunkTableReady()).thenReturn(true);
         status = mock(IndexStatusStore.class);
@@ -171,7 +171,7 @@ class RepoIndexerTest {
         assertFalse(indexer.requestIndex(REPO, SHA, RESULT));
 
         when(schema.chunkTableReady()).thenReturn(true);
-        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32),
+        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32, 256),
                 schema, status, runner, chunker, embedder, chunks, overview);
         assertFalse(off.requestIndex(REPO, SHA, RESULT));
 

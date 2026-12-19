@@ -17,6 +17,8 @@ public record IndexingProperties(
         @DefaultValue("30m") Duration stalePendingAfter,
         /** Files bigger than this are skipped (generated or vendored code). */
         @DefaultValue("1048576") long maxFileBytes,
-        @DefaultValue("32") int embedBatchSize
+        @DefaultValue("32") int embedBatchSize,
+        /** Max word-piece tokens the embedding model sees per chunk (the HuggingFace tokenizer's truncation.max_length). */
+        @DefaultValue("256") int embedMaxSeqLength
 ) {
 }
