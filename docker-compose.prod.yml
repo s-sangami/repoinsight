@@ -22,6 +22,7 @@ services:
       ANALYSIS_SCORER: java
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "true"
+      APP_CHAT_MODELS: "${APP_CHAT_MODELS:-gemini-3.8-flash,gemini-3.5-flash-lite}"
       APP_SYNC_ENABLED: "false"
       APP_FRONTEND_URL: ${APP_FRONTEND_URL:?set the public https URL}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-}
