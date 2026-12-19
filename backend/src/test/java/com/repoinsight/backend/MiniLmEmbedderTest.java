@@ -1,8 +1,10 @@
 package com.repoinsight.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Assumptions;
@@ -63,5 +65,25 @@ class MiniLmEmbedderTest {
     @Test
     void anEmptyListEmbedsToNothing() {
         assertEquals(List.of(), new MiniLmEmbedder().embed(List.of()));
+    }
+
+    @Test
+    void patchMaxLengthSetsTheValueInTheJsonTree() {
+        byte[] tokenizer = "{\"truncation\":{\"max_length\":128,\"strategy\":\"LongestFirst\"}}".getBytes(StandardCharsets.UTF_8);
+        byte[] patched = MiniLmEmbedder.patchMaxLength(tokenizer, 256);
+        String json = new String(patched, StandardCharsets.UTF_8);
+        assertTrue(json.contains("\"max_length\":256") || json.contains("\"max_length\" : 256"),
+                "patched JSON must contain max_length 256: " + json);
+    }
+
+    @Test
+    void patchMaxLengthThrowsWhenTruncationNodeIsMissing() {
+        byte[] noTruncation = "{\"model\":{\"type\":\"BPE\"}}".getBytes(StandardCharsets.UTF_8);
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> MiniLmEmbedder.patchMaxLength(noTruncation, 256));
+        assertTrue(ex.getMessage().contains("truncation.max_length"),
+                "error must name the missing node: " + ex.getMessage());
+        assertTrue(ex.getMessage().contains("embed-max-seq-length"),
+                "error must name the property: " + ex.getMessage());
     }
 }

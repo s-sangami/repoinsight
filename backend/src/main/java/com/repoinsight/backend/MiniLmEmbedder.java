@@ -15,6 +15,9 @@ import dev.langchain4j.model.embedding.onnx.AbstractInProcessEmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.OnnxBertBiEncoder;
 import dev.langchain4j.model.embedding.onnx.PoolingMode;
 import dev.langchain4j.model.output.Response;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * all-MiniLM-L6-v2 run in-process (ONNX), the same model docs/chatbot-settings.md section 2 names.
@@ -27,6 +30,7 @@ public class MiniLmEmbedder implements ChunkEmbedder {
     static final String MODEL = "all-MiniLM-L6-v2";
     private static final String ONNX_RESOURCE = "all-minilm-l6-v2.onnx";
     private static final String TOKENIZER_RESOURCE = "all-minilm-l6-v2-tokenizer.json";
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final int maxSeqLength;
     private volatile OnnxBertBiEncoder encoder;
@@ -108,19 +112,30 @@ public class MiniLmEmbedder implements ChunkEmbedder {
              InputStream tokJson = cl.getResourceAsStream(TOKENIZER_RESOURCE)) {
             if (onnx == null) throw new IllegalStateException(ONNX_RESOURCE + " not found on classpath");
             if (tokJson == null) throw new IllegalStateException(TOKENIZER_RESOURCE + " not found on classpath");
-            String json = new String(tokJson.readAllBytes(), StandardCharsets.UTF_8);
-            String patched = patchMaxLength(json, maxSeqLength);
-            return new OnnxBertBiEncoder(onnx, new ByteArrayInputStream(patched.getBytes(StandardCharsets.UTF_8)),
-                    PoolingMode.MEAN);
+            byte[] patched = patchMaxLength(tokJson.readAllBytes(), maxSeqLength);
+            return new OnnxBertBiEncoder(onnx, new ByteArrayInputStream(patched), PoolingMode.MEAN);
         } catch (IOException e) {
             throw new IllegalStateException("Could not load " + MODEL + " from classpath", e);
         }
     }
 
-    static String patchMaxLength(String tokenizerJson, int maxLength) {
-        return tokenizerJson.replaceFirst(
-                "\"max_length\"\\s*:\\s*\\d+",
-                "\"max_length\": " + maxLength);
+    static byte[] patchMaxLength(byte[] tokenizerBytes, int maxLength) {
+        ObjectNode root = (ObjectNode) JSON.readTree(tokenizerBytes);
+        JsonNode truncation = root.get("truncation");
+        if (truncation == null || !truncation.isObject() || !truncation.has("max_length")) {
+            throw new IllegalStateException(
+                    "The tokenizer JSON has no truncation.max_length node. "
+                    + "Cannot apply app.index.embed-max-seq-length=" + maxLength + ". "
+                    + "Check that the langchain4j all-MiniLM-L6-v2 jar is on the classpath.");
+        }
+        ((ObjectNode) truncation).put("max_length", maxLength);
+        int actual = root.path("truncation").path("max_length").asInt(-1);
+        if (actual != maxLength) {
+            throw new IllegalStateException(
+                    "After patching, truncation.max_length is " + actual + " but expected " + maxLength
+                    + " (app.index.embed-max-seq-length). The tokenizer JSON structure may have changed.");
+        }
+        return JSON.writeValueAsBytes(root);
     }
 
     private static final class InProcessWrapper extends AbstractInProcessEmbeddingModel {
