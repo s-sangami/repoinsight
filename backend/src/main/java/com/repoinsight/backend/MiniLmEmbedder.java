@@ -34,6 +34,7 @@ public class MiniLmEmbedder implements ChunkEmbedder {
 
     private final int maxSeqLength;
     private volatile OnnxBertBiEncoder encoder;
+    private volatile InProcessWrapper wrapper;
 
     @org.springframework.beans.factory.annotation.Autowired
     public MiniLmEmbedder(IndexingProperties props) {
@@ -63,12 +64,12 @@ public class MiniLmEmbedder implements ChunkEmbedder {
         if (texts.isEmpty()) {
             return List.of();
         }
-        OnnxBertBiEncoder enc = encoder();
+        InProcessWrapper w = wrapper();
         List<TextSegment> segments = new ArrayList<>(texts.size());
         for (String text : texts) {
             segments.add(TextSegment.from(text));
         }
-        Response<List<Embedding>> response = new InProcessWrapper(enc).embedAll(segments);
+        Response<List<Embedding>> response = w.embedAll(segments);
         List<float[]> out = new ArrayList<>(texts.size());
         for (Embedding e : response.content()) {
             out.add(normalize(e.vector()));
@@ -93,17 +94,18 @@ public class MiniLmEmbedder implements ChunkEmbedder {
         return out;
     }
 
-    private OnnxBertBiEncoder encoder() {
-        OnnxBertBiEncoder e = encoder;
-        if (e == null) {
+    private InProcessWrapper wrapper() {
+        InProcessWrapper w = wrapper;
+        if (w == null) {
             synchronized (this) {
-                if (encoder == null) {
+                if (wrapper == null) {
                     encoder = buildEncoder(maxSeqLength);
+                    wrapper = new InProcessWrapper(encoder);
                 }
-                e = encoder;
+                w = wrapper;
             }
         }
-        return e;
+        return w;
     }
 
     static OnnxBertBiEncoder buildEncoder(int maxSeqLength) {

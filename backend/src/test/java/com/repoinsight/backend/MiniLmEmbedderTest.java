@@ -77,6 +77,27 @@ class MiniLmEmbedderTest {
     }
 
     @Test
+    void repeatedEmbedCallsDoNotLeakThreads() {
+        MiniLmEmbedder embedder = new MiniLmEmbedder();
+        // warm up — first call creates the thread pool
+        embedder.embed(List.of("warm up"));
+
+        int before = Thread.getAllStackTraces().size();
+        for (int i = 0; i < 100; i++) {
+            embedder.embed(List.of("batch " + i));
+        }
+        int after = Thread.getAllStackTraces().size();
+        int growth = after - before;
+        System.out.println("Thread count: before=" + before + " after=" + after + " growth=" + growth);
+        // The wrapper's executor is a ThreadPoolExecutor with availableProcessors() core threads
+        // and allowCoreThreadTimeOut(true). With caching, no new threads are created per call.
+        assertTrue(growth <= 2,
+                "thread count grew by " + growth + " over 100 embed calls — the wrapper's executor "
+                + "(ThreadPoolExecutor, core=availableProcessors, allowCoreThreadTimeOut=true) "
+                + "should be reused, not recreated per call");
+    }
+
+    @Test
     void patchMaxLengthThrowsWhenTruncationNodeIsMissing() {
         byte[] noTruncation = "{\"model\":{\"type\":\"BPE\"}}".getBytes(StandardCharsets.UTF_8);
         IllegalStateException ex = assertThrows(IllegalStateException.class,
