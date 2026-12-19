@@ -23,8 +23,11 @@ final class NonPythonFileFilter {
             ".*\\.pb\\.go$|.*\\.generated\\..*|.*\\.g\\.dart$|.*_generated\\..*",
             Pattern.CASE_INSENSITIVE);
 
+    private static final Pattern COMMENT_LINE = Pattern.compile(
+            "^\\s*(?://|/\\*|\\*|#|--|;|%)");
+
     private static final Pattern GENERATED_MARKER = Pattern.compile(
-            "(?i)(@generated|code generated|auto-?generated|automatically generated|DO NOT EDIT)");
+            "(?i)(@generated\\b|\\bcode generated\\b|\\bauto-?generated\\b|\\bautomatically generated\\b|\\bDO NOT EDIT\\b)");
 
     private static final Set<String> TEST_DIRS = Set.of("test", "tests", "__tests__", "spec");
 
@@ -110,7 +113,7 @@ final class NonPythonFileFilter {
             for (int line = 0; line < 5; line++) {
                 String s = reader.readLine();
                 if (s == null) break;
-                if (GENERATED_MARKER.matcher(s).find()) return true;
+                if (COMMENT_LINE.matcher(s).find() && GENERATED_MARKER.matcher(s).find()) return true;
             }
         } catch (java.nio.charset.MalformedInputException e) {
             // binary; handled elsewhere
