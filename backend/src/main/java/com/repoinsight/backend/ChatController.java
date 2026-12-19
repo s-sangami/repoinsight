@@ -27,7 +27,7 @@ public class ChatController {
 
     @org.springframework.beans.factory.annotation.Autowired
     public ChatController(ChatService service, ChatProperties props) {
-        this(service, new FixedWindowLimiter(props.requestsPerMinute()));
+        this(service, new FixedWindowLimiter(props.requestsPerMinute(), "app.chat.requests-per-minute"));
     }
 
     ChatController(ChatService service, FixedWindowLimiter limiter) {

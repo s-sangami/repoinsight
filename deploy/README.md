@@ -63,6 +63,24 @@ aws secretsmanager get-secret-value --secret-id repoinsight/db-password \
 
 Copy `deploy/.env.example` to `.env` on the EC2 instance and fill in every value. The `.env` file must never be committed to git.
 
+### Other settings (not secrets)
+
+These also go in `.env`; none needs Secrets Manager.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `APP_FRONTEND_URL` | none, required | The public `https` URL of the dashboard. Compose refuses to start when it is unset or empty. Sign-in redirects the browser here |
+| `APP_CORS_ALLOWED_ORIGINS` | empty | Comma-separated exact origins, no wildcards. Empty means no cross-origin access, and a same-origin dashboard needs none for CORS. **Exception:** saving repo settings (`POST /api/settings/{owner}/{repo}`) returns 403 unless the request's `Origin` is listed, even same-origin |
+| `GEMINI_MAX_OUTPUT_TOKENS` | `4096` | Output limit for the onboarding overview; may include reasoning tokens |
+| `APP_CHAT_ENABLED` | `true` (fixed in compose) | `docker-compose.prod.yml` hardcodes it, so `.env` cannot change it |
+| `ANALYSIS_REQUESTS_PER_MINUTE` | `5` | `POST /api/analyze`, per client IP |
+| `APP_CHAT_REQUESTS_PER_MINUTE` | `10` | Chat, per client IP |
+| `APP_SETTINGS_READS_PER_MINUTE` | `60` | Settings reads, per repo |
+| `APP_SETTINGS_WRITES_PER_MINUTE` | `10` | Settings writes, per repo |
+| `APP_INSTALLATIONS_READS_PER_MINUTE` | `60` | `GET /api/installations` |
+
+Every rate limit must be at least 1; 0 or less stops the backend at startup.
+
 ## 4. Security groups
 
 ### EC2 security group (`repoinsight-ec2-sg`)
@@ -157,6 +175,5 @@ Poll the returned `jobId` until `status` is `done`, then retry the onboarding en
 ## 7. Open items
 
 - TODO for Sangami: confirm the frontend serving strategy (same Caddy instance serving `dist/`, or a separate origin). If separate, `APP_CORS_ALLOWED_ORIGINS` must list that origin, and the Caddyfile needs a second block for the frontend.
-- TODO for Sangami: confirm whether `APP_FRONTEND_URL` (used for OAuth callback redirects, see `application.properties:41`) needs to be set in `.env` or if `GITHUB_OAUTH_CALLBACK_URL` is sufficient.
 - TODO for Sangami: decide on a custom domain or confirm sslip.io is acceptable for the demo.
 - TODO for Sangami: confirm backup strategy for the RDS instance (automated snapshots are on by default, but retention period should be agreed).

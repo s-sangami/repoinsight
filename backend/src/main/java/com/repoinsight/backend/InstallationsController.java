@@ -33,7 +33,7 @@ public class InstallationsController {
     @Autowired
     public InstallationsController(AuthTokens tokens, InstallationSnapshotStore snapshots,
                                    @Value("${app.installations.reads-per-minute:60}") int readsPerMinute) {
-        this(tokens, snapshots, new FixedWindowLimiter(readsPerMinute));
+        this(tokens, snapshots, new FixedWindowLimiter(readsPerMinute, "app.installations.reads-per-minute"));
     }
 
     InstallationsController(AuthTokens tokens, InstallationSnapshotStore snapshots, FixedWindowLimiter reads) {

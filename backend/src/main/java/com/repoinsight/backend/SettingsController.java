@@ -42,8 +42,8 @@ public class SettingsController {
                               @Value("${app.cors.allowed-origins:http://localhost:5173}") String[] allowedOrigins,
                               @Value("${app.settings.reads-per-minute:60}") int readsPerMinute,
                               @Value("${app.settings.writes-per-minute:10}") int writesPerMinute) {
-        this(tokens, settings, allowedOrigins, new FixedWindowLimiter(readsPerMinute),
-                new FixedWindowLimiter(writesPerMinute));
+        this(tokens, settings, allowedOrigins, new FixedWindowLimiter(readsPerMinute, "app.settings.reads-per-minute"),
+                new FixedWindowLimiter(writesPerMinute, "app.settings.writes-per-minute"));
     }
 
     SettingsController(AuthTokens tokens, RepoSettingsService settings, String[] allowedOrigins,

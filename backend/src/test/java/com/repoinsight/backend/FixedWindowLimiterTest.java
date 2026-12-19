@@ -8,11 +8,16 @@ import org.junit.jupiter.api.Test;
 class FixedWindowLimiterTest {
 
     @Test
-    void zeroPerMinuteNeverBlocks() {
-        FixedWindowLimiter limiter = new FixedWindowLimiter(0);
-        for (int i = 0; i < 100; i++) {
-            assertThatCode(() -> limiter.check("ip")).doesNotThrowAnyException();
-        }
+    void zeroPerMinuteIsRejected() {
+        assertThatThrownBy(() -> new FixedWindowLimiter(0)).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("at least 1");
+    }
+
+    @Test
+    void aNegativeLimitIsRejectedAndTheMessageNamesTheSetting() {
+        assertThatThrownBy(() -> new FixedWindowLimiter(-1, "app.chat.requests-per-minute"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("app.chat.requests-per-minute must be at least 1 request per minute, but is -1");
     }
 
     @Test

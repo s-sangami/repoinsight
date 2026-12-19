@@ -16,6 +16,9 @@ Analysis is asynchronous: `POST /api/analyze` returns **202 Accepted** with a `j
 - The GitHub repository does not exist: 404 `REPO_NOT_FOUND` on the POST itself, no job is created (when no analysis of that repo is already running). Handle it there, not only as a failed job.
 - If the same repo is already being analysed, the existing `jobId` is returned (202).
 
+Errors particular to these calls (flat body, see "Errors" below):
+- `POST /api/analyze` is limited per client IP (default 5 per minute). Over the limit: 429 `RATE_LIMITED` with `retryAfterSeconds` (and a `Retry-After` header). Show "Try again in N seconds".
+
 Response 202:
 ```json
 { "jobId": "3f2c9a10-6b1e-4d8e-9a77-1c2d3e4f5a6b" }
@@ -165,9 +168,13 @@ All errors use the standard HTTP status and one flat body (no `error` wrapper):
 | Unknown or expired `jobId` | 404 | JOB_NOT_FOUND |
 | Repo over the size or commit limit | 413 | REPO_TOO_LARGE |
 | GitHub rate limit (`retryAfterSeconds` set) | 429 | RATE_LIMITED |
+| Too many `POST /api/analyze` calls from one IP (`retryAfterSeconds` set) | 429 | RATE_LIMITED |
 | Language model could not answer: provider unreachable, timed out, error status 401/403/429/5xx, non-JSON body or empty answer (chat endpoint; `retryAfterSeconds` when the provider gave one) | 503 | LLM_UNAVAILABLE |
 | Analysis timed out (as a failed job's `error`) | 504 | ANALYSIS_TIMEOUT |
 | Other failure | 500 | INTERNAL_ERROR |
+
+## Endpoints switched off in production
+`/issues`, `/issues/sync`, `/prs` and `/prs/sync` return 404 in production (`app.sync.enabled=false`). That 404 comes from Spring's default handler and has no `code` field; do not treat it as `REPO_NOT_FOUND`.
 
 ## Open questions
 1. (Settled: analysis starts a job that the frontend polls, see section 1.)

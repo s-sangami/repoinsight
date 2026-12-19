@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * At most {@code perMinute} calls per key in each one-minute window, in memory. It is per instance,
  * so behind several instances the effective limit is multiplied. Expired windows are dropped when
- * the map grows, which keeps it bounded.
+ * the map grows, which keeps it bounded. The limit must be at least 1: anything lower fails the startup.
  */
 public class FixedWindowLimiter {
 
@@ -25,14 +25,19 @@ public class FixedWindowLimiter {
         this(perMinute, Clock.systemUTC());
     }
 
+    /** {@code property} is the setting the limit came from, named in the startup error. */
+    FixedWindowLimiter(int perMinute, String property) {
+        this(requirePositive(perMinute, property), Clock.systemUTC());
+    }
+
     FixedWindowLimiter(int perMinute, Clock clock) {
+        requirePositive(perMinute, "a rate limit");
         this.perMinute = perMinute;
         this.clock = clock;
     }
 
     /** Counts one call for the key, or throws {@link RequestRateLimitedException} when the window is full. */
     public void check(String key) {
-        if (perMinute <= 0) return; // 0 or negative disables the limiter
         long now = clock.millis();
         if (windows.size() > SWEEP_ABOVE) {
             sweep(now);
@@ -51,6 +56,13 @@ public class FixedWindowLimiter {
         if (retryAfter[0] > 0) {
             throw new RequestRateLimitedException(retryAfter[0]);
         }
+    }
+
+    private static int requirePositive(int perMinute, String property) {
+        if (perMinute <= 0) {
+            throw new IllegalArgumentException(property + " must be at least 1 request per minute, but is " + perMinute);
+        }
+        return perMinute;
     }
 
     private void sweep(long now) {

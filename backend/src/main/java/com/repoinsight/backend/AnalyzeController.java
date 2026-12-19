@@ -21,7 +21,7 @@ public class AnalyzeController {
 
     @org.springframework.beans.factory.annotation.Autowired
     public AnalyzeController(AnalysisJobService jobs, GithubRepoInfoClient githubInfo, AnalysisProperties props) {
-        this(jobs, githubInfo, props, new FixedWindowLimiter(props.requestsPerMinute()));
+        this(jobs, githubInfo, props, new FixedWindowLimiter(props.requestsPerMinute(), "analysis.requests-per-minute"));
     }
 
     AnalyzeController(AnalysisJobService jobs, GithubRepoInfoClient githubInfo, AnalysisProperties props,
