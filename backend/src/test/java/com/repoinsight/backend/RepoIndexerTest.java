@@ -47,7 +47,8 @@ class RepoIndexerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256);
+        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15));
         schema = mock(IndexSchemaInitializer.class);
         when(schema.chunkTableReady()).thenReturn(true);
         status = mock(IndexStatusStore.class);
@@ -121,7 +122,7 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markFailed(KEY, SHA, "No Python files or README were found to index.");
+        verify(status).markFailed(KEY, SHA, "No indexable files or README were found.");
         verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
     }
 
@@ -171,7 +172,8 @@ class RepoIndexerTest {
         assertFalse(indexer.requestIndex(REPO, SHA, RESULT));
 
         when(schema.chunkTableReady()).thenReturn(true);
-        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32, 256),
+        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15)),
                 schema, status, runner, chunker, embedder, chunks, overview);
         assertFalse(off.requestIndex(REPO, SHA, RESULT));
 

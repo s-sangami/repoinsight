@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,8 +32,15 @@ class RepoChunkerTest {
         return TestPathRule.load(WEIGHTS, JSON);
     }
 
+    static IndexingProperties defaultProps(long maxFileBytes) {
+        return new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32, 256,
+                List.of(".py"), List.of("node_modules", "dist", "build", "target", "vendor", ".venv", "venv",
+                ".next", "out", "coverage", ".gradle", ".idea", "__pycache__"),
+                200_000, 100, 5000, Duration.ofMinutes(15));
+    }
+
     private static RepoChunker chunker(long maxFileBytes) throws IOException {
-        return new RepoChunker(new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32, 256), rule());
+        return new RepoChunker(defaultProps(maxFileBytes), rule());
     }
 
     private void write(String rel, String content) throws IOException {
