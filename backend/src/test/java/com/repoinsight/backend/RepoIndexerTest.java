@@ -122,7 +122,7 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markFailed(KEY, SHA, "No indexable files or README were found.");
+        verify(status).markFailed(KEY, SHA, "No Python files or README were found to index.");
         verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
     }
 

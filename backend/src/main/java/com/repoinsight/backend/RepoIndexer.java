@@ -104,7 +104,7 @@ public class RepoIndexer {
             RepoChunker.Chunked chunked = runner.withPinnedCheckout(repo, sha, root -> chunker.chunk(root, result));
             List<RepoChunker.ChunkRow> rows = chunked.chunks();
             if (rows.isEmpty()) {
-                status.markFailed(key, sha, "No indexable files or README were found.");
+                status.markFailed(key, sha, "No Python files or README were found to index.");
                 return;
             }
             checkDeadline(deadline);
