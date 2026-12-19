@@ -116,9 +116,14 @@ public class OpenAiCompatibleClient implements LlmClient {
             if (status == 503) {
                 throw new ModelFailed("503", retry);
             }
-            log.warn("Model {} returned HTTP {}: {}", model, status, detail);
+            if (status == 404) {
+                log.error("Model {} is not available for this key; check APP_CHAT_MODELS", model);
+            } else {
+                log.warn("Model {} returned HTTP {}: {}", model, status, detail);
+            }
             throw new LlmUnavailableException(switch (status) {
                 case 401, 403 -> "The language model service rejected our credentials.";
+                case 404 -> "The language model is not available right now; please try again later.";
                 case 429 -> "The language model is rate limited; try again later.";
                 default -> "The language model service returned an error (HTTP " + status + ").";
             }, retry);

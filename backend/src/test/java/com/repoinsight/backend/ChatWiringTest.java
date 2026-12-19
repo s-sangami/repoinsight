@@ -1,5 +1,6 @@
 package com.repoinsight.backend;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -10,6 +11,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+
+import java.util.List;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -56,6 +59,16 @@ class ChatWiringTest {
             assertTrue(ctx.getStartupFailure() == null, String.valueOf(ctx.getStartupFailure()));
             assertNotNull(ctx.getBean(ChatController.class));
             assertNotNull(ctx.getBean(LlmClient.class));
+        });
+    }
+
+    @Test
+    void commaSeparatedModelsEnvVarBindsToList() {
+        runner.withPropertyValues("app.chat.enabled=true", "app.chat.api-key=placeholder-not-a-real-key",
+                "app.chat.models=alpha,bravo,charlie").run(ctx -> {
+            assertTrue(ctx.getStartupFailure() == null, String.valueOf(ctx.getStartupFailure()));
+            ChatProperties props = ctx.getBean(ChatProperties.class);
+            assertEquals(List.of("alpha", "bravo", "charlie"), props.models());
         });
     }
 }

@@ -164,4 +164,47 @@ class OpenAiCompatibleClientTest {
         server.stop(0);
         assertThrows(LlmUnavailableException.class, () -> client(Duration.ofSeconds(2), "m1").complete("s", "u"));
     }
+
+    @Test
+    void fallbackModelNameAppearsInResponseMetadataOn503() {
+        replies.add(Reply.status(503, "{\"error\":\"busy\"}"));
+        replies.add(Reply.ok("fallback answer", "fallback-served"));
+        LlmClient.Completion c = client(Duration.ofSeconds(5), "primary", "fallback").complete("sys", "user");
+        assertEquals("fallback answer", c.text());
+        assertEquals("fallback-served", c.model());
+        assertEquals(List.of("primary", "fallback"), requestedModels);
+    }
+
+    @Test
+    void fallbackModelNameAppearsInResponseMetadataOnTimeout() {
+        replies.add(new Reply(200, "{}", null, 1500));
+        replies.add(Reply.ok("fast fallback", "fallback-served"));
+        LlmClient.Completion c = client(Duration.ofMillis(300), "primary", "fallback").complete("sys", "user");
+        assertEquals("fast fallback", c.text());
+        assertEquals("fallback-served", c.model());
+        assertEquals(List.of("primary", "fallback"), requestedModels);
+    }
+
+    @Test
+    void a404StopsTheChainAndMentionsTheModelAndAppChatModels() {
+        replies.add(Reply.status(404, "{\"error\":\"model not found\"}"));
+        replies.add(Reply.ok("should not be reached", "m2"));
+        LlmUnavailableException e = assertThrows(LlmUnavailableException.class,
+                () -> client(Duration.ofSeconds(5), "bad-model", "m2").complete("s", "u"));
+        assertEquals(List.of("bad-model"), requestedModels, "404 must not try the next model");
+        assertFalse(e.getMessage().contains("bad-model"), "model name must not leak to the client");
+        assertFalse(e.getMessage().contains("APP_CHAT_MODELS"), "internal config hint must not leak to the client");
+    }
+
+    @Test
+    void fallbackWithThoughtSignatureInResponseBody() {
+        replies.add(Reply.status(503, "{\"error\":\"busy\"}"));
+        String body = "{\"model\":\"fallback-served\",\"choices\":[{\"message\":{\"content\":\"thought answer\"},"
+                + "\"finish_reason\":\"stop\"}],\"extra_content\":{\"google\":{\"thought_signature\":\"abc123sig\"}}}";
+        replies.add(new Reply(200, body, null, 0));
+        LlmClient.Completion c = client(Duration.ofSeconds(5), "primary", "fallback").complete("sys", "user");
+        assertEquals("thought answer", c.text());
+        assertEquals("fallback-served", c.model());
+        assertEquals(List.of("primary", "fallback"), requestedModels);
+    }
 }

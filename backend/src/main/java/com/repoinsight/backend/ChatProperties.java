@@ -16,7 +16,7 @@ public record ChatProperties(
         @DefaultValue("false") boolean enabled,
         @DefaultValue("") String apiKey,
         @DefaultValue("https://generativelanguage.googleapis.com/v1beta/openai/") String baseUrl,
-        @DefaultValue({"gemini-3.8-flash", "gemini-3.8-flash-lite"}) List<String> models,
+        @DefaultValue({"gemini-3.8-flash", "gemini-3.5-flash-lite"}) List<String> models,
         @DefaultValue("45s") Duration timeout,
         @DefaultValue("4096") int maxOutputTokens,
         @DefaultValue("5") int topK,
