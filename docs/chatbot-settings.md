@@ -34,6 +34,7 @@ Why: the chatbot can answer "who owns this?" and "what changes with it?" from me
 | Model | `all-MiniLM-L6-v2` (about 256-token input limit) |
 | Dimension | 384. Must match the pgvector column exactly. Changing it later means re-embedding everything |
 | Similarity | Cosine |
+| `app.index.embed-max-seq-length` | Default 256. The maximum number of word-piece tokens the BERT tokenizer keeps per chunk before embedding. Valid range: 1 to 510 (the ONNX model accepts at most 512, with 2 reserved for `[CLS]` and `[SEP]`). The startup check rejects values outside this range. Already-indexed repos keep their old vectors until re-indexed |
 
 ## 3. Retrieval
 
