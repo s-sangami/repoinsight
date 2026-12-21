@@ -293,7 +293,6 @@ class OpenAiCompatibleClientTest {
     @Test
     void malformedAndHtmlBodiesDoNotThrow() {
         replies.add(Reply.status(502, "<html><body>Bad Gateway</body></html>"));
-        replies.add(Reply.ok("ok", "m2"));
 
         ListAppender<ILoggingEvent> logs = attachLogCapture();
         assertThrows(LlmUnavailableException.class,

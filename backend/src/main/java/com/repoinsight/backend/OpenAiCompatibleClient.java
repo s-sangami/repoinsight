@@ -30,7 +30,8 @@ import tools.jackson.databind.json.JsonMapper;
  * once with {@link LlmUnavailableException}.
  *
  * <p>The key goes in the Authorization header only. Headers are never logged, and provider error
- * text is logged (shortened) but never copied into the exception message.
+ * text is never logged or copied into the exception message; only the HTTP status and a sanitised
+ * error code are logged.
  */
 @Component
 @ConditionalOnProperty(prefix = "app.chat", name = "enabled", havingValue = "true")
@@ -38,7 +39,6 @@ public class OpenAiCompatibleClient implements LlmClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiCompatibleClient.class);
     private static final Pattern RETRY_AFTER_IN_BODY = Pattern.compile("\"retry_after\"\\s*:\\s*(\\d+)");
-
 
     /** A failure worth retrying with the next model. */
     private static final class ModelFailed extends Exception {

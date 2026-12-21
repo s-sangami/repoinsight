@@ -112,7 +112,7 @@ A missing `riskLevel` is written as `n/a` and a missing `topOwner` as `unknown`.
 | Messages | One system message, one user message. No history |
 | Max output tokens | 16000 for Claude; 4096 for OpenAI-compatible endpoints (free routed models cap output lower) |
 | Timeout | 45 s without a response for OpenAI-compatible endpoints |
-| Fallback | The model setting is an ordered list (default `groq/openai/gpt-oss-120b`, then `gemini/gemini-3.8-flash`). The next model is tried when one answers 503, 404 (model not found), times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
+| Fallback | The model setting is an ordered list (default `gemini-3.8-flash`, then `gemini-3.5-flash-lite`). The next model is tried when one answers 503, 404 (model not found), times out, or returns a blank answer; any other error stops. `LLM_UNAVAILABLE` (section 5) is returned only when every model failed, and the response's `model` is the one that answered |
 | Temperature | 0.1 |
 | Providers | `ask.py` (the Python reference): Anthropic API (default model `claude-haiku-4-5`) or any OpenAI-compatible endpoint. The Java service: one OpenAI-compatible client. In production it calls Gemini's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/`) with the model list `gemini-3.8-flash`, then `gemini-3.5-flash-lite`; for local development set `app.chat.base-url` to OmniRoute (`http://localhost:20128/v1`) and list its model names (section 8) |
 | Keys | `ask.py`: `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. The Java service: `GEMINI_API_KEY`, from the environment only (in production injected from AWS Secrets Manager); never written to a file, logged, returned, or put in a test. Request headers are never logged. With chat enabled and the variable missing the service refuses to start |
@@ -133,7 +133,7 @@ Flat error shape, `api-contract.md` section 5.
 
 "Not analysed" is decided from the index rows: a repo with no row at all is `REPO_NOT_FOUND`; a repo with rows but none ready (still pending, or failed) is `REPO_NOT_INDEXED`. The rate limit is checked first, before the question is read, so a rejected request still counts toward it.
 
-Provider error text is logged but not copied into `message`, since it can carry account details. The message says which kind of failure it was, e.g. "The language model is busy; try again in 24 seconds."
+Provider response text is no longer logged; only the HTTP status and a sanitised error code (extracted from the provider's `error.status` or `error.code` field) are logged. When every configured model returns 404 (model not found), the client gets the generic `LLM_UNAVAILABLE` message ("The language model is busy; try again shortly." — `OpenAiCompatibleClient.java:96`). The `message` never copies provider text, since it can carry account details.
 
 An answer that says `not in the retrieved context` is a normal 200, not an error.
 
