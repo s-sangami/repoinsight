@@ -28,8 +28,10 @@ class FlatErrorBodyTest {
     void setUp() {
         jobs = mock(AnalysisJobService.class);
         github = mock(GithubRepoInfoClient.class);
+        AnalysisProperties props = mock(AnalysisProperties.class);
+        when(props.requestsPerMinute()).thenReturn(5);
         mvc = MockMvcBuilders
-                .standaloneSetup(new AnalyzeController(jobs, github, mock(AnalysisProperties.class)))
+                .standaloneSetup(new AnalyzeController(jobs, github, props))
                 .setControllerAdvice(new ApiExceptionHandler(), new AnalyzeApiExceptionHandler())
                 .build();
     }

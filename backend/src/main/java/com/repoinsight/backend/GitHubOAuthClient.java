@@ -16,8 +16,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Exchanges the OAuth {@code code} for the user's access token. The token is returned to the
- * caller for immediate use and is never stored or logged; neither are the code, the client secret
- * or GitHub's response body.
+ * caller for immediate use and is never stored or logged; neither are the code or the client secret.
+ * Of GitHub's response body, only the {@code error} and {@code error_description} fields of a failed
+ * exchange are logged, on one line and shortened.
  */
 @Service
 public class GitHubOAuthClient {
@@ -82,7 +83,7 @@ public class GitHubOAuthClient {
         // GitHub answers 200 with an "error" field for a bad, used or expired code
         if (body == null || body.error() != null || body.accessToken() == null || body.accessToken().isBlank()) {
             log.warn("GitHub token exchange failed: error={} description={}",
-                    body == null ? "null_response" : body.error(),
+                    body == null ? "null_response" : GitHubAppAuth.sanitize(body.error()),
                     body == null ? null : GitHubAppAuth.sanitize(body.errorDescription()));
             throw new AnalysisException(ErrorCode.UNAUTHORIZED, "GitHub sign-in failed.");
         }
