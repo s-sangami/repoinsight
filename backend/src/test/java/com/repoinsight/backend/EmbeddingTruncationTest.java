@@ -40,14 +40,6 @@ class EmbeddingTruncationTest {
         return sb.toString();
     }
 
-    private static String truncateToWordPieces(String text, int maxPieces) {
-        // Rough truncation by whitespace tokens — the model tokenizer does subwords,
-        // but for a text of repeated plain words, whitespace split is a close proxy.
-        // The real test is that the full text at maxSeqLength N gives the same vector
-        // as the full text at maxSeqLength N (the model's own tokenizer truncates).
-        return text;
-    }
-
     @Test
     void truncationAt256MatchesFullTextAt256() {
         MiniLmEmbedder at256 = new MiniLmEmbedder(256);
