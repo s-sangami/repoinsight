@@ -11,7 +11,7 @@ import RiskBadge from '../components/RiskBadge'
 const NOTE =
   'AI-generated overview. It may contain inaccuracies, so verify against the code.'
 
-const DEMOS = [
+const DEMOS = !USE_MOCK ? [] : [
   'pallets/flask',
   'psf/requests',
   'psf/black',
