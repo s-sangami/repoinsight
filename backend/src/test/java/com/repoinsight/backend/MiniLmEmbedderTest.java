@@ -77,7 +77,7 @@ class MiniLmEmbedderTest {
     }
 
     @Test
-    void repeatedEmbedCallsDoNotLeakThreads() {
+    void repeatedEmbedCallsReuseTheBoundedThreadPool() {
         MiniLmEmbedder embedder = new MiniLmEmbedder();
         // warm up — first call creates the thread pool
         embedder.embed(List.of("warm up"));
