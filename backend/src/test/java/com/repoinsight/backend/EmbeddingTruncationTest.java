@@ -41,15 +41,32 @@ class EmbeddingTruncationTest {
     }
 
     @Test
-    void truncationAt256MatchesFullTextAt256() {
+    void longTextAt256EqualsFirst256WordPiecesAndDiffersFrom128() {
+        String full = longText();
+        // Build a prefix that fits in 256 word pieces but not the full text.
+        // The tokenizer does subwords, but for plain repeated words whitespace-split
+        // tokens approximate word pieces closely enough.
+        String[] words = full.split("\\s+");
+        StringBuilder prefix = new StringBuilder();
+        for (int i = 0; i < Math.min(256, words.length); i++) {
+            if (i > 0) prefix.append(' ');
+            prefix.append(words[i]);
+        }
+
         MiniLmEmbedder at256 = new MiniLmEmbedder(256);
-        String text = longText();
+        MiniLmEmbedder at128 = new MiniLmEmbedder(128);
 
-        float[] full = at256.embed(List.of(text)).get(0);
-        float[] again = at256.embed(List.of(text)).get(0);
+        float[] vFull256 = at256.embed(List.of(full)).get(0);
+        float[] vPrefix256 = at256.embed(List.of(prefix.toString())).get(0);
+        float[] vFull128 = at128.embed(List.of(full)).get(0);
 
-        // Same embedder, same text → identical vector
-        assertEquals(1.0, cosine(full, again), 1e-6);
+        double cosFullVsPrefix = cosine(vFull256, vPrefix256);
+        double cosFullVs128 = cosine(vFull256, vFull128);
+
+        assertEquals(1.0, cosFullVsPrefix, 1e-4,
+                "full text at max 256 should equal its first 256 word pieces, got cosine=" + cosFullVsPrefix);
+        assertTrue(cosFullVs128 < 0.999,
+                "full text at 256 should differ from full text at 128, got cosine=" + cosFullVs128);
     }
 
     @Test
