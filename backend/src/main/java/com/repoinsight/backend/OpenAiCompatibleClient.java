@@ -30,7 +30,8 @@ import tools.jackson.databind.json.JsonMapper;
  * once with {@link LlmUnavailableException}.
  *
  * <p>The key goes in the Authorization header only. Headers are never logged, and provider error
- * text is logged (shortened) but never copied into the exception message.
+ * text is never logged or copied into the exception message; only the HTTP status and a sanitised
+ * error code are logged.
  */
 @Component
 @ConditionalOnProperty(prefix = "app.chat", name = "enabled", havingValue = "true")
@@ -38,7 +39,6 @@ public class OpenAiCompatibleClient implements LlmClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiCompatibleClient.class);
     private static final Pattern RETRY_AFTER_IN_BODY = Pattern.compile("\"retry_after\"\\s*:\\s*(\\d+)");
-    private static final int LOG_BODY_CHARS = 300;
 
     /** A failure worth retrying with the next model. */
     private static final class ModelFailed extends Exception {
@@ -111,12 +111,20 @@ public class OpenAiCompatibleClient implements LlmClient {
                     .body(json.writeValueAsString(body)).retrieve().body(String.class);
         } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();
-            String detail = shorten(e.getResponseBodyAsString());
             Long retry = retryAfter(e);
             if (status == 503) {
                 throw new ModelFailed("503", retry);
             }
-            log.warn("Model {} returned HTTP {}: {}", model, status, detail);
+            if (status == 404) {
+                log.error("Model {} is not available for this key; check APP_CHAT_MODELS", model);
+                throw new ModelFailed("404", null);
+            }
+            String errorCode = extractErrorCode(e.getResponseBodyAsString());
+            if (errorCode != null) {
+                log.warn("Model {} returned HTTP {} (error code: {})", model, status, errorCode);
+            } else {
+                log.warn("Model {} returned HTTP {}", model, status);
+            }
             throw new LlmUnavailableException(switch (status) {
                 case 401, 403 -> "The language model service rejected our credentials.";
                 case 429 -> "The language model is rate limited; try again later.";
@@ -140,7 +148,12 @@ public class OpenAiCompatibleClient implements LlmClient {
         String text = choice.path("message").path("content").asString("");
         if (text.isBlank()) {
             if (choice.isMissingNode()) {
-                log.warn("Model {} response had no choices: {}", model, shorten(raw));
+                String errorCode = extractErrorCode(raw);
+                if (errorCode != null) {
+                    log.warn("Model {} response had no choices (error code: {})", model, errorCode);
+                } else {
+                    log.warn("Model {} response had no choices", model);
+                }
                 throw new LlmUnavailableException("The language model service returned an unexpected response.", null);
             }
             throw new ModelFailed("empty answer (finish_reason: " + choice.path("finish_reason").asString("?") + ")", null);
@@ -171,11 +184,33 @@ public class OpenAiCompatibleClient implements LlmClient {
         return m.find() ? Long.parseLong(m.group(1)) : null;
     }
 
-    private static String shorten(String s) {
-        if (s == null) {
-            return "";
+    private String extractErrorCode(String body) {
+        if (body == null || body.isBlank()) return null;
+        try {
+            JsonNode root = json.readTree(body);
+            JsonNode errorNode;
+            if (root.isArray()) {
+                errorNode = root.path(0).path("error");
+            } else {
+                errorNode = root.path("error");
+            }
+            if (errorNode.isMissingNode()) return null;
+            String status = errorNode.path("status").asString("");
+            if (!status.isBlank()) return sanitiseCode(status);
+            String code = errorNode.path("code").asString("");
+            return code.isBlank() ? null : sanitiseCode(code);
+        } catch (RuntimeException e) {
+            return null;
         }
-        String flat = s.replaceAll("\\s+", " ");
-        return flat.length() <= LOG_BODY_CHARS ? flat : flat.substring(0, LOG_BODY_CHARS) + "...";
     }
+
+    private static String sanitiseCode(String s) {
+        String clean = s.codePoints()
+                .filter(cp -> cp >= 0x20 && cp != 0x7F && cp != 0x85 && cp != 0x2028 && cp != 0x2029)
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString()
+                .strip();
+        return clean.length() <= 64 ? clean : clean.substring(0, 64);
+    }
+
 }
