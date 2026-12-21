@@ -133,7 +133,7 @@ Flat error shape, `api-contract.md` section 5.
 
 "Not analysed" is decided from the index rows: a repo with no row at all is `REPO_NOT_FOUND`; a repo with rows but none ready (still pending, or failed) is `REPO_NOT_INDEXED`. The rate limit is checked first, before the question is read, so a rejected request still counts toward it.
 
-Provider response text is no longer logged; only the HTTP status and a sanitised error code (extracted from the provider's `error.status` or `error.code` field) are logged. When every configured model returns 404 (model not found), the client gets the generic `LLM_UNAVAILABLE` message ("The language model is busy; try again shortly." — `OpenAiCompatibleClient.java:96`). The `message` never copies provider text, since it can carry account details.
+Provider response text is never logged; only the HTTP status and a sanitised error code (taken from the provider's `error.status` or `error.code` field) are logged. The `message` never copies provider text, since it can carry account details. It says which kind of failure it was, e.g. "The language model is busy; try again in 24 seconds." When every configured model returns 404 (model not found), the client gets the generic `LLM_UNAVAILABLE` message "The language model is busy; try again shortly."
 
 An answer that says `not in the retrieved context` is a normal 200, not an error.
 
