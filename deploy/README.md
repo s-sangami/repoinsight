@@ -232,5 +232,14 @@ Poll the returned `jobId` until `status` is `done`, then retry the onboarding en
 ## 8. Open items
 
 - ~~Frontend serving strategy~~: resolved — Caddy serves `dist/` on the same origin and proxies `/api/*` and `/auth/*` to the backend (see section 6).
-- TODO for Sangami: decide on a custom domain or confirm sslip.io is acceptable for the demo.
-- TODO for Sangami: confirm backup strategy for the RDS instance (automated snapshots are on by default, but retention period should be agreed).
+- ~~Demo domain~~: sslip.io. If Let's Encrypt rate-limits the certificate, switch to a DuckDNS subdomain on the day — update the domain in the Caddyfile, `APP_FRONTEND_URL` in `.env`, and the GitHub App's callback URL and webhook URL.
+- ~~RDS backup~~: automated backup retention 1 day, smallest working instance class (db.t3.micro), single-AZ. The instance is deleted after the demo.
+
+### After the demo
+
+Delete these resources so nothing keeps billing:
+
+1. RDS instance (delete, skip final snapshot)
+2. EC2 instance and its Elastic IP
+3. Secrets Manager secrets (`repoinsight/*`)
+4. The GitHub App (or disable the webhook and revoke the private key)
