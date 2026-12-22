@@ -9,23 +9,24 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       SERVER_PORT: "8080"
-      SPRING_DATASOURCE_URL: ${DB_URL}
-      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      GITHUB_APP_ID: ${GITHUB_APP_ID}
-      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY}
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
-      GITHUB_OAUTH_CALLBACK_URL: ${GITHUB_OAUTH_CALLBACK_URL}
-      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET}
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      SPRING_DATASOURCE_URL: ${DB_URL:?DB_URL is required — JDBC URL from the RDS console}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?DB_USERNAME is required — Postgres user from RDS setup}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required — from Secrets Manager}
+      GITHUB_APP_ID: ${GITHUB_APP_ID:?GITHUB_APP_ID is required — numeric ID from the GitHub App settings}
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:?GITHUB_APP_PRIVATE_KEY is required — from Secrets Manager}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?GITHUB_CLIENT_ID is required — OAuth client ID from the GitHub App}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?GITHUB_CLIENT_SECRET is required — from Secrets Manager}
+      GITHUB_OAUTH_CALLBACK_URL: ${GITHUB_OAUTH_CALLBACK_URL:?GITHUB_OAUTH_CALLBACK_URL is required — must match the GitHub App callback}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:?GITHUB_WEBHOOK_SECRET is required — from Secrets Manager}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY is required — from Secrets Manager}
       ANALYSIS_SCORER: java
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
-      APP_CHAT_ENABLED: "true"
+      APP_CHAT_ENABLED: "${APP_CHAT_ENABLED:-true}"
       APP_CHAT_MODELS: "${APP_CHAT_MODELS:-gemini-3.8-flash,gemini-3.5-flash-lite}"
       APP_SYNC_ENABLED: "false"
       APP_FRONTEND_URL: ${APP_FRONTEND_URL:?set the public https URL}
-      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-}
+      APP_INDEX_EXTENSIONS: "${APP_INDEX_EXTENSIONS:-.py,.java,.js,.jsx,.ts,.tsx,.go}"
+      APP_CORS_ALLOWED_ORIGINS: "${APP_CORS_ALLOWED_ORIGINS:-${APP_FRONTEND_URL}}"
       GEMINI_MAX_OUTPUT_TOKENS: "${GEMINI_MAX_OUTPUT_TOKENS:-4096}"
       ANALYSIS_REQUESTS_PER_MINUTE: "${ANALYSIS_REQUESTS_PER_MINUTE:-5}"
       APP_CHAT_REQUESTS_PER_MINUTE: "${APP_CHAT_REQUESTS_PER_MINUTE:-10}"
@@ -33,25 +34,3 @@ services:
       APP_SETTINGS_WRITES_PER_MINUTE: "${APP_SETTINGS_WRITES_PER_MINUTE:-10}"
       APP_INSTALLATIONS_READS_PER_MINUTE: "${APP_INSTALLATIONS_READS_PER_MINUTE:-60}"
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    image: pgvector/pgvector:pg16
-    container_name: repoinsight-db
-    # No ports: block — Postgres must NOT be published to the host in production
-    environment:
-      POSTGRES_DB: repoinsight
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - repoinsight-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d repoinsight"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  repoinsight-data:

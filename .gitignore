@@ -1,6 +1,7 @@
 repos/
 *.csv
 .env
+deploy.env
 __pycache__/
 .gh_cache/
 
