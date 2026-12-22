@@ -3,7 +3,6 @@ package com.repoinsight.backend;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,7 +32,6 @@ public class MiniLmEmbedder implements ChunkEmbedder {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final int maxSeqLength;
-    private volatile OnnxBertBiEncoder encoder;
     private volatile InProcessWrapper wrapper;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -99,8 +97,7 @@ public class MiniLmEmbedder implements ChunkEmbedder {
         if (w == null) {
             synchronized (this) {
                 if (wrapper == null) {
-                    encoder = buildEncoder(maxSeqLength);
-                    wrapper = new InProcessWrapper(encoder);
+                    wrapper = new InProcessWrapper(buildEncoder(maxSeqLength));
                 }
                 w = wrapper;
             }
