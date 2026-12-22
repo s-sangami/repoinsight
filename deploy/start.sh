@@ -34,6 +34,11 @@ read_secret repoinsight/github-client-secret      GITHUB_CLIENT_SECRET
 read_secret repoinsight/github-webhook-secret     GITHUB_WEBHOOK_SECRET
 read_secret repoinsight/gemini-api-key            GEMINI_API_KEY
 
-# Start the stack from the repo root (one directory up from deploy/).
+# Run compose from the repo root (one directory up from deploy/).
+# Default to "up -d" when no arguments are given.
 cd "$(dirname "$0")/.."
-exec docker compose -f docker-compose.prod.yml up -d
+if [[ $# -eq 0 ]]; then
+    exec docker compose -f docker-compose.prod.yml up -d
+else
+    exec docker compose -f docker-compose.prod.yml "$@"
+fi

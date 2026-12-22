@@ -245,14 +245,25 @@ bash deploy/start.sh
 
 The backend starts on port 8080 (bound to `127.0.0.1` only). Caddy proxies it on 443.
 
-### Check logs
+### Operating the stack
+
+Because `docker-compose.prod.yml` uses `${VAR:?message}` for required variables, plain `docker compose` commands fail in a fresh shell where the variables are not set. Use `deploy/start.sh` — it loads the secrets and settings, then passes its arguments to compose:
 
 ```bash
-# Backend logs
-docker compose -f docker-compose.prod.yml logs -f backend
+./deploy/start.sh                # default: up -d
+./deploy/start.sh logs -f backend
+./deploy/start.sh ps
+./deploy/start.sh down
+./deploy/start.sh up -d --build  # rebuild after a code change
+```
 
-# Database logs
-docker compose -f docker-compose.prod.yml logs -f db
+Alternatively, use plain Docker commands that need no variables:
+
+```bash
+docker ps                                    # list running containers
+docker logs -f repoinsight-backend           # backend logs
+docker logs -f repoinsight-db                # database logs
+docker restart repoinsight-backend           # restart the backend
 ```
 
 ### Health check
