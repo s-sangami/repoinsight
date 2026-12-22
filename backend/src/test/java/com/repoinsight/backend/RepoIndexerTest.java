@@ -1,5 +1,6 @@
 package com.repoinsight.backend;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,7 +48,8 @@ class RepoIndexerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256);
+        props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15));
         schema = mock(IndexSchemaInitializer.class);
         when(schema.chunkTableReady()).thenReturn(true);
         status = mock(IndexStatusStore.class);
@@ -121,8 +123,16 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markFailed(KEY, SHA, "No Python files or README were found to index.");
+        verify(status).markFailed(KEY, SHA, "No .py files or README were found to index.");
         verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
+    }
+
+    @Test
+    void noFilesMessageIncludesConfiguredExtensions() {
+        IndexingProperties multi = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py", ".java"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15));
+        RepoIndexer idx = new RepoIndexer(multi, schema, status, runner, chunker, embedder, chunks, overview);
+        assertEquals("No .py, .java files or README were found to index.", idx.noFilesMessage());
     }
 
     @Test
@@ -171,7 +181,8 @@ class RepoIndexerTest {
         assertFalse(indexer.requestIndex(REPO, SHA, RESULT));
 
         when(schema.chunkTableReady()).thenReturn(true);
-        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32, 256),
+        RepoIndexer off = new RepoIndexer(new IndexingProperties(false, 200, 2, Duration.ofMinutes(30), 1, 32, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15)),
                 schema, status, runner, chunker, embedder, chunks, overview);
         assertFalse(off.requestIndex(REPO, SHA, RESULT));
 
@@ -240,5 +251,28 @@ class RepoIndexerTest {
         real.index(REPO, KEY, SHA, RESULT);
 
         verify(status).markReady(KEY, SHA, 1, 1, "Pytest is a testing framework.", "gemini-test");
+    }
+
+    @Test
+    void timeoutBeforeDbWriteWritesNothingPartial() throws Exception {
+        IndexingProperties tinyTimeout = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofNanos(1));
+        RepoIndexer timed = new RepoIndexer(tinyTimeout, schema, status, runner, chunker, embedder, chunks, overview);
+        chunked(1);
+        // embedder is fast, but the 1ns deadline will have passed by the time we reach the DB-write check
+        timed.index(REPO, KEY, SHA, RESULT);
+        verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
+        verify(status).markFailed(eq(KEY), eq(SHA), org.mockito.ArgumentMatchers.contains("timed out"));
+    }
+
+    @Test
+    void timeoutBeforeOverviewWritesNothingPartial() throws Exception {
+        IndexingProperties tinyTimeout = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofNanos(1));
+        RepoIndexer timed = new RepoIndexer(tinyTimeout, schema, status, runner, chunker, embedder, chunks, overview);
+        chunked(1);
+        timed.index(REPO, KEY, SHA, RESULT);
+        verify(overview, never()).generate(anyString(), any(), any());
+        verify(status, never()).markReady(anyString(), anyString(), anyInt(), anyInt(), any(), any());
     }
 }

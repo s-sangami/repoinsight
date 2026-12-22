@@ -99,21 +99,28 @@ public class RepoIndexer {
 
     void index(RepoUrl repo, String key, String sha, JsonNode result) {
         log.info("Indexing {} at {}", key, sha);
+        long deadline = System.nanoTime() + props.timeout().toNanos();
         try {
             RepoChunker.Chunked chunked = runner.withPinnedCheckout(repo, sha, root -> chunker.chunk(root, result));
             List<RepoChunker.ChunkRow> rows = chunked.chunks();
             if (rows.isEmpty()) {
-                status.markFailed(key, sha, "No Python files or README were found to index.");
+                status.markFailed(key, sha, noFilesMessage());
                 return;
             }
-            chunks.replaceForCommit(key, sha, rows, embedAll(rows));
-            // the overview is attempted first and stored together with ready; it can never fail the index
+            checkDeadline(deadline);
+            List<float[]> vectors = embedAll(rows, deadline);
+            checkDeadline(deadline);
+            chunks.replaceForCommit(key, sha, rows, vectors);
+            checkDeadline(deadline);
             Optional<OverviewGenerator.Overview> ov = generateOverview(key, chunked.readme(), result);
             status.markReady(key, sha, chunked.fileCount(), rows.size(),
                     ov.map(OverviewGenerator.Overview::text).orElse(null),
                     ov.map(OverviewGenerator.Overview::model).orElse(null));
             log.info("Indexed {} at {}: {} chunks from {} files", key, sha, rows.size(), chunked.fileCount());
             retire(key);
+        } catch (IndexingTimeoutException e) {
+            log.warn("Indexing timed out for {} at {} after {}", key, sha, props.timeout());
+            status.markFailed(key, sha, "Indexing timed out after " + props.timeout().toSeconds() + "s.");
         } catch (AnalysisException e) {
             log.warn("Indexing failed for {} at {}: {} - {}", key, sha, e.code(), e.getMessage());
             status.markFailed(key, sha, e.getMessage());
@@ -126,10 +133,21 @@ public class RepoIndexer {
         }
     }
 
-    private List<float[]> embedAll(List<RepoChunker.ChunkRow> rows) {
+    static void checkDeadline(long deadlineNanos) {
+        if (System.nanoTime() - deadlineNanos >= 0) {
+            throw new IndexingTimeoutException();
+        }
+    }
+
+    static final class IndexingTimeoutException extends RuntimeException {
+        IndexingTimeoutException() { super("indexing timeout"); }
+    }
+
+    private List<float[]> embedAll(List<RepoChunker.ChunkRow> rows, long deadline) {
         List<float[]> out = new ArrayList<>(rows.size());
         int batch = Math.max(1, props.embedBatchSize());
         for (int from = 0; from < rows.size(); from += batch) {
+            checkDeadline(deadline);
             List<String> texts = new ArrayList<>();
             for (RepoChunker.ChunkRow r : rows.subList(from, Math.min(from + batch, rows.size()))) {
                 texts.add(r.text());
@@ -146,6 +164,11 @@ public class RepoIndexer {
         } catch (RuntimeException e) {
             log.warn("Could not remove old index data for {}", key, e);
         }
+    }
+
+    String noFilesMessage() {
+        List<String> exts = props.extensions();
+        return "No " + String.join(", ", exts) + " files or README were found to index.";
     }
 
     /** Empty if Gemini is not configured, failed or timed out; never throws. */

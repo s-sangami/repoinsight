@@ -10,7 +10,7 @@ Owner: Sangami (settings and evaluation). Vasuki ports them to LangChain4j + pgv
 
 | Setting | Value | Why |
 |---|---|---|
-| Language order | Python function chunking first | Python is the first language supported; other languages follow once it works |
+| Language order | Configured via `app.index.extensions` (default `.py`). Python chunks are never counted against the total chunk cap; non-Python chunks are capped at `app.index.max-chunks` | A repo in an unsupported language that contains only a README still gets a README-only index |
 | Unit | One chunk per function or class (split on code structure) | Cutting code in the middle of a function loses its meaning |
 | Chunk size | About 200 tokens, 30 tokens overlap | all-MiniLM-L6-v2 has a limit of about 256 tokens and silently truncates anything longer, so chunks must stay under it |
 | Stored text | The full function text is stored with the chunk and used in the prompt | The embedding sees only the ~200-token chunk, but the model answers from the whole function |
