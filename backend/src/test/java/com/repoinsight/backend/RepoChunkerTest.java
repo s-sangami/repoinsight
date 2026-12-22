@@ -1,7 +1,6 @@
 package com.repoinsight.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,7 +32,7 @@ class RepoChunkerTest {
     }
 
     private static RepoChunker chunker(long maxFileBytes) throws IOException {
-        return new RepoChunker(new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32), rule());
+        return new RepoChunker(new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), maxFileBytes, 32, 256), rule());
     }
 
     private void write(String rel, String content) throws IOException {

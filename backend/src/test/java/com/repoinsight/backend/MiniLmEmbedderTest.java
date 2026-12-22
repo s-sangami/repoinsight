@@ -1,8 +1,10 @@
 package com.repoinsight.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Assumptions;
@@ -63,5 +65,46 @@ class MiniLmEmbedderTest {
     @Test
     void anEmptyListEmbedsToNothing() {
         assertEquals(List.of(), new MiniLmEmbedder().embed(List.of()));
+    }
+
+    @Test
+    void patchMaxLengthSetsTheValueInTheJsonTree() {
+        byte[] tokenizer = "{\"truncation\":{\"max_length\":128,\"strategy\":\"LongestFirst\"}}".getBytes(StandardCharsets.UTF_8);
+        byte[] patched = MiniLmEmbedder.patchMaxLength(tokenizer, 256);
+        String json = new String(patched, StandardCharsets.UTF_8);
+        assertTrue(json.contains("\"max_length\":256") || json.contains("\"max_length\" : 256"),
+                "patched JSON must contain max_length 256: " + json);
+    }
+
+    @Test
+    void repeatedEmbedCallsReuseTheBoundedThreadPool() {
+        MiniLmEmbedder embedder = new MiniLmEmbedder();
+        // warm up — first call creates the thread pool
+        embedder.embed(List.of("warm up"));
+
+        int before = Thread.getAllStackTraces().size();
+        for (int i = 0; i < 100; i++) {
+            embedder.embed(List.of("batch " + i));
+        }
+        int after = Thread.getAllStackTraces().size();
+        int growth = after - before;
+        System.out.println("Thread count: before=" + before + " after=" + after + " growth=" + growth);
+        // The wrapper's executor is a ThreadPoolExecutor with availableProcessors() core threads
+        // and allowCoreThreadTimeOut(true). With caching, no new threads are created per call.
+        assertTrue(growth <= 2,
+                "thread count grew by " + growth + " over 100 embed calls — the wrapper's executor "
+                + "(ThreadPoolExecutor, core=availableProcessors, allowCoreThreadTimeOut=true) "
+                + "should be reused, not recreated per call");
+    }
+
+    @Test
+    void patchMaxLengthThrowsWhenTruncationNodeIsMissing() {
+        byte[] noTruncation = "{\"model\":{\"type\":\"BPE\"}}".getBytes(StandardCharsets.UTF_8);
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> MiniLmEmbedder.patchMaxLength(noTruncation, 256));
+        assertTrue(ex.getMessage().contains("truncation.max_length"),
+                "error must name the missing node: " + ex.getMessage());
+        assertTrue(ex.getMessage().contains("embed-max-seq-length"),
+                "error must name the property: " + ex.getMessage());
     }
 }
