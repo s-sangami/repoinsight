@@ -11,10 +11,26 @@ Create an RDS instance in ap-south-1:
 - Publicly accessible: **No**
 - Security group: allow inbound 5432 only from the EC2 security group (see section 4)
 
-After the instance is available, connect and enable pgvector:
+After the instance is available, enable pgvector. The application also runs `CREATE EXTENSION IF NOT EXISTS vector` on startup (`IndexSchemaInitializer.java:64` via `index-chunks.sql:2`), so this step is idempotent, but running it manually first confirms the RDS connection works.
+
+Install the PostgreSQL client on the EC2 instance:
+
+```bash
+sudo apt-get install -y postgresql-client
+```
+
+Connect to the RDS instance (the RDS security group must allow port 5432 from the EC2 security group — see section 4). Use an interactive password prompt; never put the password on the command line:
+
+```bash
+psql "host=<rds-endpoint> port=5432 dbname=repoinsight user=<DB_USERNAME> sslmode=require"
+```
+
+Then run:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS vector;
+\dx   -- verify: should list "vector"
+\q
 ```
 
 Save the endpoint, username and password in AWS Secrets Manager (see section 3).
@@ -28,13 +44,28 @@ Save the endpoint, username and password in AWS Secrets Manager (see section 3).
 - Storage: 30 GB gp3 (repos are cloned to disk during analysis)
 - IAM instance role: attach a role with the policy in section 3
 
-Install Docker and Docker Compose:
+Install Docker, Docker Compose and the AWS CLI:
 
 ```bash
 # Ubuntu 24.04
-sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2
+sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 unzip
 sudo systemctl enable --now docker
 sudo usermod -aG docker ubuntu
+
+# AWS CLI v2 (Ubuntu 24.04 has no apt package for it)
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+unzip -qo /tmp/awscliv2.zip -d /tmp
+sudo /tmp/aws/install
+rm -rf /tmp/awscliv2.zip /tmp/aws
+```
+
+Attach the IAM instance role (the role with the `repoinsight/*` policy from section 3) to the EC2 instance in the AWS console (Actions → Security → Modify IAM role). Verify:
+
+```bash
+aws sts get-caller-identity          # must show the role ARN, not a user
+aws secretsmanager get-secret-value \
+  --secret-id repoinsight/db-password \
+  --query SecretString --output text >/dev/null && echo OK
 ```
 
 ## 3. AWS Secrets Manager and IAM
@@ -92,6 +123,8 @@ Non-secret settings go in `/home/ubuntu/deploy.env` (see `deploy/deploy.env.exam
 | `APP_INSTALLATIONS_READS_PER_MINUTE` | `60` | `GET /api/installations` |
 
 Every rate limit must be at least 1; 0 or less stops the backend at startup.
+
+All variables marked "none, required" (plus the five secrets) use `${VAR:?message}` in `docker-compose.prod.yml`. Compose refuses to start and names the missing variable if any is unset or empty.
 
 ## 4. Security groups
 
@@ -241,6 +274,24 @@ curl -s -X POST -H "Content-Type: application/json" \
 ```
 
 Poll the returned `jobId` until `status` is `done`, then retry the onboarding endpoint.
+
+### Survive a reboot
+
+Both services have `restart: unless-stopped` in `docker-compose.prod.yml`. Docker restarts the containers after a reboot using the environment already stored in the container, so `deploy/start.sh` is needed only for the first start, after changing any secret or setting, and whenever the containers are recreated (`docker compose … up --force-recreate`).
+
+Prerequisites for automatic restart:
+
+- Docker must be enabled at boot: `sudo systemctl enable docker` (included in the install steps above).
+- Caddy is a systemd service enabled by the package — it starts automatically on boot.
+
+Reboot test:
+
+```bash
+sudo reboot
+# After the instance comes back:
+docker ps                # both repoinsight-backend and repoinsight-db should be Up
+curl -s -o /dev/null -w "%{http_code}" https://<ELASTIC_IP>.sslip.io/   # should be 200
+```
 
 ## 8. Open items
 
