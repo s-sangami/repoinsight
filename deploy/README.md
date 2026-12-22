@@ -70,9 +70,10 @@ These also go in `.env`; none needs Secrets Manager.
 | Variable | Default | Notes |
 |---|---|---|
 | `APP_FRONTEND_URL` | none, required | The public `https` URL of the dashboard. Compose refuses to start when it is unset or empty. Sign-in redirects the browser here |
-| `APP_CORS_ALLOWED_ORIGINS` | empty | Comma-separated exact origins, no wildcards. Empty means no cross-origin access, and a same-origin dashboard needs none for CORS. **Exception:** saving repo settings (`POST /api/settings/{owner}/{repo}`) returns 403 unless the request's `Origin` is listed, even same-origin |
+| `APP_CORS_ALLOWED_ORIGINS` | `APP_FRONTEND_URL` (via compose) | Comma-separated exact origins, no wildcards. Must be scheme + host only, no trailing slash, no path (e.g. `https://repoinsight.example.com`). Defaults to `APP_FRONTEND_URL` in compose, which is correct when Caddy serves both the frontend and proxies the API on the same origin. Override only when the frontend is on a different origin |
 | `GEMINI_MAX_OUTPUT_TOKENS` | `4096` | Output limit for the onboarding overview; may include reasoning tokens |
-| `APP_CHAT_ENABLED` | `true` (fixed in compose) | `docker-compose.prod.yml` hardcodes it, so `.env` cannot change it |
+| `APP_CHAT_ENABLED` | `true` | Defaults to `true` in compose. When enabled, `GEMINI_API_KEY` must be set — the backend refuses to start without it (`ChatStartupCheck`). Set to `false` to disable chat |
+| `APP_INDEX_EXTENSIONS` | `.py,.java,.js,.jsx,.ts,.tsx,.go` | Comma-separated file extensions the indexer processes. A repo with none of these extensions and only a README gets a README-only index. Adding other languages may need a code change (`NonPythonFileFilter` / `RepoChunker`) or at minimum testing |
 | `ANALYSIS_REQUESTS_PER_MINUTE` | `5` | `POST /api/analyze`, per client IP |
 | `APP_CHAT_REQUESTS_PER_MINUTE` | `10` | Chat, per client IP |
 | `APP_SETTINGS_READS_PER_MINUTE` | `60` | Settings reads, per repo |
@@ -99,15 +100,65 @@ Every rate limit must be at least 1; 0 or less stops the backend at startup.
 
 RDS port 5432 must **never** be open to the public internet.
 
-## 5. Caddy reverse proxy (HTTPS)
+## 5. Build the frontend
 
-Caddy provides automatic HTTPS. For a quick deployment without a custom domain, use sslip.io with the Elastic IP.
+Build on your local machine or in CI — not on the EC2 instance. The t3.medium has 4 GB of RAM, and `npm ci` + `npm run build` with Vite needs Node.js and can use over 1 GB; building locally avoids installing Node on the server and keeps memory free for the JVM.
 
-Sample Caddyfile (save as `/etc/caddy/Caddyfile`):
+```bash
+cd frontend
+npm ci
+npm run build          # output: frontend/dist/
+```
+
+**Important:** `VITE_API_BASE_URL` must be unset or empty for the production build. The frontend's `API_BASE_URL` defaults to `''` (empty string) when the env var is absent (`frontend/src/api/client.js:15`), which makes all API calls relative to the same origin — exactly what a Caddy reverse-proxy setup needs. Setting it to a value would break same-origin requests.
+
+Copy `dist/` to the server:
+
+```bash
+# From your local machine (or CI runner):
+scp -r frontend/dist/ ec2-user@<ELASTIC_IP>:/home/ec2-user/repoinsight-dist/
+
+# Or with rsync (faster for repeat deploys):
+rsync -avz --delete frontend/dist/ ec2-user@<ELASTIC_IP>:/home/ec2-user/repoinsight-dist/
+```
+
+## 6. Caddy reverse proxy (HTTPS)
+
+Caddy provides automatic HTTPS and serves the frontend's static files. It forwards API and auth requests to the backend on `127.0.0.1:8080`.
+
+### Path prefixes
+
+The backend exposes these public path prefixes (found by grepping `@RequestMapping` / `@*Mapping` in the controllers):
+
+| Prefix | Controller | Forwarded? |
+|---|---|---|
+| `/api/*` | AnalysisController, OnboardingController, ChatController, SettingsController, InstallationController, GitHubWebhookController (`/api/github/webhook`) | Yes — `reverse_proxy` |
+| `/auth/*` | GitHubOAuthController (`/auth/github/login`, `/auth/github/callback`) | Yes — `reverse_proxy` |
+| `/ingest`, `/commits`, `/files` | IngestController, FileController | No — internal / sync controllers, `APP_SYNC_ENABLED=false` in prod compose |
+| `/issues`, `/issues/sync`, `/prs`, `/prs/sync` | IssueController, PrController | No — gated by `@ConditionalOnProperty(app.sync.enabled)`, disabled in prod |
+
+Only `/api/*` and `/auth/*` need forwarding. The sync controllers (`/ingest`, `/commits`, `/files`, `/issues`, `/prs`) are disabled by `APP_SYNC_ENABLED: "false"` in compose and do not need Caddy rules.
+
+### Caddyfile
+
+Save as `/etc/caddy/Caddyfile`. Replace `<YOUR_DOMAIN>` with the actual domain or `<ELASTIC_IP>.sslip.io`:
 
 ```
-<ELASTIC_IP>.sslip.io {
-    reverse_proxy localhost:8080
+<YOUR_DOMAIN> {
+    # API and OAuth — forward to the Spring Boot backend
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle /auth/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+
+    # Frontend — serve static files with SPA fallback
+    handle {
+        root * /home/ec2-user/repoinsight-dist
+        try_files {path} /index.html
+        file_server
+    }
 
     header {
         X-Content-Type-Options nosniff
@@ -117,7 +168,7 @@ Sample Caddyfile (save as `/etc/caddy/Caddyfile`):
 }
 ```
 
-Replace `<ELASTIC_IP>` with the actual Elastic IP (dots, not dashes). sslip.io resolves `1.2.3.4.sslip.io` to `1.2.3.4`, and Caddy auto-provisions a Let's Encrypt certificate.
+sslip.io resolves `1.2.3.4.sslip.io` to `1.2.3.4`, and Caddy auto-provisions a Let's Encrypt certificate.
 
 Install and start Caddy:
 
@@ -129,7 +180,13 @@ sudo dnf install -y caddy
 sudo systemctl enable --now caddy
 ```
 
-## 6. Build and start
+After editing the Caddyfile, reload:
+
+```bash
+sudo systemctl reload caddy
+```
+
+## 7. Build and start
 
 On the EC2 instance, clone the repo and run:
 
@@ -172,8 +229,8 @@ curl -s -X POST -H "Content-Type: application/json" \
 
 Poll the returned `jobId` until `status` is `done`, then retry the onboarding endpoint.
 
-## 7. Open items
+## 8. Open items
 
-- TODO for Sangami: confirm the frontend serving strategy (same Caddy instance serving `dist/`, or a separate origin). If separate, `APP_CORS_ALLOWED_ORIGINS` must list that origin, and the Caddyfile needs a second block for the frontend.
+- ~~Frontend serving strategy~~: resolved — Caddy serves `dist/` on the same origin and proxies `/api/*` and `/auth/*` to the backend (see section 6).
 - TODO for Sangami: decide on a custom domain or confirm sslip.io is acceptable for the demo.
 - TODO for Sangami: confirm backup strategy for the RDS instance (automated snapshots are on by default, but retention period should be agreed).
