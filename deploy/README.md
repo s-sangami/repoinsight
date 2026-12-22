@@ -39,7 +39,7 @@ sudo usermod -aG docker ubuntu
 
 ## 3. AWS Secrets Manager and IAM
 
-Store each secret individually in Secrets Manager under the `repoinsight/` prefix:
+Create each secret individually in Secrets Manager under the `repoinsight/` prefix. For every secret, choose **"Other type of secret"** and use the **"Plaintext"** tab (not key/value JSON). For the private key, paste the entire PEM text as plaintext (including the `-----BEGIN` and `-----END` lines).
 
 | Secret name | Variable |
 |---|---|

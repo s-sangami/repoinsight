@@ -9,7 +9,9 @@ if [[ ! -f "$DEPLOY_ENV" ]]; then
     exit 1
 fi
 # shellcheck source=/dev/null
+set -a
 source "$DEPLOY_ENV"
+set +a
 
 # Read secrets from AWS Secrets Manager via the EC2 instance role.
 # Values are exported into the process environment only, never written to disk.
@@ -17,7 +19,7 @@ read_secret() {
     local name="$1" var="$2"
     local value
     if ! value=$(aws secretsmanager get-secret-value \
-            --secret-id "$name" --query SecretString --output text 2>&1); then
+            --secret-id "$name" --query SecretString --output text 2>/dev/null); then
         echo "ERROR: could not read secret '$name' from Secrets Manager." >&2
         echo "Check that the EC2 instance role has secretsmanager:GetSecretValue" >&2
         echo "permission on arn:aws:secretsmanager:*:*:secret:repoinsight/*" >&2
