@@ -226,24 +226,24 @@ class MultiLanguageIndexerTest {
         assertTrue(f.contains("vendor/lib.py"));
     }
 
-    // --- Total cap truncation order ---
+    // --- Total cap truncation order (non-Python only) ---
 
     @Test
-    void totalCapTruncatesInSortedOrderReadmeFirst() throws Exception {
+    void totalCapTruncatesNonPyInSortedOrder() throws Exception {
         var props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
-                List.of(".py"), List.of(), 200_000, 100, 3, Duration.ofMinutes(15)); // cap=3
+                List.of(".py", ".js"), List.of(), 200_000, 100, 2, Duration.ofMinutes(15)); // cap=2
         var chunker = new RepoChunker(props, rule());
         write("README.md", "# Readme\n");
         write("a.py", "x = 1\n");
-        write("b.py", "y = 1\n");
-        write("c.py", "z = 1\n");
+        write("b.js", "var y = 1;\n");
+        write("c.js", "var z = 1;\n");
+        write("d.js", "var w = 1;\n");
         var chunked = chunker.chunk(root, emptyResult());
-        assertEquals(3, chunked.chunks().size());
-        // README comes first (sorted), then a.py, b.py; c.py truncated
-        var chunkFiles = chunked.chunks().stream().map(RepoChunker.ChunkRow::file).toList();
-        assertEquals("README.md", chunkFiles.get(0));
-        assertEquals("a.py", chunkFiles.get(1));
-        assertEquals("b.py", chunkFiles.get(2));
+        var pyAndReadme = chunked.chunks().stream()
+                .filter(r -> r.file().endsWith(".py") || r.file().equals("README.md")).count();
+        var jsChunks = chunked.chunks().stream().filter(r -> r.file().endsWith(".js")).count();
+        assertEquals(2, pyAndReadme, "README and Python must all be kept");
+        assertTrue(jsChunks <= 2, "Non-Python chunks capped at 2, got " + jsChunks);
     }
 
     // --- Timeout ---
@@ -335,19 +335,65 @@ class MultiLanguageIndexerTest {
     // --- Deterministic order: README first, then sorted; tiny cap ---
 
     @Test
-    void tinyCap_readmeKeptAndRestCutInSortedOrder() throws Exception {
+    void tinyCap_readmeAndPyKeptNonPyCutInSortedOrder() throws Exception {
+        var props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py", ".js"), List.of(), 200_000, 100, 1, Duration.ofMinutes(15)); // cap=1
+        var chunker = new RepoChunker(props, rule());
+        write("README.md", "# Hi\n");
+        write("a.py", "a = 1\n");
+        write("b.js", "var b = 1;\n");
+        write("c.js", "var c = 1;\n");
+        var chunked = chunker.chunk(root, emptyResult());
+        var chunkFiles = chunked.chunks().stream().map(RepoChunker.ChunkRow::file).toList();
+        assertTrue(chunkFiles.contains("README.md"), "README must be kept");
+        assertTrue(chunkFiles.contains("a.py"), "Python must be kept");
+        var jsCount = chunkFiles.stream().filter(f -> f.endsWith(".js")).count();
+        assertEquals(1, jsCount, "Only 1 JS chunk should survive the cap");
+    }
+
+    // --- Chunk cap applies only to non-Python chunks ---
+
+    @Test
+    void chunkCapDoesNotTruncatePythonOnlyRepo() throws Exception {
         var props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
                 List.of(".py"), List.of(), 200_000, 100, 2, Duration.ofMinutes(15)); // cap=2
         var chunker = new RepoChunker(props, rule());
-        write("README.md", "# Hi\n");
-        write("z.py", "z = 1\n");
-        write("a.py", "a = 1\n");
-        write("m.py", "m = 1\n");
+        write("a.py", "x = 1\n");
+        write("b.py", "y = 2\n");
+        write("c.py", "z = 3\n");
+        write("d.py", "w = 4\n");
         var chunked = chunker.chunk(root, emptyResult());
-        assertEquals(2, chunked.chunks().size());
-        var chunkFiles = chunked.chunks().stream().map(RepoChunker.ChunkRow::file).toList();
-        assertEquals("README.md", chunkFiles.get(0));
-        assertEquals("a.py", chunkFiles.get(1)); // a.py before m.py and z.py
+        assertEquals(4, chunked.chunks().size(), "Python chunks must never be capped");
+    }
+
+    @Test
+    void chunkCapTruncatesOnlyNonPythonInMixedInput() throws Exception {
+        var props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py", ".js"), List.of(), 200_000, 100, 2, Duration.ofMinutes(15)); // cap=2
+        var chunker = new RepoChunker(props, rule());
+        write("a.py", "x = 1\n");
+        write("b.py", "y = 2\n");
+        write("c.js", "var a = 1;\n");
+        write("d.js", "var b = 2;\n");
+        write("e.js", "var c = 3;\n");
+        var chunked = chunker.chunk(root, emptyResult());
+        var pyCount = chunked.chunks().stream().filter(r -> r.file().endsWith(".py")).count();
+        var jsCount = chunked.chunks().stream().filter(r -> r.file().endsWith(".js")).count();
+        assertEquals(2, pyCount, "All Python chunks must be kept");
+        assertTrue(jsCount <= 2, "Non-Python chunks must be capped at " + 2 + ", got " + jsCount);
+    }
+
+    @Test
+    void chunkCapTruncatesNonPythonOnlyInput() throws Exception {
+        var props = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py", ".js"), List.of(), 200_000, 100, 2, Duration.ofMinutes(15)); // cap=2
+        var chunker = new RepoChunker(props, rule());
+        write("a.js", "var a = 1;\n");
+        write("b.js", "var b = 2;\n");
+        write("c.js", "var c = 3;\n");
+        write("d.js", "var d = 4;\n");
+        var chunked = chunker.chunk(root, emptyResult());
+        assertTrue(chunked.chunks().size() <= 2, "Non-Python-only input must be capped at 2, got " + chunked.chunks().size());
     }
 
     // --- isTestPath unchanged on corpus ---

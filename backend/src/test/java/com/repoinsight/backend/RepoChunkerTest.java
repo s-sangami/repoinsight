@@ -202,16 +202,18 @@ class RepoChunkerTest {
     }
 
     @Test
-    void chunkCapKeepsReadmeFirstAndLogsTruncationOnlyWhenFileDropped() throws Exception {
+    void chunkCapLogsWarningWhenNonPyCapReached() throws Exception {
         IndexingProperties props = new IndexingProperties(true, 200, 2, java.time.Duration.ofMinutes(30), 1_000_000, 32, 256,
-                List.of(".py"), List.of("node_modules", "dist", "build", "target", "vendor", ".venv", "venv",
+                List.of(".py", ".js"), List.of("node_modules", "dist", "build", "target", "vendor", ".venv", "venv",
                 ".next", "out", "coverage", ".gradle", ".idea", "__pycache__"),
                 200_000, 100, 2, java.time.Duration.ofMinutes(15)); // maxChunks=2
         RepoChunker c = new RepoChunker(props, rule());
 
         write("README.md", "# Hello\n");
         write("a.py", "x = 1\n");
-        write("b.py", "y = 2\n");
+        write("b.js", "var y = 2;\n");
+        write("c.js", "var z = 3;\n");
+        write("d.js", "var w = 4;\n");
 
         ch.qos.logback.classic.Logger logger =
                 (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(RepoChunker.class);
@@ -222,8 +224,11 @@ class RepoChunkerTest {
         try {
             RepoChunker.Chunked chunked = c.chunk(root, result("{\"files\":[]}"));
 
-            assertEquals(2, chunked.chunks().size());
-            assertEquals("README.md", chunked.chunks().get(0).file());
+            long pyAndReadme = chunked.chunks().stream()
+                    .filter(r -> r.file().endsWith(".py") || r.file().equals("README.md")).count();
+            long jsCount = chunked.chunks().stream().filter(r -> r.file().endsWith(".js")).count();
+            assertEquals(2, pyAndReadme, "README and Python must be kept");
+            assertTrue(jsCount <= 2, "JS capped at 2, got " + jsCount);
             assertTrue(logs.list.stream().anyMatch(e ->
                     e.getLevel() == ch.qos.logback.classic.Level.WARN
                     && e.getFormattedMessage().contains("cap reached")));

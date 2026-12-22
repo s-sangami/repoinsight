@@ -183,6 +183,7 @@ public class RepoChunker {
         int files = 0;
         String readme = null;
         int maxChunks = props.maxChunks();
+        int nonPyChunks = 0;
         List<String> fileList = listFiles(root);
         for (int fi = 0; fi < fileList.size(); fi++) {
             String rel = fileList.get(fi);
@@ -196,7 +197,11 @@ public class RepoChunker {
             if (isReadme && readme == null) {
                 readme = text;
             }
-            int budget = python || isReadme ? props.maxChunkTokens() : props.nonPythonChunkTokens();
+            boolean exempt = python || isReadme;
+            if (!exempt && nonPyChunks >= maxChunks) {
+                continue;
+            }
+            int budget = exempt ? props.maxChunkTokens() : props.nonPythonChunkTokens();
             List<PythonChunker.Chunk> pieces = PythonChunker.chunk(text, budget, python);
             JsonNode m = python ? meta.get(rel) : null;
             boolean any = false;
@@ -205,21 +210,22 @@ public class RepoChunker {
                 if (c.text().isBlank()) {
                     continue;
                 }
+                if (!exempt && nonPyChunks >= maxChunks) {
+                    break;
+                }
                 any = true;
                 rows.add(new ChunkRow(rel, i, c.startLine(), c.endLine(), c.text(),
                         riskScore(m), riskLevel(m), topOwner(m), coChanged(m)));
+                if (!exempt) {
+                    nonPyChunks++;
+                }
             }
             if (any) {
                 files++;
             }
-            if (rows.size() >= maxChunks) {
-                if (fi + 1 < fileList.size()) {
-                    log.warn("Chunk cap reached: {} chunks from {} files; truncating {} remaining files",
-                            maxChunks, files, fileList.size() - fi - 1);
-                }
-                rows = new ArrayList<>(rows.subList(0, maxChunks));
-                break;
-            }
+        }
+        if (nonPyChunks >= maxChunks) {
+            log.warn("Non-Python chunk cap reached: {} non-Python chunks (cap={})", nonPyChunks, maxChunks);
         }
         return new Chunked(rows, files, readme);
     }
