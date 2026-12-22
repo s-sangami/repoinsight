@@ -31,7 +31,7 @@ final class OverviewSanitizer {
      * purpose so that "Node.js" is not mistaken for a file.
      */
     private static final Pattern FILE_LIKE = Pattern.compile(
-            "(?<![\\w./-])(?:[\\w.-]+/)+[\\w.-]+|(?<![\\w./-])[\\w-]+\\.(?:py|java|md|json|ya?ml|toml|cfg|ini|sh|txt|rst)\\b");
+            "(?<![\\w./-])(?![A-Z]+/\\d)(?:[\\w.-]+/)+[\\w.-]+|(?<![\\w./-])[\\w-]+\\.(?:py|java|md|json|ya?ml|toml|cfg|ini|sh|txt|rst)\\b");
     private static final Pattern README = Pattern.compile("(?i)readme(\\.\\w+)?");
 
     /** A word ending in a full stop that is an abbreviation, so the stop does not end a sentence. */
