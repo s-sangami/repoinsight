@@ -245,6 +245,12 @@ bash deploy/start.sh
 
 The backend starts on port 8080 (bound to `127.0.0.1` only). Caddy proxies it on 443.
 
+> **Note:** The production stack connects to RDS directly — there is no local database container. For local development, use the dev compose file at the repo root:
+>
+> ```bash
+> docker compose up -d
+> ```
+
 ### Operating the stack
 
 Because `docker-compose.prod.yml` uses `${VAR:?message}` for required variables, plain `docker compose` commands fail in a fresh shell where the variables are not set. Use `deploy/start.sh` — it loads the secrets and settings, then passes its arguments to compose:
@@ -262,7 +268,6 @@ Alternatively, use plain Docker commands that need no variables:
 ```bash
 docker ps                                    # list running containers
 docker logs -f repoinsight-backend           # backend logs
-docker logs -f repoinsight-db                # database logs
 docker restart repoinsight-backend           # restart the backend
 ```
 
@@ -288,7 +293,7 @@ Poll the returned `jobId` until `status` is `done`, then retry the onboarding en
 
 ### Survive a reboot
 
-Both services have `restart: unless-stopped` in `docker-compose.prod.yml`. Docker restarts the containers after a reboot using the environment already stored in the container, so `deploy/start.sh` is needed only for the first start, after changing any secret or setting, and whenever the containers are recreated (`docker compose … up --force-recreate`).
+The backend service has `restart: unless-stopped` in `docker-compose.prod.yml`. Docker restarts the container after a reboot using the environment already stored in the container, so `deploy/start.sh` is needed only for the first start, after changing any secret or setting, and whenever the container is recreated (`docker compose … up --force-recreate`).
 
 Prerequisites for automatic restart:
 
@@ -300,7 +305,7 @@ Reboot test:
 ```bash
 sudo reboot
 # After the instance comes back:
-docker ps                # both repoinsight-backend and repoinsight-db should be Up
+docker ps                # repoinsight-backend should be Up
 curl -s -o /dev/null -w "%{http_code}" https://<ELASTIC_IP>.sslip.io/   # should be 200
 ```
 

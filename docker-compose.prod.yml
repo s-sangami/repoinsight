@@ -34,26 +34,3 @@ services:
       APP_SETTINGS_WRITES_PER_MINUTE: "${APP_SETTINGS_WRITES_PER_MINUTE:-10}"
       APP_INSTALLATIONS_READS_PER_MINUTE: "${APP_INSTALLATIONS_READS_PER_MINUTE:-60}"
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    image: pgvector/pgvector:pg16
-    container_name: repoinsight-db
-    # No ports: block — Postgres must NOT be published to the host in production
-    environment:
-      POSTGRES_DB: repoinsight
-      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME is required — Postgres user from RDS setup}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required — from Secrets Manager}
-    restart: unless-stopped
-    volumes:
-      - repoinsight-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?DB_USERNAME is required} -d repoinsight"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  repoinsight-data:
