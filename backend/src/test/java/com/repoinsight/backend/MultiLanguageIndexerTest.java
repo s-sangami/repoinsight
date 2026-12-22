@@ -285,6 +285,55 @@ class MultiLanguageIndexerTest {
     }
 
     @Test
+    void startupRejectsZeroTimeout() {
+        var indexProps = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py"), List.of(), 200_000, 100, 5000, Duration.ZERO);
+        var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),
+                4096, 5, 2, 0.5, 20000, 3, 10);
+        var ex = assertThrows(IllegalStateException.class, () -> new IndexingStartupCheck(indexProps, chatProps).check());
+        assertTrue(ex.getMessage().contains("app.index.timeout"));
+    }
+
+    @Test
+    void startupRejectsNegativeTimeout() {
+        var indexProps = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py"), List.of(), 200_000, 100, 5000, Duration.ofSeconds(-1));
+        var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),
+                4096, 5, 2, 0.5, 20000, 3, 10);
+        var ex = assertThrows(IllegalStateException.class, () -> new IndexingStartupCheck(indexProps, chatProps).check());
+        assertTrue(ex.getMessage().contains("app.index.timeout"));
+    }
+
+    @Test
+    void startupRejectsZeroMaxChunks() {
+        var indexProps = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py"), List.of(), 200_000, 100, 0, Duration.ofMinutes(15));
+        var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),
+                4096, 5, 2, 0.5, 20000, 3, 10);
+        var ex = assertThrows(IllegalStateException.class, () -> new IndexingStartupCheck(indexProps, chatProps).check());
+        assertTrue(ex.getMessage().contains("app.index.max-chunks"));
+    }
+
+    @Test
+    void startupRejectsNegativeMaxChunks() {
+        var indexProps = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py"), List.of(), 200_000, 100, -1, Duration.ofMinutes(15));
+        var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),
+                4096, 5, 2, 0.5, 20000, 3, 10);
+        var ex = assertThrows(IllegalStateException.class, () -> new IndexingStartupCheck(indexProps, chatProps).check());
+        assertTrue(ex.getMessage().contains("app.index.max-chunks"));
+    }
+
+    @Test
+    void startupAcceptsPositiveTimeoutAndMaxChunks() {
+        var indexProps = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 32, 256,
+                List.of(".py"), List.of(), 200_000, 100, 1, Duration.ofSeconds(1));
+        var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),
+                4096, 5, 2, 0.5, 20000, 3, 10);
+        new IndexingStartupCheck(indexProps, chatProps).check(); // should not throw
+    }
+
+    @Test
     void startupSucceedsWithValidConfig() {
         var indexProps = RepoChunkerTest.defaultProps(1_000_000);
         var chatProps = new ChatProperties(false, "", "http://x", List.of("m"), Duration.ofSeconds(45),

@@ -25,6 +25,14 @@ public class IndexingStartupCheck {
                     "app.index.embed-max-seq-length must be between 1 and 510 (got " + seq + "). "
                     + "The BERT tokenizer reserves 2 tokens for [CLS] and [SEP], so the ONNX model accepts at most 512.");
         }
+        if (indexProps.timeout().toMillis() <= 0) {
+            throw new IllegalStateException(
+                    "app.index.timeout must be positive (got " + indexProps.timeout() + ").");
+        }
+        if (indexProps.maxChunks() <= 0) {
+            throw new IllegalStateException(
+                    "app.index.max-chunks must be positive (got " + indexProps.maxChunks() + ").");
+        }
         if (indexProps.maxChunks() > chatProps.maxChunks()) {
             throw new IllegalStateException(
                     "app.index.max-chunks (" + indexProps.maxChunks()

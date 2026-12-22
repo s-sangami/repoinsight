@@ -108,8 +108,10 @@ public class RepoIndexer {
                 return;
             }
             checkDeadline(deadline);
-            chunks.replaceForCommit(key, sha, rows, embedAll(rows, deadline));
-            // the overview is attempted first and stored together with ready; it can never fail the index
+            List<float[]> vectors = embedAll(rows, deadline);
+            checkDeadline(deadline);
+            chunks.replaceForCommit(key, sha, rows, vectors);
+            checkDeadline(deadline);
             Optional<OverviewGenerator.Overview> ov = generateOverview(key, chunked.readme(), result);
             status.markReady(key, sha, chunked.fileCount(), rows.size(),
                     ov.map(OverviewGenerator.Overview::text).orElse(null),

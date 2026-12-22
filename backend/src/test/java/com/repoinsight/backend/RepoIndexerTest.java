@@ -243,4 +243,27 @@ class RepoIndexerTest {
 
         verify(status).markReady(KEY, SHA, 1, 1, "Pytest is a testing framework.", "gemini-test");
     }
+
+    @Test
+    void timeoutBeforeDbWriteWritesNothingPartial() throws Exception {
+        IndexingProperties tinyTimeout = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofNanos(1));
+        RepoIndexer timed = new RepoIndexer(tinyTimeout, schema, status, runner, chunker, embedder, chunks, overview);
+        chunked(1);
+        // embedder is fast, but the 1ns deadline will have passed by the time we reach the DB-write check
+        timed.index(REPO, KEY, SHA, RESULT);
+        verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
+        verify(status).markFailed(eq(KEY), eq(SHA), org.mockito.ArgumentMatchers.contains("timed out"));
+    }
+
+    @Test
+    void timeoutBeforeOverviewWritesNothingPartial() throws Exception {
+        IndexingProperties tinyTimeout = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofNanos(1));
+        RepoIndexer timed = new RepoIndexer(tinyTimeout, schema, status, runner, chunker, embedder, chunks, overview);
+        chunked(1);
+        timed.index(REPO, KEY, SHA, RESULT);
+        verify(overview, never()).generate(anyString(), any(), any());
+        verify(status, never()).markReady(anyString(), anyString(), anyInt(), anyInt(), any(), any());
+    }
 }
