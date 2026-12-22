@@ -1,5 +1,6 @@
 package com.repoinsight.backend;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -122,8 +123,16 @@ class RepoIndexerTest {
 
         indexer.index(REPO, KEY, SHA, RESULT);
 
-        verify(status).markFailed(KEY, SHA, "No Python files or README were found to index.");
+        verify(status).markFailed(KEY, SHA, "No .py files or README were found to index.");
         verify(chunks, never()).replaceForCommit(anyString(), anyString(), anyList(), anyList());
+    }
+
+    @Test
+    void noFilesMessageIncludesConfiguredExtensions() {
+        IndexingProperties multi = new IndexingProperties(true, 200, 2, Duration.ofMinutes(30), 1_000_000, 2, 256,
+                List.of(".py", ".java"), List.of("node_modules"), 200_000, 100, 5000, Duration.ofMinutes(15));
+        RepoIndexer idx = new RepoIndexer(multi, schema, status, runner, chunker, embedder, chunks, overview);
+        assertEquals("No .py, .java files or README were found to index.", idx.noFilesMessage());
     }
 
     @Test

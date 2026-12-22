@@ -104,7 +104,7 @@ public class RepoIndexer {
             RepoChunker.Chunked chunked = runner.withPinnedCheckout(repo, sha, root -> chunker.chunk(root, result));
             List<RepoChunker.ChunkRow> rows = chunked.chunks();
             if (rows.isEmpty()) {
-                status.markFailed(key, sha, "No Python files or README were found to index.");
+                status.markFailed(key, sha, noFilesMessage());
                 return;
             }
             checkDeadline(deadline);
@@ -164,6 +164,11 @@ public class RepoIndexer {
         } catch (RuntimeException e) {
             log.warn("Could not remove old index data for {}", key, e);
         }
+    }
+
+    String noFilesMessage() {
+        List<String> exts = props.extensions();
+        return "No " + String.join(", ", exts) + " files or README were found to index.";
     }
 
     /** Empty if Gemini is not configured, failed or timed out; never throws. */
