@@ -1,7 +1,7 @@
 # Thursday Call — Deployment Checklist
 
 Every command below comes from `deploy/README.md` or the repo files.
-Placeholders: `<rds-endpoint>`, `<DB_USERNAME>`.
+Placeholders: `<rds-endpoint>`, `<DB_USERNAME>`, `<region>`, `<account-id>`.
 
 **People:**
 
@@ -30,23 +30,27 @@ Vasuki imports it in the AWS Console: **EC2 → Key pairs → Import key pair**,
 
 ## 2. AWS — Security groups
 
-**Who:** Vasuki (AWS Console)
+**Who:** Vasuki (AWS Console, ap-south-1 — check the region selector top right)
 
-### EC2 security group (`repoinsight-sg`)
+### EC2 security group (`repoinsight-sg`) — already created
+
+Verify inbound rules are exactly:
 
 | Type | Port | Source |
 |---|---|---|
-| SSH | 22 | Admin IP only (e.g. `203.0.113.1/32`) |
+| SSH | 22 | Sangami's public IP/32 (currently Vasuki's IP until Sangami sends hers; edit the rule when she does) |
 | HTTP | 80 | `0.0.0.0/0` |
 | HTTPS | 443 | `0.0.0.0/0` |
 
-### RDS security group (`repoinsight-rds-sg`)
+No other inbound rules should be present.
+
+### RDS security group (`repoinsight-rds-sg`) — already created or create now
 
 | Type | Port | Source |
 |---|---|---|
 | PostgreSQL | 5432 | `repoinsight-sg` |
 
-**Expected:** Both security groups created in ap-south-1.
+**Expected:** Both security groups exist in ap-south-1 with only the rules above.
 
 ---
 
@@ -54,22 +58,11 @@ Vasuki imports it in the AWS Console: **EC2 → Key pairs → Import key pair**,
 
 **Who:** Vasuki (AWS Console)
 
-Create a role `repoinsight-ec2-role` with this policy (replace `<region>` and `<account-id>`):
+Role `repoinsight-ec2-role` already exists with the read-only policy `repoinsight-read-secrets`.
 
-```json
-{
-    "Version": "2012-10-17",
-    "Statement": [{
-        "Effect": "Allow",
-        "Action": "secretsmanager:GetSecretValue",
-        "Resource": "arn:aws:secretsmanager:<region>:<account-id>:secret:repoinsight/*"
-    }]
-}
-```
+Verify: **IAM → Roles → repoinsight-ec2-role → Permissions tab** shows only the policy `repoinsight-read-secrets` and no other policies are attached.
 
-Trusted entity: EC2 (`ec2.amazonaws.com`).
-
-**Expected:** Role `repoinsight-ec2-role` appears in IAM.
+**Expected:** Permissions tab shows exactly one policy: `repoinsight-read-secrets`.
 
 ---
 
@@ -85,7 +78,7 @@ Trusted entity: EC2 (`ec2.amazonaws.com`).
 - Security group: `repoinsight-sg`
 - IAM role: `repoinsight-ec2-role`
 
-After launch, attach Elastic IP `15.206.51.10` to the instance.
+Elastic IP `15.206.51.10` is already allocated (not attached). After launch, attach it to the instance: **EC2 → Elastic IPs → select 15.206.51.10 → Actions → Associate Elastic IP address**.
 
 **Expected:** Instance running. `ssh -i $env:USERPROFILE\.ssh\repoinsight-ec2 ubuntu@15.206.51.10` works from Sangami's laptop.
 
@@ -101,9 +94,12 @@ Create the RDS instance in ap-south-1:
 - Instance class: db.t3.micro
 - Storage: 20 GB gp3, encryption on
 - Database name: `repoinsight`
-- Publicly accessible: **No**
-- Security group: `repoinsight-rds-sg` (created by Vasuki in step 2)
+- Credentials management: **Self managed** (not Secrets Manager managed)
 - Sangami sets the master password herself
+- Backup retention: **1 day**
+- Multi-AZ: **Off**
+- Publicly accessible: **No**
+- Security group: `repoinsight-rds-sg` (from step 2)
 
 **Expected:** Instance status "Available" in the RDS console. Note the endpoint.
 
@@ -112,6 +108,8 @@ Create the RDS instance in ap-south-1:
 ## 6. AWS — Secrets Manager
 
 **Who:** Sangami (AWS Console — she types every secret)
+
+Region: ap-south-1 (check the top right).
 
 Create each secret individually under the `repoinsight/` prefix. Choose "Other type of secret", "Plaintext" tab.
 
@@ -125,10 +123,11 @@ Create each secret individually under the `repoinsight/` prefix. Choose "Other t
 
 For the private key, paste the entire PEM text as plaintext (including `-----BEGIN` and `-----END` lines).
 
-**Verify on EC2 (Sangami, after SSH in step 8):**
+**Verify on EC2 (Sangami, after step 7 — AWS CLI must be installed first):**
 
 ```bash
 aws secretsmanager get-secret-value \
+  --region ap-south-1 \
   --secret-id repoinsight/db-password \
   --query SecretString --output text >/dev/null && echo OK
 ```
@@ -272,7 +271,11 @@ ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
 
 Compare the fingerprint against GitHub's published SSH key fingerprints at
 https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
-before proceeding.
+before proceeding. To view the fingerprint of the key you just added:
+
+```bash
+ssh-keygen -lf ~/.ssh/known_hosts
+```
 
 **Add the deploy key to the repo:** Copy the public key, go to the repo's **Settings → Deploy keys → Add deploy key**, paste it, and **do NOT tick "Allow write access"**.
 
@@ -322,13 +325,15 @@ Edit `/home/ubuntu/deploy.env` and fill in the required values:
 - `GITHUB_OAUTH_CALLBACK_URL=https://15.206.51.10.sslip.io/auth/github/callback`
 - `APP_FRONTEND_URL=https://15.206.51.10.sslip.io`
 
+`AWS_DEFAULT_REGION=ap-south-1` is already set in `deploy.env.example` and does not need to be changed.
+
 **Sangami types the secret** — no secrets go in this file; they come from Secrets Manager via `start.sh`.
 
 **Expected:** File saved with all required values filled.
 
 ---
 
-## 13. GitHub App — Webhook
+## 13. GitHub App — Webhook and OAuth URLs
 
 **Who:** Sangami (GitHub App settings in browser)
 
@@ -337,8 +342,12 @@ In the GitHub App settings page:
 1. Set **Webhook URL** to `https://15.206.51.10.sslip.io/api/github/webhook`
 2. Set **Webhook secret** to the same value stored in `repoinsight/github-webhook-secret` in Secrets Manager
 3. Tick **Active**
+4. Set **Callback URL** (under "Identifying and authorizing users") to `https://15.206.51.10.sslip.io/auth/github/callback`
+5. **Setup URL:** If the app has a "Post installation" section with a Setup URL field, set it to `https://15.206.51.10.sslip.io`. To tell whether the app uses one: check the GitHub App settings page — if the "Post installation" section exists and "Redirect on update" is shown, the app uses a Setup URL. If the section is absent, skip this.
 
-**Expected:** Webhook shows as active in the GitHub App settings.
+**Could not verify:** Whether this GitHub App has a Setup URL configured; check the settings page during the call.
+
+**Expected:** Webhook shows as active; Callback URL matches `GITHUB_OAUTH_CALLBACK_URL` in `deploy.env`.
 
 ---
 
@@ -389,19 +398,37 @@ cd repoinsight-shared
 bash deploy/start.sh
 ```
 
-**Expected:** `docker ps` shows `repoinsight-backend` with status `Up`.
+**Note:** The first start may need to build the Docker image on the server, which can take several minutes. Watch the logs:
+
+```bash
+bash deploy/start.sh logs backend
+```
+
+**Expected:** `docker ps` shows `repoinsight-backend` with status `Up`. Logs show Spring Boot startup without errors.
 
 ---
 
-## 17. Smoke check — Health
+## 17. Smoke check — Health and backend proxy
 
 **Who:** Sangami (SSH into EC2 or browser)
+
+**Frontend (Caddy serves the SPA):**
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}" https://15.206.51.10.sslip.io/
 ```
 
 **Expected:** `200`
+
+**Backend (Caddy proxies to Spring Boot):**
+
+```bash
+curl -s -w "\n%{http_code}" https://15.206.51.10.sslip.io/api/repos/test-owner/test-repo/onboarding
+```
+
+**Expected:** `404` with a JSON body containing `"code":"REPO_NOT_FOUND"` — this proves Caddy is proxying `/api/*` to the backend.
+
+If you get `502`, the backend container is not running or not listening on port 8080 — check `docker ps` and `bash deploy/start.sh logs backend`. If you get an HTML page (the SPA's `index.html`), Caddy's `/api/*` handler is not matching — check the Caddyfile.
 
 ---
 
@@ -415,7 +442,13 @@ curl -s -X POST -H "Content-Type: application/json" \
   https://15.206.51.10.sslip.io/api/analyze
 ```
 
-**Expected:** JSON with a `jobId`. Poll until `status` is `done`, then:
+**Expected:** `202` with JSON containing a `jobId`. Poll until `status` is `done`:
+
+```bash
+curl -s https://15.206.51.10.sslip.io/api/analyze/<jobId>
+```
+
+Then check onboarding:
 
 ```bash
 curl -s https://15.206.51.10.sslip.io/api/repos/pallets/click/onboarding | head -c 200
@@ -467,3 +500,38 @@ curl -s -o /dev/null -w "%{http_code}" https://15.206.51.10.sslip.io/   # should
 ```
 
 **Expected:** Backend container is `Up`; curl returns `200`. Docker and Caddy both start on boot automatically.
+
+---
+
+## 22. Browser smoke test with Yuva
+
+**Who:** Sangami and Yuva (browser)
+
+Walk through the frontend together:
+
+1. **Sign in with GitHub** — the OAuth flow from step 19 should land on the dashboard
+2. **Analyse a repo** — trigger an analysis from the UI; confirm the job starts and completes
+3. **Onboarding page** — open the analysed repo's onboarding; confirm risky files, ownership, and the guide render
+4. **Chat** — ask a question in the chat panel; confirm an answer comes back (if Gemini quota blocks it, note that — do not wait)
+5. **Settings** — open Settings for the analysed repo; confirm Muted Files and the threshold slider load (if an analysed repo with settings already exists, check that saved muted files appear)
+6. **Failed-index page** — open a repo that has no `.py` files and no README (e.g. `yuvashri-p/repoinsight-ruby-failed-test`); confirm the page shows the index-failed message and does not crash
+7. **Muted Files** — if an analysed repo exists, mute a file in Settings and confirm the onboarding page no longer lists it
+
+**Expected:** All pages render without console errors. Any Gemini quota issue is noted, not a blocker.
+
+---
+
+## 23. After the demo
+
+**Who:** Vasuki and Sangami (AWS Console and GitHub)
+
+Clean up all AWS resources and credentials created for the demo:
+
+1. **Vasuki:** Terminate the EC2 instance
+2. **Vasuki:** Delete the RDS instance — select **"Skip creating a final snapshot"**, no final snapshot needed
+3. **Vasuki:** Release the Elastic IP `15.206.51.10` (EC2 → Elastic IPs → select → Actions → Release)
+4. **Vasuki:** Detach the `AmazonRDSFullAccess` policy from Sangami's IAM user
+5. **Sangami:** Delete the five `repoinsight/*` secrets in Secrets Manager (schedule immediate deletion or 7-day minimum)
+6. **Sangami:** Remove the deploy key from the repo: **Settings → Deploy keys → Delete**
+
+**Expected:** No running instances, no attached Elastic IP charges, Sangami's IAM user no longer has RDS access, no lingering secrets or deploy keys.
