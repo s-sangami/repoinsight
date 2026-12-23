@@ -93,7 +93,8 @@ Create the RDS instance in ap-south-1:
 - Engine: PostgreSQL 16
 - Instance class: db.t3.micro
 - Storage: 20 GB gp3, encryption on
-- Database name: `repoinsight`
+- Initial database name: `repoinsight`
+- Master username: Sangami chooses one value (e.g. `repoinsight_admin`) — this exact value becomes `<DB_USERNAME>` in the psql command (step 8) and in `deploy.env` (step 12); use the same value everywhere
 - Credentials management: **Self managed** (not Secrets Manager managed)
 - Sangami sets the master password herself
 - Backup retention: **1 day**
@@ -341,13 +342,13 @@ In the GitHub App settings page:
 
 1. Set **Webhook URL** to `https://15.206.51.10.sslip.io/api/github/webhook`
 2. Set **Webhook secret** to the same value stored in `repoinsight/github-webhook-secret` in Secrets Manager
-3. Tick **Active**
+3. **Leave Active unticked for now** — it will be enabled in step 18 after the backend is verified
 4. Set **Callback URL** (under "Identifying and authorizing users") to `https://15.206.51.10.sslip.io/auth/github/callback`
 5. **Setup URL:** If the app has a "Post installation" section with a Setup URL field, set it to `https://15.206.51.10.sslip.io`. To tell whether the app uses one: check the GitHub App settings page — if the "Post installation" section exists and "Redirect on update" is shown, the app uses a Setup URL. If the section is absent, skip this.
 
 **Could not verify:** Whether this GitHub App has a Setup URL configured; check the settings page during the call.
 
-**Expected:** Webhook shows as active; Callback URL matches `GITHUB_OAUTH_CALLBACK_URL` in `deploy.env`.
+**Expected:** Webhook URL and secret set but inactive; Callback URL matches `GITHUB_OAUTH_CALLBACK_URL` in `deploy.env`.
 
 ---
 
@@ -432,7 +433,17 @@ If you get `502`, the backend container is not running or not listening on port 
 
 ---
 
-## 18. Smoke check — Trigger analysis and onboarding
+## 18. Tick Active on the GitHub App webhook
+
+**Who:** Sangami (GitHub App settings in browser)
+
+Now that the backend is running and Caddy is proxying (confirmed in step 17), go back to the GitHub App settings and tick **Active** on the webhook.
+
+**Expected:** The webhook is now active. Check **Advanced → Recent Deliveries** — if the app is already installed on a repo, a `ping` delivery should appear with an HTTP 200 response.
+
+---
+
+## 19. Smoke check — Trigger analysis and onboarding
 
 **Who:** Sangami
 
@@ -460,7 +471,7 @@ curl -s https://15.206.51.10.sslip.io/api/repos/pallets/click/onboarding | head 
 
 ---
 
-## 19. Smoke check — OAuth callback
+## 20. Smoke check — OAuth callback
 
 **Who:** Sangami (browser)
 
@@ -472,7 +483,7 @@ Navigate to `https://15.206.51.10.sslip.io/auth/github/login` in a browser.
 
 ---
 
-## 20. Smoke check — Webhook delivery
+## 21. Smoke check — Webhook delivery
 
 **Who:** Sangami (GitHub App settings)
 
@@ -484,7 +495,7 @@ Go to the GitHub App settings → Advanced → Recent Deliveries.
 
 ---
 
-## 21. Reboot test
+## 22. Reboot test
 
 **Who:** Sangami (SSH into EC2)
 
@@ -503,13 +514,13 @@ curl -s -o /dev/null -w "%{http_code}" https://15.206.51.10.sslip.io/   # should
 
 ---
 
-## 22. Browser smoke test with Yuva
+## 23. Browser smoke test with Yuva
 
 **Who:** Sangami and Yuva (browser)
 
 Walk through the frontend together:
 
-1. **Sign in with GitHub** — the OAuth flow from step 19 should land on the dashboard
+1. **Sign in with GitHub** — the OAuth flow from step 20 should land on the dashboard
 2. **Analyse a repo** — trigger an analysis from the UI; confirm the job starts and completes
 3. **Onboarding page** — open the analysed repo's onboarding; confirm risky files, ownership, and the guide render
 4. **Chat** — ask a question in the chat panel; confirm an answer comes back (if Gemini quota blocks it, note that — do not wait)
@@ -521,7 +532,7 @@ Walk through the frontend together:
 
 ---
 
-## 23. After the demo
+## 24. After the demo
 
 **Who:** Vasuki and Sangami (AWS Console and GitHub)
 
@@ -531,7 +542,12 @@ Clean up all AWS resources and credentials created for the demo:
 2. **Vasuki:** Delete the RDS instance — select **"Skip creating a final snapshot"**, no final snapshot needed
 3. **Vasuki:** Release the Elastic IP `15.206.51.10` (EC2 → Elastic IPs → select → Actions → Release)
 4. **Vasuki:** Detach the `AmazonRDSFullAccess` policy from Sangami's IAM user
-5. **Sangami:** Delete the five `repoinsight/*` secrets in Secrets Manager (schedule immediate deletion or 7-day minimum)
+5. **Sangami:** Delete the five `repoinsight/*` secrets in Secrets Manager. The console only allows a minimum recovery window of 7 days. For immediate deletion, use the CLI from the EC2 instance (before it is terminated) or any machine with the AWS CLI and credentials:
+   ```bash
+   for s in db-password github-app-private-key github-client-secret github-webhook-secret gemini-api-key; do
+     aws secretsmanager delete-secret --force-delete-without-recovery --region ap-south-1 --secret-id "repoinsight/$s"
+   done
+   ```
 6. **Sangami:** Remove the deploy key from the repo: **Settings → Deploy keys → Delete**
 
 **Expected:** No running instances, no attached Elastic IP charges, Sangami's IAM user no longer has RDS access, no lingering secrets or deploy keys.
