@@ -36,7 +36,21 @@ public class AnalyzeApiExceptionHandler {
             return ResponseEntity.status(er.getStatusCode()).body(
                     ApiExceptionHandler.body(ErrorCode.BAD_PARAMETER, "The request is invalid.", null));
         }
+        if (isClientAbort(e)) {
+            log.debug("Client closed the connection", e);
+            return ApiExceptionHandler.error(ErrorCode.INTERNAL_ERROR, "Something went wrong.", null);
+        }
         log.error("Unhandled error in the /api controllers", e);
         return ApiExceptionHandler.error(ErrorCode.INTERNAL_ERROR, "Something went wrong.", null);
+    }
+
+    private static boolean isClientAbort(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            String name = c.getClass().getName();
+            if (name.endsWith("ClientAbortException") || name.endsWith("AsyncRequestNotUsableException")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

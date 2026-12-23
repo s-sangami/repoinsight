@@ -107,6 +107,22 @@ class OverviewSanitizerTest {
     }
 
     @Test
+    void protocolVersionsAreNotTreatedAsFilePaths() {
+        List<String> kept = List.of("HTTP/1.1", "HTTP/2", "TLS/1.3", "SOCKS/5");
+        for (String v : kept) {
+            String input = "It uses " + v + " for transport.";
+            assertEquals(input, OverviewSanitizer.dropUnlistedFiles(input, List.of()),
+                    v + " should not be replaced");
+        }
+        // Real paths are still redacted
+        assertEquals("See (file name removed) for details.",
+                OverviewSanitizer.dropUnlistedFiles("See src/main.py for details.", List.of()));
+        // Listed files survive
+        assertEquals("See src/main.py for details.",
+                OverviewSanitizer.dropUnlistedFiles("See src/main.py for details.", List.of("src/main.py")));
+    }
+
+    @Test
     void endAtSentenceIgnoresDotsInVersionsAndFileNames() {
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It needs v1.2.3 or newer", 2000));
         assertEquals("Intro.", OverviewSanitizer.endAtSentence("Intro. It reads pytest.ini and tox.ini", 2000));
