@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "axios": "^1.20.0",
+    "axios": "1.21.0",
     "mermaid": "^12.2.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -35,5 +35,8 @@
     "globals": "^17.12.0",
     "jsdom": "^31.3.0",
     "vite": "^8.3.0"
+  },
+  "overrides": {
+    "es-toolkit": "1.53.1"
   }
 }
