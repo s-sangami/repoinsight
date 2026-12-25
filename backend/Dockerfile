@@ -6,14 +6,17 @@ COPY backend/src ./src
 RUN apk add --no-cache maven && mvn package -DskipTests -q
 
 # --- Run stage ---
-FROM eclipse-temurin:21-jre-alpine
+# Ubuntu, not Alpine: onnxruntime's native library needs glibc and libstdc++, which Alpine lacks
+FROM eclipse-temurin:21-jre-noble
 WORKDIR /app
 
 # Create non-root user for security
-RUN addgroup -S repoinsight && adduser -S repoinsight -G repoinsight
+RUN groupadd --system repoinsight && useradd --system --gid repoinsight --create-home repoinsight
 
 # The analysis shells out to git (clone, fetch, worktree, rev-list)
-RUN apk add --no-cache git
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates libstdc++6 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
 COPY config/weights.json /app/config/weights.json
