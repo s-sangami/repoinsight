@@ -22,7 +22,10 @@ services:
       ANALYSIS_SCORER: java
       ANALYSIS_WEIGHTS_CONFIG: /app/config/weights.json
       APP_CHAT_ENABLED: "${APP_CHAT_ENABLED:-true}"
-      APP_CHAT_MODELS: "${APP_CHAT_MODELS:-gemini-3.8-flash,gemini-3.5-flash-lite}"
+      # flash-lite first: 3.8-flash did not answer within the 45s limit on the free tier
+      APP_CHAT_MODELS: "${APP_CHAT_MODELS:-gemini-3.5-flash-lite,gemini-3.8-flash}"
+      # Model for the onboarding overview (binds to gemini.model)
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash-lite}"
       APP_SYNC_ENABLED: "false"
       APP_FRONTEND_URL: ${APP_FRONTEND_URL:?set the public https URL}
       APP_INDEX_EXTENSIONS: "${APP_INDEX_EXTENSIONS:-.py,.java,.js,.jsx,.ts,.tsx,.go}"
