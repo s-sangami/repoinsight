@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   API_BASE_URL,
-  getSettingsAnalysis,
+  getAnalysis,
   USE_MOCK,
   getRepoSettings,
   saveRepoSettings,
@@ -25,7 +25,7 @@ export default function Settings() {
   const analysisLoading = analysisResult?.repoId !== repoId
   useEffect(() => {
     let active = true
-    getSettingsAnalysis(owner, repo).then(data => {
+    getAnalysis(`https://github.com/${owner}/${repo}`).then(data => {
       if (active) setAnalysisResult({ repoId, data })
     }).catch(() => {
       if (active) setAnalysisResult({ repoId, data: null })
