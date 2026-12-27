@@ -8,6 +8,36 @@ RepoInsight shows which files in a GitHub repository are most likely to cause tr
 
 `risk = 100 × (0.4 × churn + 0.3 × ownership + 0.3 × coupling)`, each signal scaled to 0..1 by its 95th-percentile value. A dashboard shows the riskiest files with plain-language reasons, ownership, recent churn and co-changing files. The score has been checked against real bug fixes (see `validation_black.md` and `validation_pytest.md`).
 
+It also has:
+
+- **Onboarding guide**: an AI-written overview, plus the files that need extra care and who to ask, computed from git history
+- **Chat**: questions about the code, answered with cited source files
+- **GitHub App**: GitHub sign-in and per-repository settings (high-risk threshold, muted files)
+
+## Screenshots
+
+RepoInsight analysing its own repository.
+
+![Dashboard with risk scores, risk distribution and the files to review first](docs/images/dashboard.png)
+
+![Onboarding guide with an overview and the files that need extra care](docs/images/onboarding.png)
+
+![Chat answering a question about the code, with cited source files](docs/images/chat.png)
+
+## Tech stack
+
+Spring Boot (Java 21), Python, React with Vite, PostgreSQL with pgvector, all-MiniLM-L6-v2 embeddings, Gemini, Docker, Caddy, AWS (EC2 and RDS).
+
+## Current limits
+
+- Only public repositories can be analysed.
+- A risk score points to files worth checking. It does not prove that a file has a bug.
+- In the deployed setup, a push does not trigger a new analysis.
+
+## Team
+
+Final-year project by Sangami (Python and NLP, evaluation, GitHub App), Vasuki (backend and AWS) and Yuva (frontend).
+
 Scoring details: [docs/scoring-method.md](docs/scoring-method.md). API and JSON shapes: [docs/api-contract.md](docs/api-contract.md).
 
 ## Repo layout
