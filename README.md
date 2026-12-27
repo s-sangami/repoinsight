@@ -22,6 +22,8 @@ RepoInsight analysing its own repository.
 
 ![Onboarding guide with an overview and the files that need extra care](docs/images/onboarding.png)
 
+![Chat answering a question about the code, with cited source files](docs/images/chat.png)
+
 ## Tech stack
 
 Spring Boot (Java 21), Python, React with Vite, PostgreSQL with pgvector, all-MiniLM-L6-v2 embeddings, Gemini, Docker, Caddy, AWS (EC2 and RDS).
